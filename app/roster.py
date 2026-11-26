@@ -63,10 +63,25 @@ def chain_of_command(agent_id: int) -> list[int]:
     return out
 
 
-def model_for(agent: dict) -> tuple[str, str]:
-    """(model id, effort) for an agent row, honouring a per-agent override."""
+# Agents that keep a stronger model even in economy mode: the CEO and the owner's assistant.
+ECONOMY_KEEP_SONNET = {1, 101}
+COST_MODES = ("economy", "balanced")
+
+
+def model_for(agent: dict, mode: str = "balanced") -> tuple[str, str]:
+    """(model id, effort) for an agent row.
+
+    balanced: the blueprint tiers (executives Opus, specialists Sonnet, juniors Haiku).
+    economy:  Haiku for everyone except the CEO and the owner's assistant (Sonnet).
+    A per-agent override always wins.
+    """
     tier = agent["model_tier"]
+    if mode == "economy":
+        tier = "sonnet" if agent["id"] in ECONOMY_KEEP_SONNET else "haiku"
     override = agent.get("model_override")
     if override in MODELS:
         tier = override
-    return MODELS[tier], EFFORT[tier]
+    effort = EFFORT[tier]
+    if mode == "economy" and tier == "haiku" and agent["model_tier"] != "haiku":
+        effort = "medium"   # specialists moved down to Haiku think a little harder
+    return MODELS[tier], effort

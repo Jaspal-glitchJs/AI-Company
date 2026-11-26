@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     reported INTEGER NOT NULL DEFAULT 0,
     forward_title TEXT,
     forwarded_task_id INTEGER,
+    kind TEXT,                         -- e.g. knowledge_update
+    searches INTEGER NOT NULL DEFAULT 0,
     input_tokens INTEGER NOT NULL DEFAULT 0,
     output_tokens INTEGER NOT NULL DEFAULT 0,
     cost REAL NOT NULL DEFAULT 0,
@@ -76,6 +78,8 @@ DEFAULT_SETTINGS = {
     "daily_budget": "10",
     "paused": "false",
     "max_turns_per_task": "40",
+    "cost_mode": "economy",
+    "web_search": "true",
 }
 
 ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human")
@@ -99,7 +103,8 @@ class DB:
         with self.lock:
             self.conn.executescript(SCHEMA)
             cols = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
-            for col, typ in (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER")):
+            for col, typ in (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
+                             ("searches", "INTEGER NOT NULL DEFAULT 0")):
                 if col not in cols:
                     self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col} {typ}")
             for k, v in DEFAULT_SETTINGS.items():

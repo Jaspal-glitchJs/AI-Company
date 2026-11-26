@@ -222,6 +222,15 @@ async function taskPage(id) {
       <h3 style="margin-top:14px">Or tell your assistant what to change</h3>
       <textarea id="fb" rows="3" placeholder="e.g. no, budget is 2000 dollar, and also canada"></textarea>
       <div class="row end" style="margin-top:8px"><button class="btn" id="reject">Send corrections</button></div></div>`;
+  else if (t.kind === "knowledge_update" && t.status === "needs_review") actions = `
+    <div class="panel assistant"><h3>📚 Proposed update to company knowledge</h3>
+      <p class="muted">If you approve, every agent will use this from their next task. You can edit it first.</p>
+      <input id="bTitle" value="${esc(t.forward_title || t.summary || "")}" style="width:100%;margin-bottom:8px">
+      <textarea id="bBody" rows="14">${esc(t.deliverable || "")}</textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn primary" id="approveBrief">Approve &amp; add to knowledge</button></div>
+      <h3 style="margin-top:14px">Or send it back</h3>
+      <textarea id="fb" rows="3" placeholder="What should be checked or changed?"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn" id="reject">Send back</button></div></div>`;
   else if (isBrief && t.forwarded_task_id) actions = `
     <div class="panel assistant"><h3>✅ Sent to the CEO</h3><p>Your approved plan is now <a href="#/task/${t.forwarded_task_id}">task #${t.forwarded_task_id}</a> with the CEO.</p></div>`;
   else if (t.status === "needs_review") actions = `
@@ -238,7 +247,7 @@ async function taskPage(id) {
   <div class="grid two">
     <div class="grid" style="align-content:start">
       ${actions}
-      ${t.deliverable && !(isBrief && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
+      ${t.deliverable && !((isBrief || t.kind === "knowledge_update") && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
       ${t.error ? `<div class="panel"><h3>Error</h3><p>${esc(t.error)}</p><button class="btn" id="retry">Retry</button></div>` : ""}
       <div class="panel"><h3>${isBrief ? "What you wrote" : "Instructions"}</h3><div class="deliverable">${esc(t.instructions)}</div></div>
     </div>
@@ -249,6 +258,7 @@ async function taskPage(id) {
         <div>Model turns</div><div>${t.turns}</div>
         <div>Tokens</div><div>${(t.input_tokens + t.output_tokens).toLocaleString()}</div>
         <div>Cost</div><div>${money(t.cost)}</div>
+        <div>Web searches</div><div>${t.searches || 0}</div>
         <div>Created</div><div>${new Date(t.created_at).toLocaleString()}</div>
       </div>
       ${["done", "failed", "cancelled"].includes(t.status) ? "" : `<div class="row end" style="margin-top:10px"><button class="btn small danger" id="cancel">Cancel task</button></div>`}</div>
@@ -272,11 +282,17 @@ async function settingsPage() {
   <div class="panel" style="max-width:640px">
     <div class="kv" style="margin-bottom:16px">
       <div>API key</div><div>${s.api_configured ? "✅ Detected (from .env)" : "❌ Not set — add ANTHROPIC_API_KEY to .env and restart"}</div>
-      <div>Models</div><div>Executives ${s.models.opus} · Managers & specialists ${s.models.sonnet} · Junior roles ${s.models.haiku}</div>
+      <div>Balanced tiers</div><div>Executives ${s.models.opus} · Managers & specialists ${s.models.sonnet} · Junior roles ${s.models.haiku}</div>
     </div>
     <form id="sf">
       <label class="block"><input type="checkbox" name="autopilot" ${s.autopilot ? "checked" : ""}> Autopilot: agents run their recurring duties (weekly plans, briefings, reviews)</label>
       <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
+      <label class="block">Cost mode
+        <select name="cost_mode">
+          <option value="economy" ${s.cost_mode === "economy" ? "selected" : ""}>Economy: Haiku for everyone, Sonnet for the CEO & your assistant (cheapest)</option>
+          <option value="balanced" ${s.cost_mode === "balanced" ? "selected" : ""}>Balanced: Opus executives, Sonnet specialists, Haiku juniors (best quality)</option>
+        </select></label>
+      <label class="block"><input type="checkbox" name="web_search" ${s.web_search ? "checked" : ""}> Let agents search the web to check current laws, rates and deadlines (about $0.01 per search)</label>
       <label class="block">Agents working at the same time <input type="number" name="concurrency" min="1" max="20" value="${s.concurrency}"></label>
       <label class="block">Daily spending cap (USD) <input type="number" name="daily_budget" min="0" step="0.5" value="${s.daily_budget}"></label>
       <label class="block">Max model turns per task <input type="number" name="max_turns_per_task" min="5" max="200" value="${s.max_turns_per_task}"></label>
@@ -288,7 +304,8 @@ async function settingsPage() {
     const f = e.target;
     await api("/api/settings", { method: "PUT", body: JSON.stringify({
       autopilot: f.autopilot.checked, paused: f.paused.checked, concurrency: +f.concurrency.value,
-      daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value }) });
+      daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
+      cost_mode: f.cost_mode.value, web_search: f.web_search.checked }) });
     toast("Settings saved"); render();
   };
 }

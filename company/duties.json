@@ -798,5 +798,37 @@
   "cadence": "weekly:fri",
   "hour_utc": 10,
   "instructions": "Compile the leadership action log template: decisions made, owners, due dates, overdue follow-ups, next week's agenda."
+ },
+ {
+  "key": "7-daily-knowledge-check",
+  "agent_id": 7,
+  "title": "Daily knowledge check",
+  "cadence": "daily",
+  "hour_utc": 5,
+  "instructions": "Check what changed recently in regulation, privacy and AML for the firm's markets (US, UK, Canada, Australia, UAE/GCC, EU, India, Singapore/Hong Kong). Use web_search on official and reputable sources, focusing on the last few days and on announcements with upcoming effective dates. Compare with the firm knowledge in your instructions and the 'Latest approved updates' section. If you find material changes the firm's agents should know, call propose_knowledge_update once with all of them combined, each with its source URL and effective date. If nothing material changed, call complete_task with a two-line 'no material changes' note listing what you checked. Never report a change you could not confirm in a source."
+ },
+ {
+  "key": "11-daily-knowledge-check",
+  "agent_id": 11,
+  "title": "Daily knowledge check",
+  "cadence": "daily",
+  "hour_utc": 5,
+  "instructions": "Check what changed recently in the accounting-services market, competitors and marketing rules for the firm's markets (US, UK, Canada, Australia, UAE/GCC, EU, India, Singapore/Hong Kong). Use web_search on official and reputable sources, focusing on the last few days and on announcements with upcoming effective dates. Compare with the firm knowledge in your instructions and the 'Latest approved updates' section. If you find material changes the firm's agents should know, call propose_knowledge_update once with all of them combined, each with its source URL and effective date. If nothing material changed, call complete_task with a two-line 'no material changes' note listing what you checked. Never report a change you could not confirm in a source."
+ },
+ {
+  "key": "60-daily-knowledge-check",
+  "agent_id": 60,
+  "title": "Daily knowledge check",
+  "cadence": "daily",
+  "hour_utc": 4,
+  "instructions": "Check what changed recently in tax rules, rates, thresholds and filing deadlines for the firm's markets (US, UK, Canada, Australia, UAE/GCC, EU, India, Singapore/Hong Kong). Use web_search on official and reputable sources, focusing on the last few days and on announcements with upcoming effective dates. Compare with the firm knowledge in your instructions and the 'Latest approved updates' section. If you find material changes the firm's agents should know, call propose_knowledge_update once with all of them combined, each with its source URL and effective date. If nothing material changed, call complete_task with a two-line 'no material changes' note listing what you checked. Never report a change you could not confirm in a source."
+ },
+ {
+  "key": "78-daily-knowledge-check",
+  "agent_id": 78,
+  "title": "Daily knowledge check",
+  "cadence": "daily",
+  "hour_utc": 4,
+  "instructions": "Check what changed recently in AML/KYC, sanctions lists and professional-body standards for the firm's markets (US, UK, Canada, Australia, UAE/GCC, EU, India, Singapore/Hong Kong). Use web_search on official and reputable sources, focusing on the last few days and on announcements with upcoming effective dates. Compare with the firm knowledge in your instructions and the 'Latest approved updates' section. If you find material changes the firm's agents should know, call propose_knowledge_update once with all of them combined, each with its source URL and effective date. If nothing material changed, call complete_task with a two-line 'no material changes' note listing what you checked. Never report a change you could not confirm in a source."
  }
 ]

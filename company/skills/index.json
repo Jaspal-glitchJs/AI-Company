@@ -1,0 +1,1580 @@
+{
+ "roles": {
+  "1": [
+   {
+    "file": "alirezarezvani_claude-skills/ceo-advisor.md",
+    "name": "ceo-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/business-strategist.md",
+    "name": "business-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "2": [
+   {
+    "file": "alirezarezvani_claude-skills/coo-advisor.md",
+    "name": "coo-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/operations-manager.md",
+    "name": "operations-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "3": [
+   {
+    "file": "alirezarezvani_claude-skills/cro-advisor.md",
+    "name": "cro-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/sales-pipeline-analyst.md",
+    "name": "sales-pipeline-analyst",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/forecast.md",
+    "name": "forecast",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "4": [
+   {
+    "file": "alirezarezvani_claude-skills/cmo-advisor.md",
+    "name": "cmo-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/product-marketing.md",
+    "name": "product-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/campaign-plan.md",
+    "name": "campaign-plan",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "5": [
+   {
+    "file": "msitarzewski_agency-agents/chief-financial-officer.md",
+    "name": "chief-financial-officer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/variance-analysis.md",
+    "name": "variance-analysis",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "6": [
+   {
+    "file": "alirezarezvani_claude-skills/cto-advisor.md",
+    "name": "cto-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "7": [
+   {
+    "file": "anthropics_knowledge-work-plugins/legal-risk-assessment.md",
+    "name": "legal-risk-assessment",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/compliance-check.md",
+    "name": "compliance-check",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "8": [
+   {
+    "file": "alirezarezvani_claude-skills/chro-advisor.md",
+    "name": "chro-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/culture-architect.md",
+    "name": "culture-architect",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "9": [
+   {
+    "file": "alirezarezvani_claude-skills/chief-ai-officer-advisor.md",
+    "name": "chief-ai-officer-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/chief-data-officer-advisor.md",
+    "name": "chief-data-officer-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "10": [
+   {
+    "file": "coreyhaines31_marketingskills/product-marketing.md",
+    "name": "product-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/competitors.md",
+    "name": "competitors",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/pricing.md",
+    "name": "pricing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "11": [
+   {
+    "file": "coreyhaines31_marketingskills/content-strategy.md",
+    "name": "content-strategy",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/copywriting.md",
+    "name": "copywriting",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/marketing-content-creator.md",
+    "name": "marketing-content-creator",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "12": [
+   {
+    "file": "coreyhaines31_marketingskills/copywriting.md",
+    "name": "copywriting",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/copy-editing.md",
+    "name": "copy-editing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/technical-writer.md",
+    "name": "technical-writer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "13": [
+   {
+    "file": "coreyhaines31_marketingskills/seo-audit.md",
+    "name": "seo-audit",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/ai-seo.md",
+    "name": "ai-seo",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/ai-citation-strategist.md",
+    "name": "ai-citation-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "14": [
+   {
+    "file": "coreyhaines31_marketingskills/ads.md",
+    "name": "ads",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/ad-creative.md",
+    "name": "ad-creative",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/ppc-strategist.md",
+    "name": "ppc-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "15": [
+   {
+    "file": "coreyhaines31_marketingskills/social.md",
+    "name": "social",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/linkedin-content-creator.md",
+    "name": "linkedin-content-creator",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/social-media-strategist.md",
+    "name": "social-media-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "16": [
+   {
+    "file": "coreyhaines31_marketingskills/emails.md",
+    "name": "emails",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/onboarding.md",
+    "name": "onboarding",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/email-strategist.md",
+    "name": "email-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "17": [
+   {
+    "file": "coreyhaines31_marketingskills/revops.md",
+    "name": "revops",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/analytics.md",
+    "name": "analytics",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/attribution.md",
+    "name": "attribution",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "18": [
+   {
+    "file": "coreyhaines31_marketingskills/analytics.md",
+    "name": "analytics",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/ab-testing.md",
+    "name": "ab-testing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/performance-report.md",
+    "name": "performance-report",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "19": [
+   {
+    "file": "anthropics_knowledge-work-plugins/brand-review.md",
+    "name": "brand-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/brand-guardian.md",
+    "name": "brand-guardian",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "20": [
+   {
+    "file": "msitarzewski_agency-agents/visual-storyteller.md",
+    "name": "visual-storyteller",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/brand-guardian.md",
+    "name": "brand-guardian",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "21": [
+   {
+    "file": "coreyhaines31_marketingskills/video.md",
+    "name": "video",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/short-video-editing-coach.md",
+    "name": "short-video-editing-coach",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "22": [
+   {
+    "file": "coreyhaines31_marketingskills/cro.md",
+    "name": "cro",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/signup.md",
+    "name": "signup",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/popups.md",
+    "name": "popups",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "23": [
+   {
+    "file": "coreyhaines31_marketingskills/events.md",
+    "name": "events",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/co-marketing.md",
+    "name": "co-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "24": [
+   {
+    "file": "coreyhaines31_marketingskills/public-relations.md",
+    "name": "public-relations",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/pr-communications-manager.md",
+    "name": "pr-communications-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "25": [
+   {
+    "file": "msitarzewski_agency-agents/account-strategist.md",
+    "name": "account-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/account-tiering.md",
+    "name": "account-tiering",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "26": [
+   {
+    "file": "coreyhaines31_marketingskills/co-marketing.md",
+    "name": "co-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/referrals.md",
+    "name": "referrals",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "27": [
+   {
+    "file": "msitarzewski_agency-agents/cultural-intelligence-strategist.md",
+    "name": "cultural-intelligence-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/intl-expansion.md",
+    "name": "intl-expansion",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "28": [
+   {
+    "file": "coreyhaines31_marketingskills/referrals.md",
+    "name": "referrals",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/customer-voice.md",
+    "name": "customer-voice",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/community-marketing.md",
+    "name": "community-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "29": [
+   {
+    "file": "anthropics_knowledge-work-plugins/pipeline-review.md",
+    "name": "pipeline-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/forecast.md",
+    "name": "forecast",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/sales-coach.md",
+    "name": "sales-coach",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "30": [
+   {
+    "file": "anthropics_knowledge-work-plugins/team-pipeline.md",
+    "name": "team-pipeline",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/sales-coach.md",
+    "name": "sales-coach",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "31": [
+   {
+    "file": "anthropics_knowledge-work-plugins/lead-triage.md",
+    "name": "lead-triage",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/route-lead.md",
+    "name": "route-lead",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "32": [
+   {
+    "file": "coreyhaines31_marketingskills/prospecting.md",
+    "name": "prospecting",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/cold-email.md",
+    "name": "cold-email",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/outbound-strategist.md",
+    "name": "outbound-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "33": [
+   {
+    "file": "anthropics_knowledge-work-plugins/account-research.md",
+    "name": "account-research",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/prospecting.md",
+    "name": "prospecting",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "34": [
+   {
+    "file": "anthropics_knowledge-work-plugins/call-prep.md",
+    "name": "call-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/call-summary.md",
+    "name": "call-summary",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/handle-objection.md",
+    "name": "handle-objection",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "35": [
+   {
+    "file": "anthropics_knowledge-work-plugins/stakeholder-map.md",
+    "name": "stakeholder-map",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/deal-signals.md",
+    "name": "deal-signals",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/deal-strategist.md",
+    "name": "deal-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "36": [
+   {
+    "file": "msitarzewski_agency-agents/sales-engineer.md",
+    "name": "sales-engineer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/create-an-asset.md",
+    "name": "create-an-asset",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/discovery-coach.md",
+    "name": "discovery-coach",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "37": [
+   {
+    "file": "msitarzewski_agency-agents/proposal-strategist.md",
+    "name": "proposal-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/rfp-responder.md",
+    "name": "rfp-responder",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "38": [
+   {
+    "file": "coreyhaines31_marketingskills/co-marketing.md",
+    "name": "co-marketing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/referrals.md",
+    "name": "referrals",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/partnerships-architect.md",
+    "name": "partnerships-architect",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "39": [
+   {
+    "file": "coreyhaines31_marketingskills/sales-enablement.md",
+    "name": "sales-enablement",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/sales-coach.md",
+    "name": "sales-coach",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "40": [
+   {
+    "file": "anthropics_knowledge-work-plugins/crm-hygiene-check.md",
+    "name": "crm-hygiene-check",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/revops.md",
+    "name": "revops",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "41": [
+   {
+    "file": "coreyhaines31_marketingskills/pricing.md",
+    "name": "pricing",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/pricing-analyst.md",
+    "name": "pricing-analyst",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "42": [
+   {
+    "file": "coreyhaines31_marketingskills/revops.md",
+    "name": "revops",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/pipeline-review.md",
+    "name": "pipeline-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/revenue-operations.md",
+    "name": "revenue-operations",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "43": [
+   {
+    "file": "coreyhaines31_marketingskills/onboarding.md",
+    "name": "onboarding",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/customer-success-manager.md",
+    "name": "customer-success-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "44": [
+   {
+    "file": "anthropics_knowledge-work-plugins/customer-health.md",
+    "name": "customer-health",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/renewal-radar.md",
+    "name": "renewal-radar",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/expansion-whitespace.md",
+    "name": "expansion-whitespace",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "45": [
+   {
+    "file": "msitarzewski_agency-agents/customer-success-manager.md",
+    "name": "customer-success-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/chief-customer-officer-advisor.md",
+    "name": "chief-customer-officer-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "coreyhaines31_marketingskills/churn-prevention.md",
+    "name": "churn-prevention",
+    "repo": "coreyhaines31/marketingskills",
+    "license": "MIT"
+   }
+  ],
+  "46": [
+   {
+    "file": "anthropics_knowledge-work-plugins/ticket-triage.md",
+    "name": "ticket-triage",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/draft-response.md",
+    "name": "draft-response",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/kb-article.md",
+    "name": "kb-article",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "47": [
+   {
+    "file": "msitarzewski_agency-agents/bookkeeper-controller.md",
+    "name": "bookkeeper-controller",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/close-management.md",
+    "name": "close-management",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "openaccountant_skills/client-profitability.md",
+    "name": "client-profitability",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "48": [
+   {
+    "file": "anthropics_knowledge-work-plugins/close-management.md",
+    "name": "close-management",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "openaccountant_skills/client-profitability.md",
+    "name": "client-profitability",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "49": [
+   {
+    "file": "anthropics_knowledge-work-plugins/close-management.md",
+    "name": "close-management",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/journal-entry-prep.md",
+    "name": "journal-entry-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "50": [
+   {
+    "file": "anthropics_knowledge-work-plugins/journal-entry-prep.md",
+    "name": "journal-entry-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/financial-statements.md",
+    "name": "financial-statements",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "51": [
+   {
+    "file": "anthropics_knowledge-work-plugins/journal-entry.md",
+    "name": "journal-entry",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/bookkeeper-controller.md",
+    "name": "bookkeeper-controller",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "52": [
+   {
+    "file": "msitarzewski_agency-agents/bookkeeper-controller.md",
+    "name": "bookkeeper-controller",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "openaccountant_skills/month-end-close.md",
+    "name": "month-end-close",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "53": [
+   {
+    "file": "anthropics_knowledge-work-plugins/ap-processor.md",
+    "name": "ap-processor",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "54": [
+   {
+    "file": "openaccountant_skills/invoice-aging.md",
+    "name": "invoice-aging",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "55": [
+   {
+    "file": "anthropics_knowledge-work-plugins/payroll-prep.md",
+    "name": "payroll-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "56": [
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_financial-services/gl-recon.md",
+    "name": "gl-recon",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   }
+  ],
+  "57": [
+   {
+    "file": "anthropics_knowledge-work-plugins/financial-statements.md",
+    "name": "financial-statements",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "openaccountant_skills/multi-entity.md",
+    "name": "multi-entity",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/variance-analysis.md",
+    "name": "variance-analysis",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "58": [
+   {
+    "file": "anthropics_knowledge-work-plugins/validate-data.md",
+    "name": "validate-data",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "59": [
+   {
+    "file": "openaccountant_skills/sales-tax-nexus.md",
+    "name": "sales-tax-nexus",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "60": [
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "61": [
+   {
+    "file": "openaccountant_skills/quarterly-taxes.md",
+    "name": "quarterly-taxes",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "openaccountant_skills/depreciation-schedule.md",
+    "name": "depreciation-schedule",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "62": [
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "63": [
+   {
+    "file": "openaccountant_skills/sales-tax-nexus.md",
+    "name": "sales-tax-nexus",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "64": [
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "65": [
+   {
+    "file": "msitarzewski_agency-agents/tax-strategist.md",
+    "name": "tax-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "66": [
+   {
+    "file": "openaccountant_skills/tax-prep.md",
+    "name": "tax-prep",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "openaccountant_skills/depreciation-schedule.md",
+    "name": "depreciation-schedule",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "67": [
+   {
+    "file": "msitarzewski_agency-agents/chief-financial-officer.md",
+    "name": "chief-financial-officer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "openaccountant_skills/cash-flow-forecast.md",
+    "name": "cash-flow-forecast",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/variance-analysis.md",
+    "name": "variance-analysis",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "68": [
+   {
+    "file": "msitarzewski_agency-agents/business-strategist.md",
+    "name": "business-strategist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/business-investment-advisor.md",
+    "name": "business-investment-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/financial-analyst.md",
+    "name": "financial-analyst",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "69": [
+   {
+    "file": "msitarzewski_agency-agents/fpa-analyst.md",
+    "name": "fpa-analyst",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/variance-analysis.md",
+    "name": "variance-analysis",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "70": [
+   {
+    "file": "anthropics_financial-services/3-statement-model.md",
+    "name": "3-statement-model",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/financial-analyst.md",
+    "name": "financial-analyst",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "71": [
+   {
+    "file": "anthropics_financial-services/nav-tieout.md",
+    "name": "nav-tieout",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_financial-services/gl-recon.md",
+    "name": "gl-recon",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   }
+  ],
+  "72": [
+   {
+    "file": "anthropics_financial-services/nav-tieout.md",
+    "name": "nav-tieout",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_financial-services/returns-analysis.md",
+    "name": "returns-analysis",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   }
+  ],
+  "73": [
+   {
+    "file": "anthropics_knowledge-work-plugins/audit-support.md",
+    "name": "audit-support",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/reconciliation.md",
+    "name": "reconciliation",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "74": [
+   {
+    "file": "anthropics_knowledge-work-plugins/sox-testing.md",
+    "name": "sox-testing",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/audit-support.md",
+    "name": "audit-support",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "75": [
+   {
+    "file": "anthropics_financial-services/dd-checklist.md",
+    "name": "dd-checklist",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_financial-services/unit-economics.md",
+    "name": "unit-economics",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   }
+  ],
+  "76": [
+   {
+    "file": "openaccountant_skills/cash-flow-forecast.md",
+    "name": "cash-flow-forecast",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   }
+  ],
+  "77": [
+   {
+    "file": "anthropics_knowledge-work-plugins/audit-support.md",
+    "name": "audit-support",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/financial-statements.md",
+    "name": "financial-statements",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "78": [
+   {
+    "file": "anthropics_financial-services/kyc-rules.md",
+    "name": "kyc-rules",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_financial-services/kyc-doc-parse.md",
+    "name": "kyc-doc-parse",
+    "repo": "anthropics/financial-services",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/compliance-check.md",
+    "name": "compliance-check",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "79": [
+   {
+    "file": "msitarzewski_agency-agents/data-privacy-officer.md",
+    "name": "data-privacy-officer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/gdpr-dsgvo-expert.md",
+    "name": "gdpr-dsgvo-expert",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "80": [
+   {
+    "file": "anthropics_knowledge-work-plugins/legal-risk-assessment.md",
+    "name": "legal-risk-assessment",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "81": [
+   {
+    "file": "anthropics_knowledge-work-plugins/review-contract.md",
+    "name": "review-contract",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/triage-nda.md",
+    "name": "triage-nda",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "82": [
+   {
+    "file": "msitarzewski_agency-agents/it-service-manager.md",
+    "name": "it-service-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "83": [
+   {
+    "file": "alirezarezvani_claude-skills/ciso-advisor.md",
+    "name": "ciso-advisor",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/iso27001-isms.md",
+    "name": "iso27001-isms",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/compliance-auditor.md",
+    "name": "compliance-auditor",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "84": [
+   {
+    "file": "msitarzewski_agency-agents/incident-responder.md",
+    "name": "incident-responder",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/threat-detection-engineer.md",
+    "name": "threat-detection-engineer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "85": [
+   {
+    "file": "msitarzewski_agency-agents/prompt-engineer.md",
+    "name": "prompt-engineer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/automation-governance-architect.md",
+    "name": "automation-governance-architect",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/multi-agent-systems-architect.md",
+    "name": "multi-agent-systems-architect",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "86": [
+   {
+    "file": "msitarzewski_agency-agents/workflow-architect.md",
+    "name": "workflow-architect",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/process-mapper.md",
+    "name": "process-mapper",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "87": [
+   {
+    "file": "anthropics_knowledge-work-plugins/sql-queries.md",
+    "name": "sql-queries",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/data-visualization.md",
+    "name": "data-visualization",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/explore-data.md",
+    "name": "explore-data",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "88": [
+   {
+    "file": "msitarzewski_agency-agents/data-engineer.md",
+    "name": "data-engineer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/validate-data.md",
+    "name": "validate-data",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "89": [
+   {
+    "file": "msitarzewski_agency-agents/api-platform-engineer.md",
+    "name": "api-platform-engineer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/backend-architect.md",
+    "name": "backend-architect",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "90": [
+   {
+    "file": "anthropics_knowledge-work-plugins/write-spec.md",
+    "name": "write-spec",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "msitarzewski_agency-agents/product-manager.md",
+    "name": "product-manager",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/roadmap-update.md",
+    "name": "roadmap-update",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "91": [
+   {
+    "file": "anthropics_knowledge-work-plugins/performance-review.md",
+    "name": "performance-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/people-report.md",
+    "name": "people-report",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "92": [
+   {
+    "file": "anthropics_knowledge-work-plugins/interview-prep.md",
+    "name": "interview-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/recruiting-pipeline.md",
+    "name": "recruiting-pipeline",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/draft-offer.md",
+    "name": "draft-offer",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "93": [
+   {
+    "file": "msitarzewski_agency-agents/corporate-training-designer.md",
+    "name": "corporate-training-designer",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "94": [
+   {
+    "file": "anthropics_knowledge-work-plugins/org-planning.md",
+    "name": "org-planning",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/capacity-planner.md",
+    "name": "capacity-planner",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   }
+  ],
+  "95": [
+   {
+    "file": "anthropics_knowledge-work-plugins/onboarding.md",
+    "name": "onboarding",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/payroll-prep.md",
+    "name": "payroll-prep",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "96": [
+   {
+    "file": "anthropics_knowledge-work-plugins/close-management.md",
+    "name": "close-management",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   },
+   {
+    "file": "openaccountant_skills/invoice-aging.md",
+    "name": "invoice-aging",
+    "repo": "openaccountant/skills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/financial-statements.md",
+    "name": "financial-statements",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "97": [
+   {
+    "file": "msitarzewski_agency-agents/project-shepherd.md",
+    "name": "project-shepherd",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/project-manager-senior.md",
+    "name": "project-manager-senior",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "98": [
+   {
+    "file": "alirezarezvani_claude-skills/procurement-optimizer.md",
+    "name": "procurement-optimizer",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "alirezarezvani_claude-skills/vendor-management.md",
+    "name": "vendor-management",
+    "repo": "alirezarezvani/claude-skills",
+    "license": "MIT"
+   },
+   {
+    "file": "anthropics_knowledge-work-plugins/vendor-review.md",
+    "name": "vendor-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "99": [
+   {
+    "file": "anthropics_knowledge-work-plugins/vendor-review.md",
+    "name": "vendor-review",
+    "repo": "anthropics/knowledge-work-plugins",
+    "license": "Apache-2.0"
+   }
+  ],
+  "100": [
+   {
+    "file": "msitarzewski_agency-agents/chief-of-staff.md",
+    "name": "chief-of-staff",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/meeting-notes-specialist.md",
+    "name": "meeting-notes-specialist",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ],
+  "101": [
+   {
+    "file": "msitarzewski_agency-agents/executive-summary-generator.md",
+    "name": "executive-summary-generator",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   },
+   {
+    "file": "msitarzewski_agency-agents/chief-of-staff.md",
+    "name": "chief-of-staff",
+    "repo": "msitarzewski/agency-agents",
+    "license": "MIT"
+   }
+  ]
+ }
+}

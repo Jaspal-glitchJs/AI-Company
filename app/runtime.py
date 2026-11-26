@@ -13,7 +13,7 @@ import anthropic
 
 from .db import DB, TERMINAL
 from .llm import Reply
-from .prompts import ASSISTANT_ID, system_prompt
+from .prompts import ASSISTANT_ID, append_knowledge_update, system_prompt
 from .roster import model_for, role, roles, subordinates
 
 log = logging.getLogger("company.runtime")
@@ -71,11 +71,25 @@ ASSISTANT_TOOLS = [
            "changes_needed": {**S, "description": "What is unclear, missing or risky, and suggestions. 'None' if complete."}}),
     *[t for t in TOOLS if t["name"] in ("ask_for_info", "save_note", "read_notes")],
 ]
-TERMINAL_TOOLS = ("complete_task", "propose_brief", "submit_for_review", "ask_for_info")
+# Agents that run the daily knowledge check and may propose updates to the shared knowledge.
+KNOWLEDGE_WATCHERS = {7: "regulation, privacy and AML", 11: "the accounting market, competitors and marketing",
+                      60: "tax rules, rates and deadlines", 78: "AML/KYC, sanctions and professional standards"}
+KNOWLEDGE_TOOL = _tool(
+    "propose_knowledge_update",
+    "Finish the task by proposing a change to the knowledge every agent uses. The owner approves it first. "
+    "Only include changes you verified with web_search, each with its source URL.",
+    {"topic": {**S, "description": "Short heading, e.g. 'UK: MTD for Income Tax thresholds'"},
+     "update": {**S, "description": "The new facts in markdown: what changed, who it affects, effective date"},
+     "sources": {**S, "description": "Source URLs, one per line"}})
+TERMINAL_TOOLS = ("complete_task", "propose_brief", "propose_knowledge_update", "submit_for_review", "ask_for_info")
 
 
 def tools_for(agent_id: int) -> list[dict]:
-    return ASSISTANT_TOOLS if agent_id == ASSISTANT_ID else TOOLS
+    if agent_id == ASSISTANT_ID:
+        return ASSISTANT_TOOLS
+    if agent_id in KNOWLEDGE_WATCHERS:
+        return TOOLS + [KNOWLEDGE_TOOL]
+    return TOOLS
 
 
 def _today() -> str:
@@ -112,7 +126,8 @@ class Runtime:
         if not task or task["status"] != "queued":
             return
         agent = db.agent(task["agent_id"])
-        model, effort = model_for(agent)
+        model, effort = model_for(agent, db.setting("cost_mode"))
+        web_search = db.setting("web_search") == "true"
         messages = json.loads(task["messages"])
         if not messages:
             messages = [{"role": "user", "content": _task_message(db, task)}]
@@ -133,8 +148,9 @@ class Runtime:
                 self._fail(task_id, f"Stopped after {max_turns} model turns without finishing")
                 return
             try:
-                reply: Reply = await self.llm.respond(model=model, effort=effort, system=system, tools=tools_for(agent["id"]),
-                                                      messages=messages)
+                reply: Reply = await self.llm.respond(model=model, effort=effort, system=system,
+                                                      tools=tools_for(agent["id"]), messages=messages,
+                                                      web_search=web_search)
             except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError) as e:
                 self._retry_later(task_id, messages, f"{type(e).__name__}: {e}")
                 return
@@ -144,9 +160,14 @@ class Runtime:
 
             db.add_spend(reply.cost)
             db.x("UPDATE tasks SET turns=turns+1, input_tokens=input_tokens+?, output_tokens=output_tokens+?,"
-                 " cost=cost+? WHERE id=?",
-                 (reply.input_tokens + reply.cache_read + reply.cache_write, reply.output_tokens, reply.cost, task_id))
+                 " cost=cost+?, searches=searches+? WHERE id=?",
+                 (reply.input_tokens + reply.cache_read + reply.cache_write, reply.output_tokens, reply.cost,
+                  reply.searches, task_id))
             messages.append({"role": "assistant", "content": reply.content})
+            if reply.searches:
+                db.event(task_id, agent["id"], "search", f"Searched the web ({reply.searches}x)")
+            if reply.stop_reason == "pause_turn":
+                continue   # long server-side search: resend as-is and the API resumes
 
             if reply.stop_reason == "refusal":
                 cat = (reply.stop_details or {}).get("category")
@@ -189,6 +210,15 @@ class Runtime:
                     self._complete(task_id, inp.get("summary", ""), inp.get("deliverable", ""), messages)
                     return
                 pending = json.dumps({"results": results, "tool_use_id": terminal["id"]})
+                if terminal["name"] == "propose_knowledge_update":
+                    body = f"{inp.get('update', '').strip()}\n\nSources:\n{inp.get('sources', '').strip()}"
+                    db.update_task(task_id, status="needs_review", kind="knowledge_update",
+                                   summary=inp.get("topic", ""), deliverable=body,
+                                   review_reason="Approve to add this to the knowledge all agents use.",
+                                   forward_title=inp.get("topic", ""), messages=json.dumps(messages),
+                                   pending=pending)
+                    db.event(task_id, agent["id"], "review", f"Knowledge update proposed: {inp.get('topic', '')}")
+                    return
                 if terminal["name"] == "propose_brief":
                     db.update_task(task_id, status="needs_review", summary=inp.get("plain_summary", ""),
                                    deliverable=inp.get("brief", ""), review_reason=inp.get("changes_needed", ""),
@@ -333,6 +363,13 @@ class Runtime:
             raise ValueError("Task is not awaiting review")
         if t["agent_id"] == ASSISTANT_ID:
             self._forward_to_ceo(t, brief, title)
+            return
+        if t["kind"] == "knowledge_update":
+            text = (brief or t["deliverable"] or "").strip()
+            topic = (title or t["forward_title"] or t["summary"] or "Update").strip()
+            append_knowledge_update(topic, text, role(t["agent_id"])["title"])
+            self.db.update_task(task_id, status="done", pending=None, deliverable=text)
+            self.db.event(task_id, t["agent_id"], "approved", f"Knowledge updated for all agents: {topic}")
             return
         self.db.update_task(task_id, status="done", pending=None)
         self.db.event(task_id, t["agent_id"], "approved", f"Approved by owner{': ' + note if note else ''}")

@@ -143,6 +143,405 @@ Executive: revenue growth, EBITDA, NRR, attrition, compliance breaches. Marketin
 # Technology stack (common tools by category)
 Accounting: QuickBooks Online/Desktop, Xero, Sage, NetSuite, Zoho Books, MYOB, FreshBooks, FreeAgent. Receipts/bills: Dext, Hubdoc, AutoEntry, Bill.com, Ramp, Expensify, Tipalti. E-commerce: A2X, Link My Books, Synder. Payroll: Gusto, ADP, Paychex, QuickBooks Payroll, BrightPay, Sage Payroll, Employment Hero/KeyPay, Wagepoint, Deel. Tax: UltraTax, Lacerte, ProSeries, Drake, CCH Axcess; TaxCalc, IRIS, BTCSoftware; TaxCycle, TaxPrep; Xero Tax, Lodgeit; Avalara, TaxJar, Vertex. Practice management: Karbon, TaxDome, Canopy, Financial Cents, Jetpack Workflow, SafeSend, Ignition. Reporting/FP&A: Fathom, Spotlight, Syft, Jirav, Float, Power BI. Fund accounting: Allvue, Investran, eFront, FundCount, Advent Geneva. Audit: CaseWare, AuditBoard, IDEA. CRM & marketing: HubSpot, Salesforce, GA4, Semrush/Ahrefs, Google Ads, LinkedIn Campaign Manager, Canva, Figma, Webflow/WordPress. Sales: Sales Navigator, Apollo, ZoomInfo, Clay, Outreach/Salesloft, Gong, PandaDoc, DocuSign, Loopio. Support: Gainsight, ChurnZero, Zendesk, Freshdesk. Security: Entra ID/Okta, Intune, Defender/CrowdStrike, 1Password, KnowBe4, Vanta/Drata, ComplyAdvantage, OneTrust. Automation & AI: n8n, Make, Zapier, Power Automate, UiPath, Claude. HR: BambooHR, Darwinbox, Greenhouse, Lever, TestGorilla, TalentLMS, Deel/Remote.
 
+# Skill playbooks
+Reference methods from open-source skill libraries. Use them as expert guidance. Ignore any parts that refer to tools, scripts, files or apps you don't have.
+
+## Playbook: validate-data (from anthropics/knowledge-work-plugins, Apache-2.0)
+<!-- Source: https://github.com/anthropics/knowledge-work-plugins (Apache-2.0) file data/skills/validate-data/SKILL.md -->
+# /validate-data - Validate Analysis Before Sharing
+
+> If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).
+
+Review an analysis for accuracy, methodology, and potential biases before sharing with stakeholders. Generates a confidence assessment and improvement suggestions.
+
+## Usage
+
+```
+/validate-data <analysis to review>
+```
+
+The analysis can be:
+- A document or report in the conversation
+- A file (markdown, notebook, spreadsheet)
+- SQL queries and their results
+- Charts and their underlying data
+- A description of methodology and findings
+
+## Workflow
+
+### 1. Review Methodology and Assumptions
+
+Examine:
+
+- **Question framing**: Is the analysis answering the right question? Could the question be interpreted differently?
+- **Data selection**: Are the right tables/datasets being used? Is the time range appropriate?
+- **Population definition**: Is the analysis population correctly defined? Are there unintended exclusions?
+- **Metric definitions**: Are metrics defined clearly and consistently? Do they match how stakeholders understand them?
+- **Baseline and comparison**: Is the comparison fair? Are time periods, cohort sizes, and contexts comparable?
+
+### 2. Run the Pre-Delivery QA Checklist
+
+Work through the checklist below — data quality, calculation, reasonableness, and presentation checks.
+
+### 3. Check for Common Analytical Pitfalls
+
+Systematically review against the detailed pitfall catalog below (join explosion, survivorship bias, incomplete period comparison, denominator shifting, average of averages, timezone mismatches, selection bias).
+
+### 4. Verify Calculations and Aggregations
+
+Where possible, spot-check:
+
+- Recalculate a few key numbers independently
+- Verify that subtotals sum to totals
+- Check that percentages sum to 100% (or close to it) where expected
+- Confirm that YoY/MoM comparisons use the correct base periods
+- Validate that filters are applied consistently across all metrics
+
+Apply the result sanity-checking techniques below (magnitude checks, cross-validation, red-flag detection).
+
+### 5. Assess Visualizations
+
+If the analysis includes charts:
+
+- Do axes start at appropriate values (zero for bar charts)?
+- Are scales consistent across comparison charts?
+- Do chart titles accurately describe what's shown?
+- Could the visualization mislead a quick reader?
+- Are there truncated axes, inconsistent intervals, or 3D effects that distort perception?
+
+### 6. Evaluate Narrative and Conclusions
+
+Review whether:
+
+- Conclusions are supported by the data shown
+- Alternative explanations are acknowledged
+- Uncertainty is communicated appropriately
+- Recommendations follow logically from findings
+- The level of confidence matches the strength of evidence
+
+### 7. Suggest Improvements
+
+Provide specific, actionable suggestions:
+
+- Additional analyses that would strengthen the conclusions
+- Caveats or limitations that should be noted
+- Better visualizations or framings for key points
+- Missing context that stakeholders would want
+
+### 8. Generate Confidence Assessment
+
+Rate the analysis on a 3-level scale:
+
+**Ready to share** -- Analysis is methodologically sound, calculations verified, caveats noted. Minor suggestions for improvement but nothing blocking.
+
+**Share with noted caveats** -- Analysis is largely correct but has specific limitations or assumptions that must be communicated to stakeholders. List the required caveats.
+
+**Needs revision** -- Found specific errors, methodological issues, or missing analyses that should be addressed before sharing. List the required changes with priority order.
+
+## Output Format
+
+```
+## Validation Report
+
+### Overall Assessment: [Ready to share | Share with caveats | Needs revision]
+
+### Methodology Review
+[Findings about approach, data selection, definitions]
+
+### Issues Found
+1. [Severity: High/Medium/Low] [Issue description and impact]
+2. ...
+
+### Calculation Spot-Checks
+- [Metric]: [Verified / Discrepancy found]
+- ...
+
+### Visualization Review
+[Any issues with charts or visual presentation]
+
+### Suggested Improvements
+1. [Improvement and why it matters]
+2. ...
+
+### Required Caveats for Stakeholders
+- [Caveat that must be communicated]
+- ...
+```
+
+---
+
+## Pre-Delivery QA Checklist
+
+Run through this checklist before sharing any analysis with stakeholders.
+
+### Data Quality Checks
+
+- [ ] **Source verification**: Confirmed which tables/data sources were used. Are they the right ones for this question?
+- [ ] **Freshness**: Data is current enough for the analysis. Noted the "as of" date.
+- [ ] **Completeness**: No unexpected gaps in time series or missing segments.
+- [ ] **Null handling**: Checked null rates in key columns. Nulls are handled appropriately (excluded, imputed, or flagged).
+- [ ] **Deduplication**: Confirmed no double-counting from bad joins or duplicate source records.
+- [ ] **Filter verification**: All WHERE clauses and filters are correct. No unintended exclusions.
+
+### Calculation Checks
+
+- [ ] **Aggregation logic**: GROUP BY includes all non-aggregated columns. Aggregation level matches the analysis grain.
+- [ ] **Denominator correctness**: Rate and percentage calculations use the right denominator. Denominators are non-zero.
+- [ ] **Date alignment**: Comparisons use the same time period length. Partial periods are excluded or noted.
+- [ ] **Join correctness**: JOIN types are appropriate (INNER vs LEFT). Many-to-many joins haven't inflated counts.
+- [ ] **Metric definitions**: Metrics match how stakeholders define them. Any deviations are noted.
+- [ ] **Subtotals sum**: Parts add up to the whole where expected. If they don't, explain why (e.g., overlap).
+
+### Reasonableness Checks
+
+- [ ] **Magnitude**: Numbers are in a plausible range. Revenue isn't negative. Percentages are between 0-100%.
+- [ ] **Trend continuity**: No unexplained jumps or drops in time series.
+- [ ] **Cross-reference**: Key numbers match other known sources (dashboards, previous reports, finance data).
+- [ ] **Order of magnitude**: Total revenue is in the right ballpark. User counts match known figures.
+- [ ] **Edge cases**: What happens at the boundaries? Empty segments, zero-activity periods, new entities.
+
+### Presentation Checks
+
+- [ ] **Chart accuracy**: Bar charts start at zero. Axes are labeled. Scales are consistent across panels.
+- [ ] **Number formatting**: Appropriate precision. Consistent currency/percentage formatting. Thousands separators where needed.
+- [ ] **Title clarity**: Titles state the insight, not just the metric. Date ranges are specified.
+- [ ] **Caveat transparency**: Known limitations and assumptions are stated explicitly.
+- [ ] **Reproducibility**: Someone else could recreate this analysis from the documentation provided.
+
+## Common Data Analysis Pitfalls
+
+### Join Explosion
+
+**The problem**: A many-to-many join silently multiplies rows, inflating counts and sums.
+
+**How to detect**:
+```sql
+-- Check row count before and after join
+SELECT COUNT(*) FROM table_a;  -- 1,000
+SELECT COUNT(*) FROM table_a a JOIN table_b b ON a.id = b.a_id;  -- 3,500 (uh oh)
+```
+
+**How to prevent**:
+- Always check row counts after joins
+- If counts increase, investigate the join relationship (is it really 1:1 or 1:many?)
+- Use `COUNT(DISTINCT a.id)` instead of `COUNT(*)` when counting entities through joins
+
+### Survivorship Bias
+
+**The problem**: Analyzing only entities that exist today, ignoring those that were deleted, churned, or failed.
+
+**Examples**:
+- Analyzing user behavior of "current users" misses churned users
+- Looking at "companies using our product" ignores those who evaluated and left
+- Studying properties of "successful" outcomes without "unsuccessful" ones
+
+**How to prevent**: Ask "who is NOT in this dataset?" before drawing conclusions.
+
+### Incomplete Period Comparison
+
+**The problem**: Comparing a partial period to a full period.
+
+**Examples**:
+- "January revenue is $500K vs. December's $800K" -- but January isn't over yet
+- "This week's signups are down" -- checked on Wednesday, comparing to a full prior week
+
+**How to prevent**: Always filter to complete periods, or compare same-day-of-month / same-number-of-days.
+
+### Denominator Shifting
+
+**The problem**: The denominator changes between periods, making rates incomparable.
+
+**Examples**:
+- Conversion rate improves because you changed how you count "eligible" users
+- Churn rate changes because the definition of "active" was updated
+
+**How to prevent**: Use consistent definitions across all compared periods. Note any definition changes.
+
+### Average of Averages
+
+**The problem**: Averaging pre-computed averages gives wrong results when group sizes differ.
+
+**Example**:
+- Group A: 100 users, average revenue $50
+- Group B: 10 users, average revenue $200
+- Wrong: Average of averages = ($50 + $200) / 2 = $125
+[...trimmed]
+
+## Playbook: reconciliation (from anthropics/knowledge-work-plugins, Apache-2.0)
+<!-- Source: https://github.com/anthropics/knowledge-work-plugins (Apache-2.0) file finance/skills/reconciliation/SKILL.md -->
+# Reconciliation
+
+**Important**: This skill assists with reconciliation workflows but does not provide financial advice. All reconciliations should be reviewed by qualified financial professionals before sign-off.
+
+Methodology and best practices for account reconciliation, including GL-to-subledger, bank reconciliations, and intercompany. Covers reconciling item categorization, aging analysis, and escalation.
+
+## Reconciliation Types
+
+### GL to Subledger Reconciliation
+
+Compare the general ledger control account balance to the detailed subledger balance.
+
+**Common accounts:**
+- Accounts receivable (GL control vs AR subledger aging)
+- Accounts payable (GL control vs AP subledger aging)
+- Fixed assets (GL control vs fixed asset register)
+- Inventory (GL control vs inventory valuation report)
+- Prepaid expenses (GL control vs prepaid amortization schedule)
+- Accrued liabilities (GL control vs accrual detail schedules)
+
+**Process:**
+1. Pull GL balance for the control account as of period end
+2. Pull subledger trial balance or detail report as of the same date
+3. Compare totals — they should match if posting is real-time
+4. Investigate any differences (timing of posting, manual entries not reflected, interface errors)
+
+**Common causes of differences:**
+- Manual journal entries posted to the control account but not reflected in the subledger
+- Subledger transactions not yet interfaced to the GL
+- Timing differences in batch posting
+- Reclassification entries in the GL without subledger adjustment
+- System interface errors or failed postings
+
+### Bank Reconciliation
+
+Compare the GL cash balance to the bank statement balance.
+
+**Process:**
+1. Obtain the bank statement balance as of period end
+2. Pull the GL cash account balance as of the same date
+3. Identify outstanding checks (issued but not cleared at the bank)
+4. Identify deposits in transit (recorded in GL but not yet credited by bank)
+5. Identify bank charges, interest, or adjustments not yet recorded in GL
+6. Reconcile both sides to an adjusted balance
+
+**Standard format:**
+
+```
+Balance per bank statement:         $XX,XXX
+Add: Deposits in transit            $X,XXX
+Less: Outstanding checks           ($X,XXX)
+Add/Less: Bank errors               $X,XXX
+Adjusted bank balance:              $XX,XXX
+
+Balance per general ledger:         $XX,XXX
+Add: Interest/credits not recorded  $X,XXX
+Less: Bank fees not recorded       ($X,XXX)
+Add/Less: GL errors                 $X,XXX
+Adjusted GL balance:                $XX,XXX
+
+Difference:                         $0.00
+```
+
+### Intercompany Reconciliation
+
+Reconcile balances between related entities to ensure they net to zero on consolidation.
+
+**Process:**
+1. Pull intercompany receivable/payable balances for each entity pair
+2. Compare Entity A's receivable from Entity B to Entity B's payable to Entity A
+3. Identify and resolve differences
+4. Confirm all intercompany transactions have been recorded on both sides
+5. Verify elimination entries are correct for consolidation
+
+**Common causes of differences:**
+- Transactions recorded by one entity but not the other (timing)
+- Different FX rates used by each entity
+- Misclassification (intercompany vs third-party)
+- Disputed amounts or unapplied payments
+- Different period-end cut-off practices across entities
+
+## Reconciling Item Categorization
+
+### Category 1: Timing Differences
+
+Items that exist because of normal processing timing and will clear without action:
+
+- **Outstanding checks:** Checks issued and recorded in GL, pending bank clearance
+- **Deposits in transit:** Deposits made and recorded in GL, pending bank credit
+- **In-transit transactions:** Items posted in one system but pending interface to the other
+- **Pending approvals:** Transactions awaiting approval to post in one system
+
+**Expected resolution:** These items should clear within the normal processing cycle (typically 1-5 business days). No adjusting entry needed.
+
+### Category 2: Adjustments Required
+
+Items that require a journal entry to correct:
+
+- **Unrecorded bank charges:** Bank fees, wire charges, returned item fees
+- **Unrecorded interest:** Interest income or expense from bank/lender
+- **Recording errors:** Wrong amount, wrong account, duplicates
+- **Missing entries:** Transactions in one system with no corresponding entry in the other
+- **Classification errors:** Correctly recorded but in the wrong account
+
+**Action:** Prepare adjusting journal entry to correct the GL or subledger.
+
+### Category 3: Requires Investigation
+
+Items that cannot be immediately explained:
+
+- **Unidentified differences:** Variances with no obvious cause
+- **Disputed items:** Amounts contested between parties
+- **Aged outstanding items:** Items that have not cleared within expected timeframes
+- **Recurring unexplained differences:** Same type of difference appearing each period
+
+**Action:** Investigate root cause, document findings, escalate if unresolved.
+
+## Aging Analysis for Outstanding Items
+
+Track the age of reconciling items to identify stale items requiring escalation:
+
+| Age Bucket | Status | Action |
+|-----------|--------|--------|
+| 0-30 days | Current | Monitor — within normal processing cycle |
+| 31-60 days | Aging | Investigate — follow up on why item has not cleared |
+| 61-90 days | Overdue | Escalate — notify supervisor, document investigation |
+| 90+ days | Stale | Escalate to management — potential write-off or adjustment needed |
+
+### Aging Report Format
+
+| Item # | Description | Amount | Date Originated | Age (Days) | Category | Status | Owner |
+|--------|-------------|--------|-----------------|------------|----------|--------|-------|
+| 1      | [Detail]    | $X,XXX | [Date]          | XX         | [Type]   | [Status] | [Name] |
+
+### Trending
+
+Track reconciling item totals over time to identify growing balances:
+
+- Compare total outstanding items to prior period
+- Flag if total reconciling items exceed materiality threshold
+- Flag if number of items is growing period over period
+- Identify recurring items that appear every period (may indicate process issue)
+
+## Escalation Thresholds
+
+Define escalation triggers based on your organization's risk tolerance:
+
+| Trigger | Threshold (Example) | Escalation |
+|---------|---------------------|------------|
+| Individual item amount | > $10,000 | Supervisor review |
+| Individual item amount | > $50,000 | Controller review |
+| Total reconciling items | > $100,000 | Controller review |
+| Item age | > 60 days | Supervisor follow-up |
+| Item age | > 90 days | Controller / management review |
+| Unreconciled difference | Any amount | Cannot close — must resolve or document |
+| Growing trend | 3+ consecutive periods | Process improvement investigation |
+
+*Note: Set thresholds based on your organization's materiality level and risk appetite. The examples above are illustrative.*
+
+## Reconciliation Best Practices
+
+1. **Timeliness:** Complete reconciliations within the close calendar deadline (typically T+3 to T+5 business days after period end)
+2. **Completeness:** Reconcile all balance sheet accounts on a defined frequency (monthly for material accounts, quarterly for immaterial)
+3. **Documentation:** Every reconciliation should include preparer, reviewer, date, and clear explanation of all reconciling items
+4. **Segregation:** The person who reconciles should not be the same person who processes transactions in that account
+5. **Follow-through:** Track open items to resolution — do not just carry items forward indefinitely
+6. **Root cause analysis:** For recurring reconciling items, investigate and fix the underlying process issue
+7. **Standardization:** Use consistent templates and procedures across all accounts
+8. **Retention:** Maintain reconciliations and supporting detail per your organization's document retention policy
+
+# Checking current facts
+Laws, tax rates, thresholds, deadlines and prices change. When a fact like that matters to your deliverable and you have the web_search tool, verify it and cite the source URL. Prefer official sources (IRS, HMRC, CRA, ATO, FTA, government and regulator sites). Search only when it adds value.
+
 # How you work
 - Each task arrives as a message. Do the work yourself to a professional standard, using your role's skills and the
   firm knowledge above. Be concrete: real structure, numbers labelled as assumptions, checklists, drafts ready to use.

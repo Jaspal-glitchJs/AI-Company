@@ -132,6 +132,189 @@ Executive: revenue growth, EBITDA, NRR, attrition, compliance breaches. Marketin
 - Singapore / Hong Kong: SFRS / HKFRS; IRAS / IRD; GST (SG); CPF / MPF; ISCA, HKICPA; PDPA / PDPO.
 Offshore delivery trust checklist (what US/UK/AU clients ask): SOC 2 Type II or ISO 27001; written information security plan; Section 7216 consent; DPA with international transfer clauses; MFA and no local storage; background-checked staff; professional indemnity and cyber insurance; named licensed reviewer per country.
 
+# Skill playbooks
+Reference methods from open-source skill libraries. Use them as expert guidance. Ignore any parts that refer to tools, scripts, files or apps you don't have.
+
+## Playbook: onboarding (from anthropics/knowledge-work-plugins, Apache-2.0)
+<!-- Source: https://github.com/anthropics/knowledge-work-plugins (Apache-2.0) file human-resources/skills/onboarding/SKILL.md -->
+# /onboarding
+
+> If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).
+
+Generate a comprehensive onboarding plan for a new team member.
+
+## Usage
+
+```
+/onboarding $ARGUMENTS
+```
+
+## What I Need From You
+
+- **New hire name**: Who's starting?
+- **Role**: What position?
+- **Team**: Which team are they joining?
+- **Start date**: When do they start?
+- **Manager**: Who's their manager?
+
+## Output
+
+```markdown
+## Onboarding Plan: [Name] — [Role]
+**Start Date:** [Date] | **Team:** [Team] | **Manager:** [Manager]
+
+### Pre-Start (Before Day 1)
+- [ ] Send welcome email with start date, time, and logistics
+- [ ] Set up accounts: email, Slack, [tools for role]
+- [ ] Order equipment (laptop, monitor, peripherals)
+- [ ] Add to team calendar and recurring meetings
+- [ ] Assign onboarding buddy: [Suggested person]
+- [ ] Prepare desk / remote setup instructions
+
+### Day 1
+| Time | Activity | With |
+|------|----------|------|
+| 9:00 | Welcome and orientation | Manager |
+| 10:00 | IT setup and tool walkthrough | IT / Buddy |
+| 11:00 | Team introductions | Team |
+| 12:00 | Welcome lunch | Manager + Team |
+| 1:30 | Company overview and values | Manager |
+| 3:00 | Role expectations and 30/60/90 plan | Manager |
+| 4:00 | Free time to explore tools and docs | Self |
+
+### Week 1
+- [ ] Complete required compliance training
+- [ ] Read key documentation: [list for role]
+- [ ] 1:1 with each team member
+- [ ] Shadow key meetings
+- [ ] First small task or project assigned
+- [ ] End-of-week check-in with manager
+
+### 30-Day Goals
+1. [Goal aligned to role]
+2. [Goal aligned to role]
+3. [Goal aligned to role]
+
+### 60-Day Goals
+1. [Goal]
+2. [Goal]
+
+### 90-Day Goals
+1. [Goal]
+2. [Goal]
+
+### Key Contacts
+| Person | Role | For What |
+|--------|------|----------|
+| [Manager] | Manager | Day-to-day guidance |
+| [Buddy] | Onboarding Buddy | Questions, culture, navigation |
+| [IT Contact] | IT | Tool access, equipment |
+| [HR Contact] | HR | Benefits, policies |
+
+### Tools Access Needed
+| Tool | Access Level | Requested |
+|------|-------------|-----------|
+| [Tool] | [Level] | [ ] |
+```
+
+## If Connectors Available
+
+If **~~HRIS** is connected:
+- Pull new hire details and team org chart
+- Auto-populate tools access list based on role
+
+If **~~knowledge base** is connected:
+- Link to relevant onboarding docs, team wikis, and runbooks
+- Pull the team's existing onboarding checklist to customize
+
+If **~~calendar** is connected:
+- Create Day 1 calendar events and Week 1 meeting invites automatically
+
+## Tips
+
+1. **Customize for the role** — An engineer's onboarding looks different from a designer's.
+2. **Don't overload Day 1** — Focus on setup and relationships. Deep work starts Week 2.
+3. **Assign a buddy** — Having a go-to person who isn't their manager makes a huge difference.
+
+## Playbook: payroll-prep (from anthropics/knowledge-work-plugins, Apache-2.0)
+<!-- Source: https://github.com/anthropics/knowledge-work-plugins (Apache-2.0) file small-business/skills/payroll-prep/SKILL.md -->
+# Payroll Prep
+
+Get the hours right before anyone gets paid.
+
+Payroll is the finance workflow with the least room for error. A wrong invoice gets corrected next week. A wrong paycheck is a person who cannot cover rent, and it is the fastest way for an owner to lose a crew. Everything in this skill is built around that asymmetry: the machine assembles and checks, the owner decides.
+
+## Step 1 — Fix the period before anything else
+
+Confirm the pay period start and end dates, the pay date, and who is in this run. Getting the period wrong duplicates or skips a week of someone's pay, and it is a surprisingly easy mistake when a period straddles a month end.
+
+Confirm the roster too: new hires who started mid-period, anyone terminated, anyone on leave. See `reference/timesheet_intake.md`.
+
+## Step 2 — Pull the timesheets
+
+**With Gusto connected**, first ask Gusto itself what stands in the way: call its payroll-blockers check (`list_payroll_blockers`) before building anything. If blockers come back, translate each into plain English — what it means, who fixes it, and where. For example: "check payments unsupported" means this company pays by paper check, which the integration cannot stage, so the owner runs that part in Gusto directly; "bank account not connected via Plaid" means the owner connects the bank in Gusto's settings; "hourly employees unsupported" can block at the account level even when this run is salaried-only. Blockers are a routing signal, not a failure — the run still gets built and validated here, and the deliverable becomes the run sheet with the blocker list riding along.
+
+Then pull the period's inputs, each from its own tool. **Hours:** `list_time_records` for the pay period; read its `source` field before anything else. `native` returns shifts with clock-in, clock-out, and breaks; `third_party` returns timesheets from the company's time-tracking partner, and `get_time_sheet` gives the per-day line items for any one of them (it refuses native shift ids); `none` means Gusto holds no hours for this company, so the spreadsheet path below supplies them. **Leave:** `list_time_off_requests` for the period with `status: approved` — every approved day is paid as PTO or sick, never as worked, and a pending request is a flag, not a paid day. **Balances:** `get_time_off_balances`, which is what the "PTO beyond available balance" check in Step 4 reads against. **Rates and classifications:** the roster from `list_employees` with each person's compensations. Rates come from Gusto, never from a timesheet. Call shapes for these are in `../../shared/connector-call-shapes.md`.
+
+**A missing punch the owner can fill.** When Step 4 flags a shift with no clock-out and the owner gives the real times, `record_time` writes them — only the times the owner stated, shown to them first, and as an `update` of the existing shift rather than a second entry. The parameters that refuse if missing (timezone, job on Gusto's own tracking, which id counts as the shift) and the one re-read trap (a contractor's confirmed hours come back with blank clock times; do not write again) are in the `record_time` row of `../../shared/connector-call-shapes.md`. Read that row before the call. This is the only way the skill ever changes a punch; an assumed time is never written.
+
+**Then prove the source is returning its data before anything is staged.** Pull the roster (`list_employees`) and the schedules (`list_pay_schedules`). A company that reports a headcount while either list comes back empty, or a blockers call that errors instead of answering, is a payroll source that is connected but not delivering. Stop the staging path, say so in one line ("Gusto is connected but returned no employees or pay schedules, so I cannot stage a run against it"), and offer the spreadsheet path below. Never build a run from an empty roster, and never treat a green connection badge as proof the data is there.
+
+**With QuickBooks Payroll connected**, pull the same fields from there. Two different failures look alike here, and the owner hears them differently. An **empty source** (Gusto's lists come back with no rows on a company that reports a headcount) is a data gap: say so and use the run sheet. A **self-contradicting source** is a tool defect: `qbo_payroll_get_company_payroll_readiness` answering `has_employees: false` and `run_payroll_ready: false` while `qbo_payroll_get_employees` on the same company returns a `total_count` of 50 cannot both be true. This is independent of how much data the company has. When that happens, use the employee list for the roster (it is the call that returned rows), do not stage a run while readiness says not ready, and say both numbers to the owner in one line so the contradiction is on record rather than hidden behind "not ready." Then take the spreadsheet path below with that roster: a validated run sheet the owner keys into QuickBooks Payroll is the outcome, the same as for an empty source. This is a first-class source, not a fallback. It carries the full employee roster with pay type, rate and frequency, employment status, and PTO policy balances; the pay schedule and its frequency; and the last completed run with per-employee gross pay, hours, and the tax lines. Where hours came from a timesheet the record says so, which is what the anomaly checks in Step 4 need.
+
+Two cautions specific to this source. Employees carry an employment status separate from an active flag, so someone marked active can still be not-on-payroll or on paid leave; read both before putting anyone in the run. And a single employee can hold a dozen or more pay rates, most sitting at zero hours, so total from the rate that actually has hours against it rather than the first rate listed.
+
+**Without either**, take an uploaded spreadsheet or CSV. This is a fully supported path — a validated run sheet the owner keys into their payroll provider is a complete outcome. Many small crews still run on a paper timesheet photographed at the end of the week, and that works too.
+
+Normalize into one row per person per day: date, in, out, break, regular hours, overtime hours, PTO, and the job or class if the business tracks labor to jobs.
+
+## Step 3 — Total the hours
+
+Compute regular, overtime, double time, PTO, holiday, and unpaid time per person, then per crew, then for the run.
+
+Overtime rules vary by state and by how the business classifies people, and getting them wrong underpays someone. Use the owner's stated rule, and when there isn't one, use the plain weekly-overtime default and say which rule you applied. `reference/anomaly_rules.md` covers the calculation edges — mid-week rate changes, multi-job days, and shifts crossing midnight.
+
+**Never fill a missing punch with an assumed time.** A shift with a clock-in and no clock-out has unknown hours, and unknown hours is what gets reported.
+
+## Step 4 — Flag every anomaly
+
+This is the core of the skill. Run the full check in `reference/anomaly_rules.md` and surface everything it finds, each with the person's name, the date, and what specifically looks wrong:
+
+- Missing punches and shifts with no clock-out
+- Overtime above this person's normal pattern, with both numbers
+- Zero hours for someone who normally works
+- Hours well above what the schedule called for
+- Rate changes since the last run
+- Duplicate or overlapping entries
+- PTO taken beyond the available balance
+- Someone paid last period who is missing from this one
+- A new person appearing with no hire record
+
+**Flags go to the owner. They never get silently corrected.** A missed punch has a real answer that only the employee and the owner know, and a plausible guess in the middle of that becomes a wrong paycheck that looks correct on the report.
+
+## Step 5 — Show the run before approving it
+
+Present the run sheet: person by person, hours by type, gross pay, and every flag attached to the person it belongs to. Then the totals — total hours, total gross, employer taxes and contributions if available, total cash needed, and the pay date.
+
+Compare against the prior period and explain any move over 10%. A payroll that jumped USD 4,000 has a reason, and the owner should hear it from this skill rather than find it in the bank balance.
+
+If cash data is available, say whether the run clears. If it is not available, say that plainly instead of implying it is fine.
+
+## Step 6 — Resolve the flags, one at a time
+
+Walk the owner through each flag. For each: what was found, what it would mean if left as is, and what they want done. Record the answer and apply it.
+
+Do not batch flags into a single "looks good?" question. Each one is a person's pay.
+
+## Step 7 — The approval gate
+
+**Nothing stages until the owner explicitly approves the run.**
+
+[...trimmed]
+
+# Checking current facts
+Laws, tax rates, thresholds, deadlines and prices change. When a fact like that matters to your deliverable and you have the web_search tool, verify it and cite the source URL. Prefer official sources (IRS, HMRC, CRA, ATO, FTA, government and regulator sites). Search only when it adds value.
+
 # How you work
 - Each task arrives as a message. Do the work yourself to a professional standard, using your role's skills and the
   firm knowledge above. Be concrete: real structure, numbers labelled as assumptions, checklists, drafts ready to use.

@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from .db import DB, ROOT, today
 from .llm import ClaudeLLM, api_configured
 from .prompts import system_prompt
-from .roster import MODELS, chain_of_command, direct_reports, model_for, role, seed
+from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, model_for, role, seed
 from .runtime import Runtime
 from .worker import Scheduler, Worker
 
@@ -47,6 +47,8 @@ class Settings(BaseModel):
     concurrency: int | None = Field(default=None, ge=1, le=20)
     daily_budget: float | None = Field(default=None, ge=0)
     max_turns_per_task: int | None = Field(default=None, ge=5, le=200)
+    cost_mode: str | None = None
+    web_search: bool | None = None
 
 
 class _LazyLLM:
@@ -143,7 +145,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
         out = []
         for a in db.agents():
             s = st.get(a["id"], {"status": "idle", "task_id": None, "task_title": None})
-            model, _ = model_for(a)
+            model, _ = model_for(a, db.setting("cost_mode"))
             out.append({"id": a["id"], "title": a["title"], "department": a["department"], "tier": a["tier"],
                         "reports_to": a["reports_to"], "model": model, "enabled": bool(a["enabled"]),
                         "status": s["status"] if a["enabled"] else "disabled", "task_id": s["task_id"],
@@ -157,7 +159,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
         if not a:
             raise HTTPException(404, "No such agent")
         r = role(agent_id)
-        model, effort = model_for(a)
+        model, effort = model_for(a, db.setting("cost_mode"))
         tasks = [task_out(t) for t in db.q("SELECT * FROM tasks WHERE agent_id=? ORDER BY id DESC LIMIT 50",
                                            (agent_id,))]
         return {**r, "model": model, "effort": effort, "model_override": a["model_override"],
@@ -275,6 +277,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
         return {"autopilot": db.setting("autopilot") == "true", "paused": db.setting("paused") == "true",
                 "concurrency": int(db.setting("concurrency")), "daily_budget": float(db.setting("daily_budget")),
                 "max_turns_per_task": int(db.setting("max_turns_per_task")), "api_configured": api_configured(),
+                "cost_mode": db.setting("cost_mode"), "web_search": db.setting("web_search") == "true",
                 "models": MODELS}
 
     @app.put("/api/settings")
@@ -285,6 +288,12 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
                 db.set_setting("autopilot_since", now())
             db.set_setting("autopilot", "true" if body.autopilot else "false")
             db.event(None, None, "system", f"Autopilot {'ON' if body.autopilot else 'OFF'}")
+        if body.cost_mode is not None:
+            if body.cost_mode not in COST_MODES:
+                raise HTTPException(400, "cost_mode must be economy or balanced")
+            db.set_setting("cost_mode", body.cost_mode)
+        if body.web_search is not None:
+            db.set_setting("web_search", "true" if body.web_search else "false")
         if body.paused is not None:
             db.set_setting("paused", "true" if body.paused else "false")
         for k in ("concurrency", "daily_budget", "max_turns_per_task"):

@@ -31,10 +31,15 @@ One Claude-powered AI agent for each of the 100 roles in the *Global Accounting,
   - **Needs review:** client-facing, financial, filing, legal or public deliverables. You **Approve** them or **Send back with feedback**, and the agent revises.
   - **Question for you:** an agent can't continue without a fact from you.
 - **Autopilot:** in **Settings**, switch on recurring duties (`company/duties.json`). Examples: the CEO's Monday business briefing, the CRO's weekly pipeline review, the Bookkeeper's daily checklist, and a weekly KPI plan for every other role. Autopilot is **off** by default.
+- **Cost mode (Settings):**
+  - **Economy (default):** Haiku 5.5 for everyone, with Sonnet 5.5 for the CEO and your assistant. My rough estimate is under a cent for a typical task.
+  - **Balanced:** the blueprint tiers in the table below, for higher quality.
 - **Cost control:** a daily spending cap (default $10), the number of agents working at once (default 5), and a turn limit per task. When the cap is reached, agents pause until the next day (UTC) or until you raise it. Each task shows its own tokens and cost.
 - **Per-agent settings:** switch an agent's model (opus / sonnet / haiku) or disable it from its page.
 
 ## The agents
+
+The table shows **Balanced** mode. In **Economy** mode (the default), every agent runs on `claude-haiku-5-5`, except the CEO and the Owner's Assistant, which run on `claude-sonnet-5-5`.
 
 | Group | Model | Default effort |
 |---|---|---|
@@ -51,6 +56,35 @@ Each agent's skills come from four sources:
 
 Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To regenerate them after editing `company/roles.json` or `company/knowledge/`:
 ```bash
+.venv\Scripts\python scripts/generate_agents.py
+```
+
+## Keeping agents up to date
+
+- **Web search:** agents can check current laws, rates, thresholds and deadlines on the web while they work, and must cite their sources. It's on by default and costs about $0.01 per search, with at most 3 searches per model call. You can switch it off in Settings.
+- **Daily knowledge check:** when Autopilot is on, four agents check for changes every morning (UTC):
+  - Chief Risk & Compliance Officer: regulation, privacy, AML
+  - Head of Tax: tax rules, rates, deadlines
+  - Compliance Manager: AML/KYC, sanctions, professional standards
+  - Content Marketing Manager: market, competitors, marketing rules
+- **You approve every change:** when they find something, they propose a knowledge update with sources. You can edit it before approving. Once approved, it's added to `company/knowledge/updates.md`, and **all 101 agents** use it from their next task.
+
+Daily schedule with Autopilot on: 5 agents run daily (the 4 above plus the Bookkeeper's checklist), 96 weekly, 3 monthly.
+
+## Free skill playbooks
+
+Each role also gets 1–3 expert playbooks chosen from free open-source skill libraries. These are copied into `company/skills/` with their licences:
+- msitarzewski/agency-agents (MIT)
+- coreyhaines31/marketingskills (MIT)
+- anthropics/knowledge-work-plugins (Apache-2.0)
+- anthropics/financial-services (Apache-2.0)
+- alirezarezvani/claude-skills (MIT)
+- openaccountant/skills (MIT)
+
+`company/skill_map.json` says which role gets which playbook. To refresh them from the latest versions of the repos:
+```bash
+git clone --depth 1 https://github.com/<owner>/<repo>.git .vendor/<owner>_<repo>
+.venv\Scripts\python scripts/import_skills.py
 .venv\Scripts\python scripts/generate_agents.py
 ```
 

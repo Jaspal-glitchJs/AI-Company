@@ -20,11 +20,14 @@ class FakeLLM:
     def __init__(self, script, cost=0.01):
         self.script, self.cost, self.calls = script, cost, []
 
-    async def respond(self, *, model, effort, system, tools, messages):
+    async def respond(self, *, model, effort, system, tools, messages, web_search=False):
+        self.last_tools, self.last_web_search = [t["name"] for t in tools], web_search
         agent_id = int(re.search(r"\(agent #(\d+)\)", system).group(1))
         self.calls.append((agent_id, model))
         content = self.script(agent_id, messages)
         stop = "tool_use" if any(b["type"] == "tool_use" for b in content) else "end_turn"
+        if content and content[-1].get("type") == "server_tool_use":
+            stop = "pause_turn"
         return Reply(content=content, stop_reason=stop, model=model, input_tokens=100, output_tokens=50,
                      cost=self.cost)
 
@@ -260,3 +263,66 @@ def test_assistant_only_has_brief_tools():
     names = {t["name"] for t in tools_for(101)}
     assert names == {"propose_brief", "ask_for_info", "save_note", "read_notes"}
     assert "propose_brief" not in {t["name"] for t in tools_for(1)}
+
+
+def test_cost_modes():
+    from app.roster import model_for
+    ceo, cmo, bk, asst = ({"id": i, "model_tier": t, "model_override": None}
+                          for i, t in ((1, "opus"), (4, "opus"), (52, "haiku"), (101, "sonnet")))
+    assert model_for(ceo, "economy")[0] == "claude-sonnet-5-5"
+    assert model_for(asst, "economy")[0] == "claude-sonnet-5-5"
+    assert model_for(cmo, "economy") == ("claude-haiku-5-5", "medium")
+    assert model_for(bk, "economy") == ("claude-haiku-5-5", "low")
+    assert model_for(cmo, "balanced")[0] == "claude-opus-5-5"
+    assert model_for({**cmo, "model_override": "sonnet"}, "economy")[0] == "claude-sonnet-5-5"
+
+
+def test_economy_is_default_and_web_search_passed(tmp_path):
+    db, rt, worker, llm = setup(tmp_path, lambda a, m: [tu("complete_task", summary="s", deliverable="d")])
+    assert db.setting("cost_mode") == "economy"
+    db.create_task(4, "t", "i")
+    asyncio.run(worker.drain())
+    assert llm.calls == [(4, "claude-haiku-5-5")] and llm.last_web_search is True
+
+
+def test_pause_turn_resumes_without_nudge(tmp_path):
+    def script(agent, messages):
+        if len(messages) == 1:
+            return [{"type": "server_tool_use", "id": "srv_1", "name": "web_search", "input": {"query": "x"}}]
+        return [tu("complete_task", summary="s", deliverable="d")]
+
+    db, rt, worker, llm = setup(tmp_path, script)
+    tid = db.create_task(60, "t", "i")
+    asyncio.run(worker.drain())
+    t = db.task(tid)
+    assert t["status"] == "done" and t["nudges"] == 0 and t["turns"] == 2
+
+
+def test_daily_knowledge_check_updates_everyone(tmp_path, monkeypatch):
+    import app.prompts as prompts
+    monkeypatch.setattr(prompts, "UPDATES_FILE", tmp_path / "updates.md")
+
+    def script(agent, messages):
+        return [tu("propose_knowledge_update", topic="UK VAT threshold",
+                   update="Threshold is now £X from 1 April.", sources="https://www.gov.uk/x")]
+
+    db, rt, worker, llm = setup(tmp_path, script)
+    assert "propose_knowledge_update" in {t["name"] for t in __import__("app.runtime").runtime.tools_for(60)}
+    assert "propose_knowledge_update" not in {t["name"] for t in __import__("app.runtime").runtime.tools_for(52)}
+    tid = db.create_task(60, "Daily knowledge check", "check")
+    asyncio.run(worker.drain())
+    t = db.task(tid)
+    assert t["status"] == "needs_review" and t["kind"] == "knowledge_update"
+    assert "UK VAT threshold" not in prompts.system_prompt(52)       # not applied before approval
+    rt.approve(tid, title="UK VAT threshold", brief=t["deliverable"] + " (edited)")
+    assert db.task(tid)["status"] == "done"
+    for agent in (1, 52, 101):                                         # every agent now sees it
+        p = prompts.system_prompt(agent)
+        assert "UK VAT threshold" in p and "(edited)" in p and p.rstrip().endswith("(edited)")
+
+
+def test_four_daily_knowledge_duties():
+    import json
+    from app.worker import DUTIES_FILE
+    daily = [d for d in json.loads(DUTIES_FILE.read_text(encoding="utf-8")) if d["cadence"] == "daily"]
+    assert sorted(d["agent_id"] for d in daily) == [7, 11, 52, 60, 78]

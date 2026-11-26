@@ -1,0 +1,1385 @@
+{
+  "sources": {
+    "msitarzewski_agency-agents": {
+      "repo": "msitarzewski/agency-agents",
+      "license": "MIT"
+    },
+    "coreyhaines31_marketingskills": {
+      "repo": "coreyhaines31/marketingskills",
+      "license": "MIT"
+    },
+    "anthropics_knowledge-work-plugins": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "license": "Apache-2.0"
+    },
+    "anthropics_financial-services": {
+      "repo": "anthropics/financial-services",
+      "license": "Apache-2.0"
+    },
+    "alirezarezvani_claude-skills": {
+      "repo": "alirezarezvani/claude-skills",
+      "license": "MIT"
+    },
+    "openaccountant_skills": {
+      "repo": "openaccountant/skills",
+      "license": "MIT"
+    }
+  },
+  "roles": {
+    "1": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/ceo-advisor/SKILL.md",
+        "name": "ceo-advisor",
+        "why": "CEO frameworks for strategy, capital allocation, board and culture"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/business-strategist.md",
+        "name": "business-strategist",
+        "why": "Consulting-grade strategy, market entry and growth planning"
+      }
+    ],
+    "2": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/coo-advisor/SKILL.md",
+        "name": "coo-advisor",
+        "why": "Operating cadence, OKRs and scaling operations for a COO"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/operations-manager.md",
+        "name": "operations-manager",
+        "why": "Lean process mapping, capacity planning and KPI governance"
+      }
+    ],
+    "3": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/cro-advisor/SKILL.md",
+        "name": "cro-advisor",
+        "why": "Revenue leadership: pipeline, forecasting, sales and retention strategy"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-pipeline-analyst.md",
+        "name": "sales-pipeline-analyst",
+        "why": "Pipeline health and forecast analysis for weekly revenue reviews"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/forecast/SKILL.md",
+        "name": "forecast",
+        "why": "Commit/best-case forecast build named in role's AI support"
+      }
+    ],
+    "4": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/cmo-advisor/SKILL.md",
+        "name": "cmo-advisor",
+        "why": "Marketing leadership: positioning, budget allocation and growth model"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/product-marketing/SKILL.md",
+        "name": "product-marketing",
+        "why": "Positioning and messaging foundation for all campaigns"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/marketing/skills/campaign-plan/SKILL.md",
+        "name": "campaign-plan",
+        "why": "Structured campaign planning with goals, channels and timeline"
+      }
+    ],
+    "5": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/chief-financial-officer.md",
+        "name": "chief-financial-officer",
+        "why": "CFO persona for capital, treasury, planning and board reporting"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/variance-analysis/SKILL.md",
+        "name": "variance-analysis",
+        "why": "Budget-vs-actual variance decomposition and executive commentary"
+      }
+    ],
+    "6": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/cto-advisor/SKILL.md",
+        "name": "cto-advisor",
+        "why": "Technology strategy, architecture decisions and engineering leadership"
+      }
+    ],
+    "7": [
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/legal-risk-assessment/SKILL.md",
+        "name": "legal-risk-assessment",
+        "why": "Severity-likelihood framework for classifying legal and compliance risks"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/compliance-check/SKILL.md",
+        "name": "compliance-check",
+        "why": "Regulatory compliance review of proposed actions and processes"
+      }
+    ],
+    "8": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/chro-advisor/SKILL.md",
+        "name": "chro-advisor",
+        "why": "People strategy, hiring plans, compensation and org design"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/culture-architect/SKILL.md",
+        "name": "culture-architect",
+        "why": "Defining, measuring and reinforcing company culture and values"
+      }
+    ],
+    "9": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/chief-ai-officer-advisor/SKILL.md",
+        "name": "chief-ai-officer-advisor",
+        "why": "AI strategy, governance, use-case portfolio and risk"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/chief-data-officer-advisor/SKILL.md",
+        "name": "chief-data-officer-advisor",
+        "why": "Data strategy, governance, quality and analytics operating model"
+      }
+    ],
+    "10": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/product-marketing/SKILL.md",
+        "name": "product-marketing",
+        "why": "Positioning, ICP and messaging named in role's AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/competitors/SKILL.md",
+        "name": "competitors",
+        "why": "Competitor comparison and alternative pages for positioning"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/pricing/SKILL.md",
+        "name": "pricing",
+        "why": "Packaging and pricing strategy for service tiers"
+      }
+    ],
+    "11": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/content-strategy/SKILL.md",
+        "name": "content-strategy",
+        "why": "Content pillars, topic planning and editorial strategy"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/copywriting/SKILL.md",
+        "name": "copywriting",
+        "why": "Conversion-focused copy for pages and campaigns"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-content-creator.md",
+        "name": "marketing-content-creator",
+        "why": "Multi-format content creation agent named in AI support"
+      }
+    ],
+    "12": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/copywriting/SKILL.md",
+        "name": "copywriting",
+        "why": "Clear persuasive copy principles for financial content"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/copy-editing/SKILL.md",
+        "name": "copy-editing",
+        "why": "Systematic editing passes for clarity, tone and accuracy"
+      },
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-technical-writer.md",
+        "name": "technical-writer",
+        "why": "Structured technical documentation and how-to guides"
+      }
+    ],
+    "13": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/seo-audit/SKILL.md",
+        "name": "seo-audit",
+        "why": "Technical and on-page SEO audit named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/ai-seo/SKILL.md",
+        "name": "ai-seo",
+        "why": "Optimising content for AI search engines and citations"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-ai-citation-strategist.md",
+        "name": "ai-citation-strategist",
+        "why": "Earning brand citations in ChatGPT, Perplexity and AI answers"
+      }
+    ],
+    "14": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/ads/SKILL.md",
+        "name": "ads",
+        "why": "Paid campaign strategy across Google, Meta and LinkedIn"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/ad-creative/SKILL.md",
+        "name": "ad-creative",
+        "why": "Generating and iterating ad copy and creative variants"
+      },
+      {
+        "path": "msitarzewski_agency-agents/paid-media/paid-media-ppc-strategist.md",
+        "name": "ppc-strategist",
+        "why": "Search campaign structure, bidding and budget management"
+      }
+    ],
+    "15": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/social/SKILL.md",
+        "name": "social",
+        "why": "Social content creation and scheduling strategy"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-linkedin-content-creator.md",
+        "name": "linkedin-content-creator",
+        "why": "LinkedIn thought-leadership posts and B2B audience growth"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-social-media-strategist.md",
+        "name": "social-media-strategist",
+        "why": "Cross-platform social strategy and community engagement"
+      }
+    ],
+    "16": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/emails/SKILL.md",
+        "name": "emails",
+        "why": "Lifecycle and nurture email sequences named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/onboarding/SKILL.md",
+        "name": "onboarding",
+        "why": "Activation-focused onboarding flows and welcome email sequences"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-email-strategist.md",
+        "name": "email-strategist",
+        "why": "Email program strategy, segmentation and deliverability"
+      }
+    ],
+    "17": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/revops/SKILL.md",
+        "name": "revops",
+        "why": "Lead lifecycle, scoring and marketing-to-sales handoff"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/analytics/SKILL.md",
+        "name": "analytics",
+        "why": "Tracking plans and marketing measurement setup"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/attribution/SKILL.md",
+        "name": "attribution",
+        "why": "Multi-touch attribution models and channel credit"
+      }
+    ],
+    "18": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/analytics/SKILL.md",
+        "name": "analytics",
+        "why": "Marketing measurement, events and reporting foundations"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/ab-testing/SKILL.md",
+        "name": "ab-testing",
+        "why": "Designing statistically sound experiments and reading results"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/marketing/skills/performance-report/SKILL.md",
+        "name": "performance-report",
+        "why": "Campaign performance reporting with insights and recommendations"
+      }
+    ],
+    "19": [
+      {
+        "path": "anthropics_knowledge-work-plugins/marketing/skills/brand-review/SKILL.md",
+        "name": "brand-review",
+        "why": "Reviewing content against brand voice and guidelines"
+      },
+      {
+        "path": "msitarzewski_agency-agents/design/design-brand-guardian.md",
+        "name": "brand-guardian",
+        "why": "Brand identity system stewardship and consistency"
+      }
+    ],
+    "20": [
+      {
+        "path": "msitarzewski_agency-agents/design/design-visual-storyteller.md",
+        "name": "visual-storyteller",
+        "why": "Visual narratives and infographics for complex financial topics"
+      },
+      {
+        "path": "msitarzewski_agency-agents/design/design-brand-guardian.md",
+        "name": "brand-guardian",
+        "why": "Keeping designs consistent with brand identity"
+      }
+    ],
+    "21": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/video/SKILL.md",
+        "name": "video",
+        "why": "Video production approaches named in role's AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-short-video-editing-coach.md",
+        "name": "short-video-editing-coach",
+        "why": "Short-form editing techniques named in role's AI support"
+      }
+    ],
+    "22": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/cro/SKILL.md",
+        "name": "cro",
+        "why": "Landing page conversion optimisation named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/signup/SKILL.md",
+        "name": "signup",
+        "why": "Reducing friction in signup and lead forms"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/popups/SKILL.md",
+        "name": "popups",
+        "why": "Effective popups and modals for lead capture"
+      }
+    ],
+    "23": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/events/SKILL.md",
+        "name": "events",
+        "why": "Planning and promoting events and webinars"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/co-marketing/SKILL.md",
+        "name": "co-marketing",
+        "why": "Joint webinars and campaigns with partners"
+      }
+    ],
+    "24": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/public-relations/SKILL.md",
+        "name": "public-relations",
+        "why": "Press pitching, releases and crisis communication"
+      },
+      {
+        "path": "msitarzewski_agency-agents/marketing/marketing-pr-communications-manager.md",
+        "name": "pr-communications-manager",
+        "why": "PR agent named in role's AI support"
+      }
+    ],
+    "25": [
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-account-strategist.md",
+        "name": "account-strategist",
+        "why": "Target account planning and multi-threaded engagement strategy"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/account-tiering/SKILL.md",
+        "name": "account-tiering",
+        "why": "Scoring and tiering target accounts for ABM focus"
+      }
+    ],
+    "26": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/co-marketing/SKILL.md",
+        "name": "co-marketing",
+        "why": "Co-branded campaigns with partners named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/referrals/SKILL.md",
+        "name": "referrals",
+        "why": "Referral and affiliate program design for channel partners"
+      }
+    ],
+    "27": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/specialized-cultural-intelligence-strategist.md",
+        "name": "cultural-intelligence-strategist",
+        "why": "Adapting messaging to regional cultural norms"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/intl-expansion/SKILL.md",
+        "name": "intl-expansion",
+        "why": "Market entry and localisation considerations for new regions"
+      }
+    ],
+    "28": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/referrals/SKILL.md",
+        "name": "referrals",
+        "why": "Referral and review programs named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/customer-voice/SKILL.md",
+        "name": "customer-voice",
+        "why": "Synthesising client feedback and advocacy evidence"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/community-marketing/SKILL.md",
+        "name": "community-marketing",
+        "why": "Building and engaging a client community"
+      }
+    ],
+    "29": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/pipeline-review/SKILL.md",
+        "name": "pipeline-review",
+        "why": "Stage-by-stage pipeline health named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/forecast/SKILL.md",
+        "name": "forecast",
+        "why": "Weighted forecast and gap-to-quota named in AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-coach.md",
+        "name": "sales-coach",
+        "why": "Rep coaching and deal review agent named in AI support"
+      }
+    ],
+    "30": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/team-pipeline/SKILL.md",
+        "name": "team-pipeline",
+        "why": "Regional team pipeline roll-up and rep comparison"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-coach.md",
+        "name": "sales-coach",
+        "why": "Coaching regional reps on deals and skills"
+      }
+    ],
+    "31": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/lead-triage/SKILL.md",
+        "name": "lead-triage",
+        "why": "Scoring and prioritising inbound leads named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/route-lead/SKILL.md",
+        "name": "route-lead",
+        "why": "Routing qualified leads to the right owner"
+      }
+    ],
+    "32": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/prospecting/SKILL.md",
+        "name": "prospecting",
+        "why": "Outbound prospect list building named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/cold-email/SKILL.md",
+        "name": "cold-email",
+        "why": "Writing cold email sequences that get replies"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-outbound-strategist.md",
+        "name": "outbound-strategist",
+        "why": "Outbound strategy agent named in role's AI support"
+      }
+    ],
+    "33": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/account-research/SKILL.md",
+        "name": "account-research",
+        "why": "Company and contact research named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/prospecting/SKILL.md",
+        "name": "prospecting",
+        "why": "Building and enriching targeted prospect lists"
+      }
+    ],
+    "34": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/call-prep/SKILL.md",
+        "name": "call-prep",
+        "why": "Pre-call briefing named in role's AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/call-summary/SKILL.md",
+        "name": "call-summary",
+        "why": "Post-call notes and next steps named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/handle-objection/SKILL.md",
+        "name": "handle-objection",
+        "why": "Evidence-based objection responses named in AI support"
+      }
+    ],
+    "35": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/stakeholder-map/SKILL.md",
+        "name": "stakeholder-map",
+        "why": "Buying committee mapping named in role's AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/deal-signals/SKILL.md",
+        "name": "deal-signals",
+        "why": "Detecting deal momentum and risk signals"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-deal-strategist.md",
+        "name": "deal-strategist",
+        "why": "Complex deal strategy agent named in AI support"
+      }
+    ],
+    "36": [
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-engineer.md",
+        "name": "sales-engineer",
+        "why": "Pre-sales discovery and demo agent named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/create-an-asset/SKILL.md",
+        "name": "create-an-asset",
+        "why": "Tailored sales collateral named in role's AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-discovery-coach.md",
+        "name": "discovery-coach",
+        "why": "Structured discovery questioning to uncover client pain"
+      }
+    ],
+    "37": [
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-proposal-strategist.md",
+        "name": "proposal-strategist",
+        "why": "Proposal strategy agent named in role's AI support"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/commercial/skills/rfp-responder/SKILL.md",
+        "name": "rfp-responder",
+        "why": "RFP qualification and structured response drafting"
+      }
+    ],
+    "38": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/co-marketing/SKILL.md",
+        "name": "co-marketing",
+        "why": "Joint go-to-market with partners named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/referrals/SKILL.md",
+        "name": "referrals",
+        "why": "Referral partner programs named in AI support"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/commercial/skills/partnerships-architect/SKILL.md",
+        "name": "partnerships-architect",
+        "why": "Designing partner programs, tiers and economics"
+      }
+    ],
+    "39": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/sales-enablement/SKILL.md",
+        "name": "sales-enablement",
+        "why": "Decks, battlecards and playbooks named in AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/sales/sales-coach.md",
+        "name": "sales-coach",
+        "why": "Coaching methodology agent named in role's AI support"
+      }
+    ],
+    "40": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/crm-hygiene-check/SKILL.md",
+        "name": "crm-hygiene-check",
+        "why": "Finding stale and incomplete CRM records named in AI support"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/revops/SKILL.md",
+        "name": "revops",
+        "why": "Lifecycle stages, routing and CRM process design"
+      }
+    ],
+    "41": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/pricing/SKILL.md",
+        "name": "pricing",
+        "why": "Pricing and packaging strategy named in AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/specialized-pricing-analyst.md",
+        "name": "pricing-analyst",
+        "why": "Price analysis, discount discipline and margin protection"
+      }
+    ],
+    "42": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/revops/SKILL.md",
+        "name": "revops",
+        "why": "RevOps lifecycle and handoff design named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/pipeline-review/SKILL.md",
+        "name": "pipeline-review",
+        "why": "Pipeline health review named in role's AI support"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/business-growth/skills/revenue-operations/SKILL.md",
+        "name": "revenue-operations",
+        "why": "Funnel metrics, forecasting accuracy and GTM efficiency"
+      }
+    ],
+    "43": [
+      {
+        "path": "coreyhaines31_marketingskills/skills/onboarding/SKILL.md",
+        "name": "onboarding",
+        "why": "Activation and onboarding flows named in AI support"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/customer-success-manager.md",
+        "name": "customer-success-manager",
+        "why": "Client onboarding plans and early success milestones"
+      }
+    ],
+    "44": [
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/customer-health/SKILL.md",
+        "name": "customer-health",
+        "why": "Account health scoring named in role's AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/renewal-radar/SKILL.md",
+        "name": "renewal-radar",
+        "why": "Upcoming renewal risk tracking named in AI support"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/sales/skills/expansion-whitespace/SKILL.md",
+        "name": "expansion-whitespace",
+        "why": "Upsell and cross-sell whitespace named in AI support"
+      }
+    ],
+    "45": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/customer-success-manager.md",
+        "name": "customer-success-manager",
+        "why": "Client success operating model, health and retention"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/chief-customer-officer-advisor/SKILL.md",
+        "name": "chief-customer-officer-advisor",
+        "why": "Retention strategy, NRR and customer org leadership"
+      },
+      {
+        "path": "coreyhaines31_marketingskills/skills/churn-prevention/SKILL.md",
+        "name": "churn-prevention",
+        "why": "Churn diagnosis, cancellation flows and client save playbooks"
+      }
+    ],
+    "46": [
+      {
+        "path": "anthropics_knowledge-work-plugins/customer-support/skills/ticket-triage/SKILL.md",
+        "name": "ticket-triage",
+        "why": "Categorising and prioritising incoming support tickets"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/customer-support/skills/draft-response/SKILL.md",
+        "name": "draft-response",
+        "why": "Drafting empathetic, accurate client support replies"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/customer-support/skills/kb-article/SKILL.md",
+        "name": "kb-article",
+        "why": "Turning resolved issues into help-centre articles"
+      }
+    ],
+    "47": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-bookkeeper-controller.md",
+        "name": "bookkeeper-controller",
+        "why": "Controller-level accounting operations, close and internal controls"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/close-management/SKILL.md",
+        "name": "close-management",
+        "why": "Month-end close calendar, dependencies and status tracking"
+      },
+      {
+        "path": "openaccountant_skills/business/client-profitability/SKILL.md",
+        "name": "client-profitability",
+        "why": "Measuring profitability per client engagement across the practice"
+      }
+    ],
+    "48": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/close-management/SKILL.md",
+        "name": "close-management",
+        "why": "Tracking client close deliverables and deadlines"
+      },
+      {
+        "path": "openaccountant_skills/business/client-profitability/SKILL.md",
+        "name": "client-profitability",
+        "why": "Monitoring engagement profitability and scope creep"
+      }
+    ],
+    "49": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/close-management/SKILL.md",
+        "name": "close-management",
+        "why": "Coordinating team close tasks and review sign-offs"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/journal-entry-prep/SKILL.md",
+        "name": "journal-entry-prep",
+        "why": "Reviewing journal entries with support and approvals"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Reviewing account reconciliations and reconciling items"
+      }
+    ],
+    "50": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/journal-entry-prep/SKILL.md",
+        "name": "journal-entry-prep",
+        "why": "Preparing accruals and adjusting entries with documentation"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Balance sheet reconciliations and break investigation"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/financial-statements/SKILL.md",
+        "name": "financial-statements",
+        "why": "Preparing income statement, balance sheet and cash flow"
+      }
+    ],
+    "51": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/journal-entry/SKILL.md",
+        "name": "journal-entry",
+        "why": "Drafting standard journal entries with correct debits/credits"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Bank and GL reconciliations with reconciling item tracking"
+      },
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-bookkeeper-controller.md",
+        "name": "bookkeeper-controller",
+        "why": "Day-to-day accounting operations and close discipline"
+      }
+    ],
+    "52": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-bookkeeper-controller.md",
+        "name": "bookkeeper-controller",
+        "why": "Bookkeeping, categorisation, reconciliations and month-end routines"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Bank and card statement reconciliation method"
+      },
+      {
+        "path": "openaccountant_skills/business/month-end-close/SKILL.md",
+        "name": "month-end-close",
+        "why": "Small-business month-end close checklist with reconciliation"
+      }
+    ],
+    "53": [
+      {
+        "path": "anthropics_knowledge-work-plugins/small-business/skills/ap-processor/SKILL.md",
+        "name": "ap-processor",
+        "why": "Bill extraction, coding, three-way match and payment run staging"
+      }
+    ],
+    "54": [
+      {
+        "path": "openaccountant_skills/business/invoice-aging/SKILL.md",
+        "name": "invoice-aging",
+        "why": "AR aging buckets, late payers and follow-up actions"
+      }
+    ],
+    "55": [
+      {
+        "path": "anthropics_knowledge-work-plugins/small-business/skills/payroll-prep/SKILL.md",
+        "name": "payroll-prep",
+        "why": "Timesheet totals and payroll anomaly checks before each run"
+      }
+    ],
+    "56": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Systematic reconciliation and reconciling item clean-up"
+      },
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/fund-admin/skills/gl-recon/SKILL.md",
+        "name": "gl-recon",
+        "why": "GL-to-subledger matching with break classification by cause"
+      }
+    ],
+    "57": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/financial-statements/SKILL.md",
+        "name": "financial-statements",
+        "why": "GAAP financial statement preparation and presentation"
+      },
+      {
+        "path": "openaccountant_skills/business/multi-entity/SKILL.md",
+        "name": "multi-entity",
+        "why": "Multi-entity reporting and keeping intercompany activity separated"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/variance-analysis/SKILL.md",
+        "name": "variance-analysis",
+        "why": "Flux analysis and commentary for reporting packs"
+      }
+    ],
+    "58": [
+      {
+        "path": "anthropics_knowledge-work-plugins/data/skills/validate-data/SKILL.md",
+        "name": "validate-data",
+        "why": "Validating migrated data quality, completeness and consistency"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Tying out balances between legacy and new ledger"
+      }
+    ],
+    "59": [
+      {
+        "path": "openaccountant_skills/shared/sales-tax-nexus/SKILL.md",
+        "name": "sales-tax-nexus",
+        "why": "Economic nexus thresholds for e-commerce sales tax"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Reconciling marketplace payouts to bank and ledger"
+      }
+    ],
+    "60": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Multi-jurisdiction tax planning, compliance and risk leadership"
+      }
+    ],
+    "61": [
+      {
+        "path": "openaccountant_skills/shared/quarterly-taxes/SKILL.md",
+        "name": "quarterly-taxes",
+        "why": "US estimated tax payments and safe harbor rules"
+      },
+      {
+        "path": "openaccountant_skills/shared/depreciation-schedule/SKILL.md",
+        "name": "depreciation-schedule",
+        "why": "MACRS and Section 179 depreciation for US returns"
+      },
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Tax planning and optimisation for individuals and businesses"
+      }
+    ],
+    "62": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Multi-jurisdiction tax planning applicable to UK compliance work"
+      }
+    ],
+    "63": [
+      {
+        "path": "openaccountant_skills/shared/sales-tax-nexus/SKILL.md",
+        "name": "sales-tax-nexus",
+        "why": "US sales tax economic nexus thresholds by state"
+      },
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Indirect tax compliance across multiple jurisdictions"
+      }
+    ],
+    "64": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Multi-jurisdiction tax planning for Canada and Australia clients"
+      }
+    ],
+    "65": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-tax-strategist.md",
+        "name": "tax-strategist",
+        "why": "Transfer pricing and cross-border tax structuring expertise"
+      }
+    ],
+    "66": [
+      {
+        "path": "openaccountant_skills/shared/tax-prep/SKILL.md",
+        "name": "tax-prep",
+        "why": "Mapping expenses to Schedule C lines for filing"
+      },
+      {
+        "path": "openaccountant_skills/shared/depreciation-schedule/SKILL.md",
+        "name": "depreciation-schedule",
+        "why": "Asset depreciation schedules for Form 4562"
+      }
+    ],
+    "67": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/chief-financial-officer.md",
+        "name": "chief-financial-officer",
+        "why": "Strategic CFO advice for client board and finance packs"
+      },
+      {
+        "path": "openaccountant_skills/business/cash-flow-forecast/SKILL.md",
+        "name": "cash-flow-forecast",
+        "why": "Rolling cash flow forecasts for client reporting"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/variance-analysis/SKILL.md",
+        "name": "variance-analysis",
+        "why": "Budget-vs-actual commentary for monthly client packs"
+      }
+    ],
+    "68": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/business-strategist.md",
+        "name": "business-strategist",
+        "why": "Strategic advisory frameworks for client growth decisions"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/finance/business-investment-advisor/skills/business-investment-advisor/SKILL.md",
+        "name": "business-investment-advisor",
+        "why": "ROI, NPV, IRR and build-vs-buy investment decisions"
+      },
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-financial-analyst.md",
+        "name": "financial-analyst",
+        "why": "Financial analysis and performance insight for advisory clients"
+      }
+    ],
+    "69": [
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-fpa-analyst.md",
+        "name": "fpa-analyst",
+        "why": "Budgeting, rolling forecasts and driver-based financial planning"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/variance-analysis/SKILL.md",
+        "name": "variance-analysis",
+        "why": "Variance decomposition into price, volume and mix"
+      }
+    ],
+    "70": [
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/financial-analysis/skills/3-statement-model/SKILL.md",
+        "name": "3-statement-model",
+        "why": "Building linked income, balance sheet and cash flow models"
+      },
+      {
+        "path": "msitarzewski_agency-agents/finance/finance-financial-analyst.md",
+        "name": "financial-analyst",
+        "why": "Financial modelling, valuation and scenario analysis"
+      }
+    ],
+    "71": [
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/fund-admin/skills/nav-tieout/SKILL.md",
+        "name": "nav-tieout",
+        "why": "Recomputing LP capital accounts against the NAV pack"
+      },
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/fund-admin/skills/gl-recon/SKILL.md",
+        "name": "gl-recon",
+        "why": "Fund GL-to-subledger reconciliation and break analysis"
+      }
+    ],
+    "72": [
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/fund-admin/skills/nav-tieout/SKILL.md",
+        "name": "nav-tieout",
+        "why": "Checking investor capital statements against NAV before distribution"
+      },
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/private-equity/skills/returns-analysis/SKILL.md",
+        "name": "returns-analysis",
+        "why": "IRR and MOIC analysis for investor reporting"
+      }
+    ],
+    "73": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/audit-support/SKILL.md",
+        "name": "audit-support",
+        "why": "PBC lists, control testing and audit evidence preparation"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/reconciliation/SKILL.md",
+        "name": "reconciliation",
+        "why": "Account reconciliations that leave balances audit-ready for auditors"
+      }
+    ],
+    "74": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/sox-testing/SKILL.md",
+        "name": "sox-testing",
+        "why": "Control testing design, sampling and deficiency evaluation"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/audit-support/SKILL.md",
+        "name": "audit-support",
+        "why": "Internal control documentation and audit evidence standards"
+      }
+    ],
+    "75": [
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/private-equity/skills/dd-checklist/SKILL.md",
+        "name": "dd-checklist",
+        "why": "Workstream due diligence checklists and request lists"
+      },
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/private-equity/skills/unit-economics/SKILL.md",
+        "name": "unit-economics",
+        "why": "Revenue quality, cohorts, LTV/CAC for target analysis"
+      }
+    ],
+    "76": [
+      {
+        "path": "openaccountant_skills/business/cash-flow-forecast/SKILL.md",
+        "name": "cash-flow-forecast",
+        "why": "Short-term cash forecasting and liquidity planning"
+      }
+    ],
+    "77": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/audit-support/SKILL.md",
+        "name": "audit-support",
+        "why": "Workpaper and evidence standards for quality review"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/financial-statements/SKILL.md",
+        "name": "financial-statements",
+        "why": "Reviewing financial statement presentation, completeness and tie-outs"
+      }
+    ],
+    "78": [
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/operations/skills/kyc-rules/SKILL.md",
+        "name": "kyc-rules",
+        "why": "Applying KYC/AML risk rating and rule outcomes"
+      },
+      {
+        "path": "anthropics_financial-services/plugins/vertical-plugins/operations/skills/kyc-doc-parse/SKILL.md",
+        "name": "kyc-doc-parse",
+        "why": "Extracting structured KYC data from onboarding documents"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/compliance-check/SKILL.md",
+        "name": "compliance-check",
+        "why": "Regulatory compliance review of processes and actions"
+      }
+    ],
+    "79": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/data-privacy-officer.md",
+        "name": "data-privacy-officer",
+        "why": "GDPR/CCPA privacy programme, DPIAs and breach response"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/ra-qm-team/skills/gdpr-dsgvo-expert/SKILL.md",
+        "name": "gdpr-dsgvo-expert",
+        "why": "GDPR compliance assessment, data subject rights and DPIAs"
+      }
+    ],
+    "80": [
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/legal-risk-assessment/SKILL.md",
+        "name": "legal-risk-assessment",
+        "why": "Severity-likelihood risk classification and escalation framework"
+      }
+    ],
+    "81": [
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/review-contract/SKILL.md",
+        "name": "review-contract",
+        "why": "Clause-by-clause contract review against negotiation playbook"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/legal/skills/triage-nda/SKILL.md",
+        "name": "triage-nda",
+        "why": "Rapid NDA screening and routing by risk"
+      }
+    ],
+    "82": [
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-it-service-manager.md",
+        "name": "it-service-manager",
+        "why": "ITIL incident, change and service management for IT"
+      }
+    ],
+    "83": [
+      {
+        "path": "alirezarezvani_claude-skills/c-level-advisor/skills/ciso-advisor/SKILL.md",
+        "name": "ciso-advisor",
+        "why": "Security strategy, risk quantification and compliance roadmap"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/ra-qm-team/skills/information-security-manager-iso27001/SKILL.md",
+        "name": "iso27001-isms",
+        "why": "ISO 27001 ISMS implementation and risk treatment"
+      },
+      {
+        "path": "msitarzewski_agency-agents/security/security-compliance-auditor.md",
+        "name": "compliance-auditor",
+        "why": "SOC 2 and ISO 27001 audit readiness and evidence"
+      }
+    ],
+    "84": [
+      {
+        "path": "msitarzewski_agency-agents/security/security-incident-responder.md",
+        "name": "incident-responder",
+        "why": "Incident triage, containment and post-incident review"
+      },
+      {
+        "path": "msitarzewski_agency-agents/security/security-threat-detection-engineer.md",
+        "name": "threat-detection-engineer",
+        "why": "Detection rules, alert tuning and SOC monitoring"
+      }
+    ],
+    "85": [
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-prompt-engineer.md",
+        "name": "prompt-engineer",
+        "why": "Designing and testing prompts for the agent team"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/automation-governance-architect.md",
+        "name": "automation-governance-architect",
+        "why": "Governance of automations: value, risk and maintainability"
+      },
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-multi-agent-systems-architect.md",
+        "name": "multi-agent-systems-architect",
+        "why": "Architecting coordinated multi-agent AI workflows and agent handoffs"
+      }
+    ],
+    "86": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/specialized-workflow-architect.md",
+        "name": "workflow-architect",
+        "why": "Mapping workflows, branches and failure paths before automating"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/business-operations/skills/process-mapper/SKILL.md",
+        "name": "process-mapper",
+        "why": "Documenting as-is processes and automation opportunities"
+      }
+    ],
+    "87": [
+      {
+        "path": "anthropics_knowledge-work-plugins/data/skills/sql-queries/SKILL.md",
+        "name": "sql-queries",
+        "why": "Writing correct, performant SQL for analysis"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/data/skills/data-visualization/SKILL.md",
+        "name": "data-visualization",
+        "why": "Choosing and designing effective charts for BI"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/data/skills/explore-data/SKILL.md",
+        "name": "explore-data",
+        "why": "Profiling new datasets for quality and structure before analysis"
+      }
+    ],
+    "88": [
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-data-engineer.md",
+        "name": "data-engineer",
+        "why": "Pipelines, data modelling and warehouse engineering"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/data/skills/validate-data/SKILL.md",
+        "name": "validate-data",
+        "why": "Data quality validation checks for pipelines"
+      }
+    ],
+    "89": [
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-api-platform-engineer.md",
+        "name": "api-platform-engineer",
+        "why": "API design and integrations for the client portal"
+      },
+      {
+        "path": "msitarzewski_agency-agents/engineering/engineering-backend-architect.md",
+        "name": "backend-architect",
+        "why": "Backend architecture, data models and scalability"
+      }
+    ],
+    "90": [
+      {
+        "path": "anthropics_knowledge-work-plugins/product-management/skills/write-spec/SKILL.md",
+        "name": "write-spec",
+        "why": "Writing PRDs with goals, requirements and success metrics"
+      },
+      {
+        "path": "msitarzewski_agency-agents/product/product-manager.md",
+        "name": "product-manager",
+        "why": "Product discovery, prioritisation and roadmap ownership"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/product-management/skills/roadmap-update/SKILL.md",
+        "name": "roadmap-update",
+        "why": "Updating and communicating the product roadmap"
+      }
+    ],
+    "91": [
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/performance-review/SKILL.md",
+        "name": "performance-review",
+        "why": "Review templates, feedback structure and calibration prep"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/people-report/SKILL.md",
+        "name": "people-report",
+        "why": "Headcount, attrition and org health analytics"
+      }
+    ],
+    "92": [
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/interview-prep/SKILL.md",
+        "name": "interview-prep",
+        "why": "Structured competency-based interview plans and scorecards"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/recruiting-pipeline/SKILL.md",
+        "name": "recruiting-pipeline",
+        "why": "Pipeline stages and hiring funnel metrics"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/draft-offer/SKILL.md",
+        "name": "draft-offer",
+        "why": "Drafting offer letters and comp package summaries"
+      }
+    ],
+    "93": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/corporate-training-designer.md",
+        "name": "corporate-training-designer",
+        "why": "Training needs analysis and curriculum design"
+      }
+    ],
+    "94": [
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/org-planning/SKILL.md",
+        "name": "org-planning",
+        "why": "Headcount planning, span of control and team design"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/business-operations/skills/capacity-planner/SKILL.md",
+        "name": "capacity-planner",
+        "why": "Sizing teams, utilisation risk and hiring order"
+      }
+    ],
+    "95": [
+      {
+        "path": "anthropics_knowledge-work-plugins/human-resources/skills/onboarding/SKILL.md",
+        "name": "onboarding",
+        "why": "New hire onboarding plans and checklists"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/small-business/skills/payroll-prep/SKILL.md",
+        "name": "payroll-prep",
+        "why": "Internal payroll preparation and anomaly checks"
+      }
+    ],
+    "96": [
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/close-management/SKILL.md",
+        "name": "close-management",
+        "why": "Running the firm's own internal month-end close process"
+      },
+      {
+        "path": "openaccountant_skills/business/invoice-aging/SKILL.md",
+        "name": "invoice-aging",
+        "why": "Tracking client billing receivables and collections"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/finance/skills/financial-statements/SKILL.md",
+        "name": "financial-statements",
+        "why": "Producing internal management accounts and financial statements monthly"
+      }
+    ],
+    "97": [
+      {
+        "path": "msitarzewski_agency-agents/project-management/project-management-project-shepherd.md",
+        "name": "project-shepherd",
+        "why": "Cross-functional project coordination and stakeholder alignment"
+      },
+      {
+        "path": "msitarzewski_agency-agents/project-management/project-manager-senior.md",
+        "name": "project-manager-senior",
+        "why": "Scoping work into realistic tasks and plans"
+      }
+    ],
+    "98": [
+      {
+        "path": "alirezarezvani_claude-skills/business-operations/skills/procurement-optimizer/SKILL.md",
+        "name": "procurement-optimizer",
+        "why": "Spend audits, supplier consolidation and purchasing cycles"
+      },
+      {
+        "path": "alirezarezvani_claude-skills/business-operations/skills/vendor-management/SKILL.md",
+        "name": "vendor-management",
+        "why": "Vendor scorecards, contracts and relationship management"
+      },
+      {
+        "path": "anthropics_knowledge-work-plugins/operations/skills/vendor-review/SKILL.md",
+        "name": "vendor-review",
+        "why": "Vendor TCO, risk assessment and recommendation"
+      }
+    ],
+    "99": [
+      {
+        "path": "anthropics_knowledge-work-plugins/operations/skills/vendor-review/SKILL.md",
+        "name": "vendor-review",
+        "why": "Evaluating facilities and office service vendors"
+      }
+    ],
+    "100": [
+      {
+        "path": "msitarzewski_agency-agents/specialized/specialized-chief-of-staff.md",
+        "name": "chief-of-staff",
+        "why": "Executive coordination, decision routing and follow-through"
+      },
+      {
+        "path": "msitarzewski_agency-agents/project-management/project-management-meeting-notes-specialist.md",
+        "name": "meeting-notes-specialist",
+        "why": "Capturing meeting decisions, owners and action items"
+      }
+    ],
+    "101": [
+      {
+        "path": "msitarzewski_agency-agents/support/support-executive-summary-generator.md",
+        "name": "executive-summary-generator",
+        "why": "Concise executive briefs using SCQA and pyramid principle"
+      },
+      {
+        "path": "msitarzewski_agency-agents/specialized/specialized-chief-of-staff.md",
+        "name": "chief-of-staff",
+        "why": "Filtering noise and positioning outputs for the owner"
+      }
+    ]
+  },
+  "flags": [
+    "msitarzewski_agency-agents/specialized/accounts-payable-agent.md: skipped as unsafe; persona autonomously executes vendor payments across crypto/stablecoin/fiat rails.",
+    "msitarzewski_agency-agents/marketing/marketing-carousel-growth-engine.md: skipped; depends on GEMINI_API_KEY / publishing-service tokens and scripts.",
+    "msitarzewski_agency-agents/security/security-penetration-tester.md: not used; offensive-security persona (no injection found, just out of scope).",
+    "No prompt-injection text found in selected files; keyword hits elsewhere (e.g. 'ignore previous instructions' in engineering-prompt-engineer.md, claude-skills .github/TRIAGE_POLICY.md) are descriptive/defensive mentions, not injections.",
+    "Not honoured despite ai_support: sales/update-opportunity (role 40) and marketingskills marketing-plan (role 4) are mainly CRM-write/connector or file-state workflows; KWP sales skills used are connector-oriented but include a pasted/uploaded-file fallback.",
+    "openaccountant skills reference proprietary 'Wilson' tools; only ones with a usable 'Without Wilson' manual method were selected."
+  ]
+}
