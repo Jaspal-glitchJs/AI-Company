@@ -19,9 +19,9 @@ The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres co
    ```bash
    python -m venv .venv
    .venv\Scripts\python -m pip install -r requirements.txt
-   .venv\Scripts\python -m uvicorn app.main:app --port 8000
+   .venv\Scripts\python -m uvicorn app.main:app --port 8080
    ```
-4. Open http://localhost:8000.
+4. Open http://localhost:8080.
 
 ## Using it
 
