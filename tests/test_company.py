@@ -21,7 +21,7 @@ class FakeLLM:
     def __init__(self, script, cost=0.01):
         self.script, self.cost, self.calls = script, cost, []
 
-    async def respond(self, *, model, effort, system, tools, messages, web_search=False):
+    async def respond(self, *, model, effort, system, tools, messages, web_search=False, provider="anthropic"):
         self.last_tools, self.last_web_search = [t["name"] for t in tools], web_search
         agent_id = int(re.search(r"\(agent #(\d+)\)", system).group(1))
         self.calls.append((agent_id, model))
@@ -419,3 +419,125 @@ def test_postgres_end_to_end():
     db.x("DELETE FROM knowledge_updates WHERE topic='pg test topic'")
     db.x("DELETE FROM events WHERE task_id=?", (t["id"],))
     db.x("DELETE FROM tasks WHERE id=?", (t["id"],))
+
+
+# ---------------------------------------------------------------- multi-provider support
+import json as _json
+
+import httpx
+
+
+def openai_transport(replies, seen):
+    """Fake OpenAI-compatible server: returns queued chat replies, lists two models."""
+    def handler(request: httpx.Request):
+        if request.url.path.endswith("/models"):
+            if request.headers.get("authorization") != "Bearer good-key":
+                return httpx.Response(401, json={"error": {"message": "Invalid API key"}})
+            return httpx.Response(200, json={"data": [{"id": "model-b"}, {"id": "models/model-a"}]})
+        body = _json.loads(request.content)
+        seen.append(body)
+        return httpx.Response(200, json=replies.pop(0))
+    return httpx.MockTransport(handler)
+
+
+def chat(content=None, calls=None, finish="stop"):
+    msg = {"role": "assistant", "content": content}
+    if calls:
+        msg["tool_calls"] = [{"id": f"call_{i}", "type": "function",
+                              "function": {"name": n, "arguments": _json.dumps(a)}} for i, (n, a) in enumerate(calls)]
+    return {"model": "m", "choices": [{"message": msg, "finish_reason": finish}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+
+
+def test_openai_message_conversion():
+    from app.llm import from_openai_message, to_openai_messages, to_openai_tools
+    from app.runtime import TOOLS
+    msgs = to_openai_messages("SYS", [
+        {"role": "user", "content": "task"},
+        {"role": "assistant", "content": [{"type": "thinking", "thinking": "", "signature": "x"},
+                                          {"type": "text", "text": "Working"},
+                                          {"type": "tool_use", "id": "toolu_01", "name": "list_team", "input": {}}]},
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_01", "content": "#2 COO"},
+                                     {"type": "text", "text": "Results from delegates"}]}])
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "tool", "user"]
+    assert msgs[2]["tool_calls"][0]["function"]["name"] == "list_team" and msgs[3]["tool_call_id"] == "toolu_01"
+    blocks = from_openai_message(chat("hi", [("save_note", {"note": "x"})])["choices"][0]["message"])
+    assert blocks == [{"type": "text", "text": "hi"},
+                      {"type": "tool_use", "id": "call_0", "name": "save_note", "input": {"note": "x"}}]
+    tools = to_openai_tools(TOOLS)
+    assert tools[0]["type"] == "function" and "parameters" in tools[0]["function"]
+
+
+def test_resolve_model_precedence(tmp_path):
+    from app.roster import resolve_model
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    a = db.agent(4)
+    assert resolve_model(a, db) == ("anthropic", "claude-haiku-5-5", "medium")          # economy default
+    db.set_setting("cost_mode", "single"); db.set_setting("default_model", "groq:llama-x")
+    assert resolve_model(a, db) == ("groq", "llama-x", "medium")
+    assert resolve_model({**a, "model_override": "openrouter:meta/llama:free"}, db) == \
+        ("openrouter", "meta/llama:free", "medium")                                        # ':' inside model id
+    assert resolve_model({**a, "model_override": "opus"}, db)[1] == "claude-opus-5-5"
+
+
+def test_other_provider_runs_a_task_end_to_end(tmp_path):
+    from app.llm import Router
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.save_api_key("nvidia", "good-key")
+    db.x("UPDATE agents SET model_override='nvidia:model-a' WHERE id=52")
+    seen = []
+    replies = [chat("Let me note that", [("save_note", {"note": "prefers UK"})]),
+               chat(None, [("complete_task", {"summary": "done", "deliverable": "# Books categorised"})], "tool_calls")]
+    rt = Runtime(db, Router(db, transport=openai_transport(replies, seen)))
+    w = Worker(db, rt)
+    tid = db.create_task(52, "Categorise", "do it")
+    asyncio.run(w.drain())
+    t = db.task(tid)
+    assert t["status"] == "done" and t["deliverable"] == "# Books categorised"
+    assert seen[0]["model"] == "model-a" and seen[0]["messages"][0]["role"] == "system"
+    assert seen[1]["messages"][-1] == {"role": "tool", "tool_call_id": "call_0", "content": "Saved."}
+    assert "prefers UK" in db.notes(52)[0]
+
+
+def test_missing_key_fails_with_clear_message(tmp_path):
+    from app.llm import Router
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.x("UPDATE agents SET model_override='openai:gpt-x' WHERE id=52")
+    rt = Runtime(db, Router(db))
+    tid = db.create_task(52, "t", "i")
+    asyncio.run(Worker(db, rt).drain())
+    t = db.task(tid)
+    assert t["status"] == "failed" and "No API key saved for ChatGPT" in t["error"]
+
+
+def test_api_keys_saved_masked_and_tested(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPANY_NO_AUTOAPP", "1")
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    from fastapi.testclient import TestClient
+    from app.llm import Router
+    from app.main import create_app
+    app = create_app(tmp_path / "k.db", background=False)
+    app.state.runtime.llm = Router(app.state.db, transport=openai_transport([], []))
+    with TestClient(app) as c:
+        provs = {p["id"]: p for p in c.get("/api/providers").json()}
+        assert {"anthropic", "openai", "nvidia", "gemini", "groq", "openrouter", "ollama", "custom"} <= set(provs)
+        assert not provs["groq"]["key_saved"]
+        r = c.put("/api/providers/groq/key", json={"api_key": "bad-key-123456"}).json()
+        assert r["key_saved"] and r["key_hint"] == "••••3456" and "bad-key" not in _json.dumps(r)
+        assert c.post("/api/providers/groq/test").json() == {"ok": False, "message": "HTTP 401: Invalid API key"}
+        c.put("/api/providers/groq/key", json={"api_key": "good-key"})
+        t = c.post("/api/providers/groq/test").json()
+        assert t["ok"] and t["models"] == ["model-a", "model-b"]
+        assert c.get("/api/summary").json()["api_configured"] is True     # any provider key unblocks agents
+        assert c.patch("/api/agents/7", json={"model_override": "groq:model-a"}).status_code == 200
+        assert c.get("/api/agents").json()[6]["model"] == "groq:model-a"
+        assert c.patch("/api/agents/7", json={"model_override": "nonsense"}).status_code == 400
+        assert c.put("/api/settings", json={"cost_mode": "single", "default_model": "groq:model-b"}).status_code == 200
+        assert c.get("/api/agents").json()[0]["model"] == "groq:model-b"
+        c.put("/api/providers/custom/key", json={"api_key": "k", "base_url": "https://llm.example.com/v1/"})
+        assert c.get("/api/providers").json()[-1]["base_url"] == "https://llm.example.com/v1"
+        assert c.delete("/api/providers/groq/key").json()["key_saved"] is False
+        assert all("good-key" not in e["message"] for e in c.get("/api/events").json())   # keys never logged

@@ -17,9 +17,10 @@ from pydantic import BaseModel, Field
 
 from . import auth
 from .db import DB, ROOT, today
-from .llm import ClaudeLLM, api_configured
+from .llm import ProviderError, Router
 from .prompts import system_prompt
-from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, model_for, role, seed
+from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
+from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, resolve_model, role, seed
 from .runtime import Runtime
 from .worker import Scheduler, Worker
 
@@ -52,17 +53,24 @@ class Settings(BaseModel):
     max_turns_per_task: int | None = Field(default=None, ge=5, le=200)
     cost_mode: str | None = None
     web_search: bool | None = None
+    default_model: str | None = None
 
 
-class _LazyLLM:
-    """Creates the real client on first use so the app starts without a key."""
-    def __init__(self):
-        self._llm = None
+class KeyIn(BaseModel):
+    api_key: str | None = Field(default=None, max_length=500)
+    base_url: str | None = Field(default=None, max_length=300)
 
-    async def respond(self, **kw):
-        if self._llm is None:
-            self._llm = ClaudeLLM()
-        return await self._llm.respond(**kw)
+
+def any_provider_ready(db) -> bool:
+    """True if at least one provider can be used (a saved/.env key, or a keyless one like Ollama chosen)."""
+    if any(db.api_key(p["id"])[0] for p in PROVIDERS if needs_key(p["id"])):
+        return True
+    ref = parse_model_ref(db.setting("default_model"))
+    return bool(ref and not needs_key(ref[0]))
+
+
+def mask(key: str) -> str:
+    return "" if not key else ("••••" + key[-4:] if len(key) > 8 else "••••")
 
 
 def build(db_path=None, llm=None, can_run=None, db_url=None):
@@ -71,8 +79,8 @@ def build(db_path=None, llm=None, can_run=None, db_url=None):
     if db.import_updates_file(UPDATES_FILE):
         logging.getLogger("company").info("Imported approved knowledge updates from %s", UPDATES_FILE)
     seed(db)
-    runtime = Runtime(db, llm or _LazyLLM())
-    worker = Worker(db, runtime, can_run or api_configured)
+    runtime = Runtime(db, llm or Router(db))
+    worker = Worker(db, runtime, can_run or (lambda: any_provider_ready(db)))
     return db, runtime, worker, Scheduler(db)
 
 
@@ -139,7 +147,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             "task_counts": counts, "agent_counts": agent_counts, "done_today": done_today,
             "spent_today": round(db.spent_today(), 4), "daily_budget": float(db.setting("daily_budget")),
             "total_spend": round(float(db.one("SELECT COALESCE(SUM(cost),0) c FROM spend")["c"]), 4),
-            "blocked": worker.blocked_reason(), "api_configured": api_configured(),
+            "blocked": worker.blocked_reason(), "api_configured": worker.can_run(),
             "autopilot": db.setting("autopilot") == "true", "running": len([t for t in worker.running.values()
                                                                              if not t.done()]),
         }
@@ -154,7 +162,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         out = []
         for a in db.agents():
             s = st.get(a["id"], {"status": "idle", "task_id": None, "task_title": None})
-            model, _ = model_for(a, db.setting("cost_mode"))
+            prov, model, _ = resolve_model(a, db)
+            model = model if prov == "anthropic" else f"{prov}:{model}"
             out.append({"id": a["id"], "title": a["title"], "department": a["department"], "tier": a["tier"],
                         "reports_to": a["reports_to"], "model": model, "enabled": bool(a["enabled"]),
                         "status": s["status"] if a["enabled"] else "disabled", "task_id": s["task_id"],
@@ -168,7 +177,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         if not a:
             raise HTTPException(404, "No such agent")
         r = role(agent_id)
-        model, effort = model_for(a, db.setting("cost_mode"))
+        prov, model, effort = resolve_model(a, db)
+        model = model if prov == "anthropic" else f"{BY_ID[prov]['name']}: {model}"
         tasks = [task_out(t) for t in db.q("SELECT * FROM tasks WHERE agent_id=? ORDER BY id DESC LIMIT 50",
                                            (agent_id,))]
         return {**r, "model": model, "effort": effort, "model_override": a["model_override"],
@@ -187,8 +197,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         if not db.agent(agent_id):
             raise HTTPException(404, "No such agent")
         if body.model_override is not None:
-            if body.model_override not in ("", *MODELS):
-                raise HTTPException(400, "model_override must be '', opus, sonnet or haiku")
+            if body.model_override and not parse_model_ref(body.model_override):
+                raise HTTPException(400, "Model must be opus, sonnet, haiku or 'provider:model'")
             db.x("UPDATE agents SET model_override=? WHERE id=?", (body.model_override or None, agent_id))
         if body.enabled is not None:
             db.x("UPDATE agents SET enabled=? WHERE id=?", (int(body.enabled), agent_id))
@@ -285,7 +295,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     def get_settings():
         return {"autopilot": db.setting("autopilot") == "true", "paused": db.setting("paused") == "true",
                 "concurrency": int(db.setting("concurrency")), "daily_budget": float(db.setting("daily_budget")),
-                "max_turns_per_task": int(db.setting("max_turns_per_task")), "api_configured": api_configured(),
+                "max_turns_per_task": int(db.setting("max_turns_per_task")), "api_configured": worker.can_run(),
+                "default_model": db.setting("default_model"),
                 "cost_mode": db.setting("cost_mode"), "web_search": db.setting("web_search") == "true",
                 "models": MODELS}
 
@@ -299,8 +310,12 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             db.event(None, None, "system", f"Autopilot {'ON' if body.autopilot else 'OFF'}")
         if body.cost_mode is not None:
             if body.cost_mode not in COST_MODES:
-                raise HTTPException(400, "cost_mode must be economy or balanced")
+                raise HTTPException(400, "cost_mode must be economy, balanced or single")
             db.set_setting("cost_mode", body.cost_mode)
+        if body.default_model is not None:
+            if body.default_model and not parse_model_ref(body.default_model):
+                raise HTTPException(400, "Default model must look like 'provider:model'")
+            db.set_setting("default_model", body.default_model)
         if body.web_search is not None:
             db.set_setting("web_search", "true" if body.web_search else "false")
         if body.paused is not None:
@@ -310,6 +325,65 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             if v is not None:
                 db.set_setting(k, v)
         return get_settings()
+
+    # ------------------------------------------------------------------ providers & API keys
+    def provider_out(p: dict) -> dict:
+        key, source = db.api_key(p["id"])
+        return {**{k: p.get(k) for k in ("id", "name", "kind", "key_url", "free", "note", "custom_url")},
+                "needs_key": needs_key(p["id"]), "key_saved": bool(key), "key_source": source, "key_hint": mask(key),
+                "base_url": db.base_url(p["id"]), "suggested": p.get("suggested", [])}
+
+    @app.get("/api/providers")
+    def providers():
+        return [provider_out(p) for p in PROVIDERS]
+
+    def _prov(pid: str) -> dict:
+        if pid not in BY_ID:
+            raise HTTPException(404, "Unknown provider")
+        return BY_ID[pid]
+
+    @app.put("/api/providers/{pid}/key")
+    def save_key(pid: str, body: KeyIn):
+        p = _prov(pid)
+        key = body.api_key.strip() if body.api_key is not None else None
+        url = body.base_url.strip().rstrip("/") if body.base_url is not None else None
+        if url and not url.startswith(("http://", "https://")):
+            raise HTTPException(400, "Base URL must start with http:// or https://")
+        if p.get("custom_url") is not True and pid != "ollama":
+            url = None   # fixed URL for known providers
+        db.save_api_key(pid, key, url)
+        db.event(None, None, "system", f"API key saved for {p['name']}")   # never log the key itself
+        return provider_out(p)
+
+    @app.delete("/api/providers/{pid}/key")
+    def delete_key(pid: str):
+        p = _prov(pid)
+        db.delete_api_key(pid)
+        db.event(None, None, "system", f"API key removed for {p['name']}")
+        return provider_out(p)
+
+    async def _models(pid: str) -> list[str]:
+        _prov(pid)
+        if not isinstance(runtime.llm, Router):
+            return []
+        try:
+            return await runtime.llm.list_models(pid)
+        except ProviderError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:  # network problems, bad URL...
+            raise HTTPException(400, f"Could not reach the provider: {type(e).__name__}: {str(e)[:200]}")
+
+    @app.get("/api/providers/{pid}/models")
+    async def provider_models(pid: str):
+        return {"models": await _models(pid)}
+
+    @app.post("/api/providers/{pid}/test")
+    async def test_provider(pid: str):
+        try:
+            models = await _models(pid)
+        except HTTPException as e:
+            return {"ok": False, "message": e.detail}
+        return {"ok": True, "message": f"Works. {len(models)} models available.", "models": models[:500]}
 
     # ------------------------------------------------------------------ login
     @app.get("/healthz")

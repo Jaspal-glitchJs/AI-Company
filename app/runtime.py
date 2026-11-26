@@ -12,9 +12,11 @@ from datetime import datetime, timezone
 import anthropic
 
 from .db import DB, TERMINAL
-from .llm import Reply
+import httpx
+
+from .llm import ProviderError, Reply
 from .prompts import ASSISTANT_ID, system_prompt
-from .roster import model_for, role, roles, subordinates
+from .roster import resolve_model, role, roles, subordinates
 
 log = logging.getLogger("company.runtime")
 
@@ -126,13 +128,13 @@ class Runtime:
         if not task or task["status"] != "queued":
             return
         agent = db.agent(task["agent_id"])
-        model, effort = model_for(agent, db.setting("cost_mode"))
-        web_search = db.setting("web_search") == "true"
+        prov, model, effort = resolve_model(agent, db)
+        web_search = db.setting("web_search") == "true" and prov == "anthropic"   # web search is Claude-only
         messages = json.loads(task["messages"])
         if not messages:
             messages = [{"role": "user", "content": _task_message(db, task)}]
         db.update_task(task_id, status="running")
-        db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({model})")
+        db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({prov}: {model})")
         system = system_prompt(agent["id"], db.latest_updates_text())
         max_turns = int(db.setting("max_turns_per_task") or 40)
 
@@ -148,7 +150,7 @@ class Runtime:
                 self._fail(task_id, f"Stopped after {max_turns} model turns without finishing")
                 return
             try:
-                reply: Reply = await self.llm.respond(model=model, effort=effort, system=system,
+                reply: Reply = await self.llm.respond(provider=prov, model=model, effort=effort, system=system,
                                                       tools=tools_for(agent["id"]), messages=messages,
                                                       web_search=web_search)
             except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError) as e:
@@ -156,6 +158,15 @@ class Runtime:
                 return
             except anthropic.APIStatusError as e:
                 self._fail(task_id, f"API error {e.status_code}: {e.message}")
+                return
+            except ProviderError as e:
+                if e.status == 429 or e.status >= 500:
+                    self._retry_later(task_id, messages, f"{prov}: {e}")
+                else:
+                    self._fail(task_id, f"{prov}: {e}")
+                return
+            except (httpx.TransportError, httpx.TimeoutException) as e:
+                self._retry_later(task_id, messages, f"{prov}: connection problem ({type(e).__name__})")
                 return
 
             db.add_spend(reply.cost)

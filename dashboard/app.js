@@ -44,7 +44,7 @@ async function refreshBanner() {
   const s = await api("/api/summary");
   const b = $("#banner");
   let msg = "";
-  if (!s.api_configured) msg = "⚠ No Anthropic API key found. Add ANTHROPIC_API_KEY to the .env file and restart; agents can't work until then.";
+  if (!s.api_configured) msg = "⚠ No AI provider key saved yet. Open the Models page and add a key (Claude, ChatGPT, NVIDIA, Gemini, Groq…). Agents can't work until then.";
   else if (s.blocked) msg = `⏸ Agents paused: ${s.blocked}.`;
   b.textContent = msg; b.classList.toggle("hidden", !msg);
   return s;
@@ -132,7 +132,7 @@ const card = (a) => `<div class="card" data-agent="${a.id}">
   <div class="cur ${a.task_title ? "" : "muted"}">${a.task_title ? `${STATUS_LABEL[a.status]}: ${esc(a.task_title)}` : "Idle"}</div></div>`;
 
 async function agentPage(id) {
-  await refreshBanner();
+  await Promise.all([refreshBanner(), loadProviders()]);
   const a = await api(`/api/agents/${id}`);
   const list = (xs) => `<ul class="tight">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   view.innerHTML = `
@@ -168,11 +168,9 @@ async function agentPage(id) {
         <div>Model</div><div>${a.model} · effort ${a.effort}</div>
         <div>Qualifications</div><div>${esc(a.qualifications)}</div>
       </div>
-      <div class="row" style="margin-top:12px">
-        <label>Model <select id="modelSel">
-          <option value="">Default (${esc(a.model_tier)})</option>
-          ${["opus", "sonnet", "haiku"].map((m) => `<option ${a.model_override === m ? "selected" : ""}>${m}</option>`).join("")}
-        </select></label>
+      <h3 style="margin-top:14px">Model for this agent</h3>
+      ${pickerHtml("ag", a.model_override || "", true)}
+      <div class="row" style="margin-top:10px">
         <button class="btn small ${a.enabled ? "danger" : ""}" id="toggleAgent">${a.enabled ? "Disable agent" : "Enable agent"}</button>
       </div></div>
       <div class="panel"><h3>Direct reports (${a.direct_reports.length})</h3>${a.direct_reports.length ? `<ul class="tight">${a.direct_reports.map((r) => `<li><a href="#/agent/${r.id}">${esc(r.title)}</a></li>`).join("")}</ul>` : `<p class="muted">None</p>`}</div>
@@ -185,7 +183,10 @@ async function agentPage(id) {
     const t = await post("/api/tasks", { agent_id: a.id, title: f.get("title"), instructions: f.get("instructions") });
     toast(`Task #${t.id} assigned`); location.hash = `#/task/${t.id}`;
   };
-  $("#modelSel").onchange = async (e) => { await api(`/api/agents/${a.id}`, { method: "PATCH", body: JSON.stringify({ model_override: e.target.value }) }); toast("Model updated"); render(); };
+  wirePicker("ag", async (ref) => {
+    await api(`/api/agents/${a.id}`, { method: "PATCH", body: JSON.stringify({ model_override: ref }) });
+    toast(ref ? `Model set to ${ref}` : "Using the company default"); render();
+  });
   $("#toggleAgent").onclick = async () => { await api(`/api/agents/${a.id}`, { method: "PATCH", body: JSON.stringify({ enabled: !a.enabled }) }); render(); };
 }
 const taskTable = (ts) => ts.length ? `<table><tr><th>#</th><th>Task</th><th>Status</th><th>Source</th><th>Cost</th><th>Updated</th></tr>
@@ -276,23 +277,119 @@ async function taskPage(id) {
   on("#retry", () => post(`/api/tasks/${id}/retry`));
 }
 
+
+// ------------------------------------------------------------------ model picker (shared)
+let PROVIDERS = [];
+async function loadProviders() { PROVIDERS = await api("/api/providers"); return PROVIDERS; }
+const usable = () => PROVIDERS.filter((p) => p.key_saved || !p.needs_key);
+function splitRef(ref) {
+  if (["opus", "sonnet", "haiku"].includes(ref)) return ["anthropic", { opus: "claude-opus-5-5", sonnet: "claude-sonnet-5-5", haiku: "claude-haiku-5-5" }[ref]];
+  const i = (ref || "").indexOf(":");
+  return i > 0 ? [ref.slice(0, i), ref.slice(i + 1)] : ["", ""];
+}
+function pickerHtml(id, ref, allowDefault) {
+  const [pid, model] = splitRef(ref);
+  return `<div class="row picker" id="${id}-picker">
+    <select id="${id}-prov">
+      ${allowDefault ? `<option value="">Company default</option>` : `<option value="">Choose provider…</option>`}
+      ${PROVIDERS.map((p) => `<option value="${p.id}" ${p.id === pid ? "selected" : ""} ${p.key_saved || !p.needs_key ? "" : "disabled"}>${esc(p.name)}${p.key_saved || !p.needs_key ? "" : " (no key)"}</option>`).join("")}
+    </select>
+    <input id="${id}-model" data-keep list="${id}-list" placeholder="model name" value="${esc(model)}" style="min-width:220px">
+    <datalist id="${id}-list"></datalist>
+    <button class="btn small" type="button" id="${id}-load">Load models</button>
+    <button class="btn small primary" type="button" id="${id}-save">Save</button>
+  </div>`;
+}
+function wirePicker(id, onSave) {
+  const prov = $(`#${id}-prov`), model = $(`#${id}-model`), list = $(`#${id}-list`);
+  const fill = (models) => { list.innerHTML = models.map((m) => `<option value="${esc(m)}">`).join(""); };
+  const load = async () => {
+    if (!prov.value) return;
+    const p = PROVIDERS.find((x) => x.id === prov.value);
+    fill(p?.suggested || []);
+    try { const r = await api(`/api/providers/${prov.value}/models`); fill(r.models); toast(`${r.models.length} models loaded, click the model box to pick`); }
+    catch (e) { toast(e.message); }
+  };
+  $(`#${id}-load`).onclick = load;
+  prov.onchange = () => { model.value = ""; if (prov.value) load(); };
+  $(`#${id}-save`).onclick = async () => {
+    if (prov.value && !model.value.trim()) return toast("Type or pick a model name first");
+    try { await onSave(prov.value ? `${prov.value}:${model.value.trim()}` : ""); } catch (e) { toast(e.message); }
+  };
+}
+
+async function modelsPage() {
+  await refreshBanner();
+  const [s] = await Promise.all([api("/api/settings"), loadProviders()]);
+  const badge = (p) => p.free === true ? `<span class="pill" style="color:var(--done)">free tier</span>` : p.free === false ? `<span class="pill">paid</span>` : "";
+  const status = (p) => !p.needs_key ? `<span class="pill"><span class="dot s-done"></span>no key needed</span>`
+    : p.key_saved ? `<span class="pill"><span class="dot s-done"></span>saved ${esc(p.key_hint)}${p.key_source === "env" ? " (from .env)" : ""}</span>`
+    : `<span class="pill"><span class="dot"></span>not set</span>`;
+  view.innerHTML = `<h2>AI models &amp; API keys</h2>
+  <div class="panel" style="margin-bottom:16px">
+    <h3>Which model do the agents use?</h3>
+    <label class="block"><input type="radio" name="mode" value="economy" ${s.cost_mode === "economy" ? "checked" : ""}> <b>Claude Economy</b>: Haiku for everyone, Sonnet for the CEO &amp; your assistant (cheapest Claude)</label>
+    <label class="block"><input type="radio" name="mode" value="balanced" ${s.cost_mode === "balanced" ? "checked" : ""}> <b>Claude Balanced</b>: Opus executives, Sonnet specialists, Haiku juniors (best quality)</label>
+    <label class="block"><input type="radio" name="mode" value="single" ${s.cost_mode === "single" ? "checked" : ""}> <b>One model for everyone</b> (any provider below)</label>
+    <div id="single-box" class="${s.cost_mode === "single" ? "" : "hidden"}">${pickerHtml("def", s.default_model, false)}
+      <p class="muted">Current: <b>${esc(s.default_model || "none chosen yet")}</b></p></div>
+    <p class="muted">You can also give any single agent its own model on its page. Web search and accurate cost tracking (daily cap) work with Claude only. For other providers, watch spending in their own dashboard.</p>
+  </div>
+  <div class="panel">
+    <h3>API keys</h3>
+    <p class="muted">Keys are saved only in this app's database on this computer and never shown in full again.</p>
+    <table><tr><th>Provider</th><th>Status</th><th>Key</th><th></th></tr>
+    ${PROVIDERS.map((p) => `<tr>
+      <td><b>${esc(p.name)}</b> ${badge(p)}<div class="muted" style="max-width:360px">${esc(p.note)}${p.key_url ? ` <a href="${p.key_url}" target="_blank" rel="noopener">Get key →</a>` : ""}</div></td>
+      <td>${status(p)}</td>
+      <td>${p.custom_url || p.id === "ollama" ? `<input data-keep id="url-${p.id}" placeholder="https://…/v1" value="${esc(p.base_url || "")}" style="width:100%;margin-bottom:4px">` : ""}
+          ${p.needs_key ? `<input data-keep id="key-${p.id}" type="password" autocomplete="off" placeholder="${p.key_saved ? "paste a new key to replace" : "paste API key"}" style="width:100%">` : ""}</td>
+      <td class="row" style="flex-wrap:nowrap"><button class="btn small primary" data-save="${p.id}">Save</button>
+          <button class="btn small" data-test="${p.id}">Test</button>
+          ${p.key_saved && p.key_source === "saved" ? `<button class="btn small danger" data-del="${p.id}">Remove</button>` : ""}</td>
+    </tr><tr class="hidden" id="res-${p.id}"><td colspan="4"></td></tr>`).join("")}
+    </table>
+  </div>`;
+  const saveMode = async (mode, extra = {}) => { await api("/api/settings", { method: "PUT", body: JSON.stringify({ cost_mode: mode, ...extra }) }); };
+  document.querySelectorAll('input[name=mode]').forEach((r) => r.onchange = async () => {
+    $("#single-box").classList.toggle("hidden", r.value !== "single");
+    if (r.value !== "single" || s.default_model) { await saveMode(r.value); toast("Saved"); }
+  });
+  wirePicker("def", async (ref) => { if (!ref) return toast("Choose a provider"); await saveMode("single", { default_model: ref }); toast(`All agents now use ${ref}`); render(); });
+  const result = (pid, ok, msg) => { const row = $(`#res-${pid}`); row.classList.remove("hidden"); row.firstElementChild.innerHTML = `${ok ? "✅" : "❌"} ${esc(msg)}`; };
+  view.querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {
+    const pid = b.dataset.save, k = $(`#key-${pid}`), u = $(`#url-${pid}`);
+    const body = {};
+    if (k && k.value.trim()) body.api_key = k.value.trim();
+    if (u) body.base_url = u.value.trim();
+    if (!Object.keys(body).length) return toast("Paste a key first");
+    try { await api(`/api/providers/${pid}/key`, { method: "PUT", body: JSON.stringify(body) }); if (k) k.value = ""; toast("Saved, testing…");
+      const t = await post(`/api/providers/${pid}/test`); await modelsPage(); result(pid, t.ok, t.message); }
+    catch (e) { toast(e.message); }
+  });
+  view.querySelectorAll("[data-test]").forEach((b) => b.onclick = async () => {
+    const pid = b.dataset.test; result(pid, true, "Testing…");
+    const t = await post(`/api/providers/${pid}/test`); result(pid, t.ok, t.message);
+  });
+  view.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Remove this saved key?")) return;
+    await api(`/api/providers/${b.dataset.del}/key`, { method: "DELETE" }); toast("Key removed"); modelsPage();
+  });
+}
+
 async function settingsPage() {
   await refreshBanner();
   const s = await api("/api/settings");
   view.innerHTML = `<h2>Settings</h2>
   <div class="panel" style="max-width:640px">
     <div class="kv" style="margin-bottom:16px">
-      <div>API key</div><div>${s.api_configured ? "✅ Detected (from .env)" : "❌ Not set — add ANTHROPIC_API_KEY to .env and restart"}</div>
+      <div>AI providers</div><div>${s.api_configured ? "✅ Ready" : "❌ No key saved yet"} · <a href="#/models">Manage keys &amp; models →</a></div>
       <div>Balanced tiers</div><div>Executives ${s.models.opus} · Managers & specialists ${s.models.sonnet} · Junior roles ${s.models.haiku}</div>
     </div>
     <form id="sf">
       <label class="block"><input type="checkbox" name="autopilot" ${s.autopilot ? "checked" : ""}> Autopilot: agents run their recurring duties (weekly plans, briefings, reviews)</label>
       <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
-      <label class="block">Cost mode
-        <select name="cost_mode">
-          <option value="economy" ${s.cost_mode === "economy" ? "selected" : ""}>Economy: Haiku for everyone, Sonnet for the CEO & your assistant (cheapest)</option>
-          <option value="balanced" ${s.cost_mode === "balanced" ? "selected" : ""}>Balanced: Opus executives, Sonnet specialists, Haiku juniors (best quality)</option>
-        </select></label>
+      <p class="muted">Model choice (Claude Economy / Balanced / any provider) is on the <a href="#/models">Models</a> page.</p>
       <label class="block"><input type="checkbox" name="web_search" ${s.web_search ? "checked" : ""}> Let agents search the web to check current laws, rates and deadlines (about $0.01 per search)</label>
       <label class="block">Agents working at the same time <input type="number" name="concurrency" min="1" max="20" value="${s.concurrency}"></label>
       <label class="block">Daily spending cap (USD) <input type="number" name="daily_budget" min="0" step="0.5" value="${s.daily_budget}"></label>
@@ -306,7 +403,7 @@ async function settingsPage() {
     await api("/api/settings", { method: "PUT", body: JSON.stringify({
       autopilot: f.autopilot.checked, paused: f.paused.checked, concurrency: +f.concurrency.value,
       daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
-      cost_mode: f.cost_mode.value, web_search: f.web_search.checked }) });
+      web_search: f.web_search.checked }) });
     toast("Settings saved"); render();
 api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
   };
@@ -316,27 +413,28 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 async function render() {
   const [, page, id] = location.hash.split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
-    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings" }[page || ""])));
+    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models" }[page || ""])));
   try {
     if (page === "team") await team();
     else if (page === "agent") await agentPage(id);
     else if (page === "tasks") await tasksPage();
     else if (page === "task") await taskPage(id);
     else if (page === "settings") await settingsPage();
+    else if (page === "models") await modelsPage();
     else await overview();
   } catch (e) { view.innerHTML = `<div class="panel">Could not load: ${esc(e.message)}</div>`; }
 }
 function userIsTyping() {
   const el = document.activeElement;
   if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return true;
-  return [...document.querySelectorAll("main textarea, main input[type=text], main input:not([type])")].some((x) => x.value);
+  return [...document.querySelectorAll("main textarea, main input[type=text]:not([data-keep]), main input:not([type]):not([data-keep])")].some((x) => x.value);
 }
 view.addEventListener("click", (e) => {
   const a = e.target.closest("[data-agent]"); if (a) location.hash = `#/agent/${a.dataset.agent}`;
   const t = e.target.closest("[data-task]"); if (t && !e.target.closest("a")) location.hash = `#/task/${t.dataset.task}`;
 });
 window.addEventListener("hashchange", render);
-setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings")) render(); }, 3000);
+setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models")) render(); }, 3000);
 
 // New-task dialog
 $("#newTaskBtn").onclick = async () => {

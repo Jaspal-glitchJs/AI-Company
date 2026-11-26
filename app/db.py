@@ -79,6 +79,12 @@ CREATE INDEX IF NOT EXISTS idx_events_task ON events(task_id);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (day TEXT PRIMARY KEY, cost REAL NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS duty_runs (duty_key TEXT PRIMARY KEY, last_run TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS api_keys (
+    provider TEXT PRIMARY KEY,
+    api_key TEXT NOT NULL DEFAULT '',
+    base_url TEXT,
+    updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS knowledge_updates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created_at TEXT NOT NULL,
@@ -132,6 +138,7 @@ DEFAULT_SETTINGS = {
     "max_turns_per_task": "40",
     "cost_mode": "economy",
     "web_search": "true",
+    "default_model": "",      # "provider:model" used for every agent when cost_mode == "single"
 }
 
 ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human")
@@ -338,3 +345,31 @@ class DB:
                                       created_at=m.group(1) if m else None)
             n += 1
         return n
+
+    # ---- API keys (saved from the dashboard; .env values are the fallback) ---
+    def save_api_key(self, provider: str, api_key: str | None, base_url: str | None = None) -> None:
+        cur = self.one("SELECT * FROM api_keys WHERE provider=?", (provider,))
+        key = api_key if api_key is not None else (cur["api_key"] if cur else "")
+        url = base_url if base_url is not None else (cur["base_url"] if cur else None)
+        self.x("INSERT INTO api_keys(provider, api_key, base_url, updated_at) VALUES (?, ?, ?, ?) "
+               "ON CONFLICT(provider) DO UPDATE SET api_key=excluded.api_key, base_url=excluded.base_url, "
+               "updated_at=excluded.updated_at", (provider, key or "", url, now()))
+
+    def delete_api_key(self, provider: str) -> None:
+        self.x("DELETE FROM api_keys WHERE provider=?", (provider,))
+
+    def api_key(self, provider: str) -> tuple[str, str]:
+        """(key, source) where source is 'saved', 'env' or ''."""
+        from .providers import BY_ID
+        row = self.one("SELECT api_key FROM api_keys WHERE provider=?", (provider,))
+        if row and row["api_key"]:
+            return row["api_key"], "saved"
+        env = BY_ID.get(provider, {}).get("env")
+        if env and os.environ.get(env):
+            return os.environ[env], "env"
+        return "", ""
+
+    def base_url(self, provider: str) -> str:
+        from .providers import BY_ID
+        row = self.one("SELECT base_url FROM api_keys WHERE provider=?", (provider,))
+        return (row and row["base_url"]) or BY_ID.get(provider, {}).get("base_url") or ""

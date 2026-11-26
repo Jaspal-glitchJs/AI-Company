@@ -48,8 +48,9 @@ def api_configured() -> bool:
 
 
 class ClaudeLLM:
-    def __init__(self):
-        self.client = anthropic.AsyncAnthropic(max_retries=4)
+    def __init__(self, api_key: str | None = None):
+        self.client = anthropic.AsyncAnthropic(api_key=api_key, max_retries=4) if api_key else \
+            anthropic.AsyncAnthropic(max_retries=4)
         self.no_search_models: set[str] = set()   # models that rejected the web search tool
 
     async def respond(self, *, model: str, effort: str, system: str, tools: list[dict],
@@ -98,3 +99,213 @@ class ClaudeLLM:
         )
         reply.compute_cost()
         return reply
+
+
+# ---------------------------------------------------------------------- OpenAI-compatible providers
+import json as _json
+import re as _re
+
+import httpx
+
+_ID_OK = _re.compile(r"[^a-zA-Z0-9_-]")
+
+
+def _safe_id(i: str) -> str:
+    """Tool-call ids must stay valid if the conversation later continues on Claude."""
+    return _ID_OK.sub("_", i or "call")[:64] or "call"
+
+
+def to_openai_tools(tools: list[dict]) -> list[dict]:
+    return [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
+                                              "parameters": t["input_schema"]}}
+            for t in tools if "input_schema" in t]
+
+
+def to_openai_messages(system: str, messages: list[dict]) -> list[dict]:
+    """Our stored conversation uses Claude's block format; convert it for chat-completions APIs."""
+    out: list[dict] = [{"role": "system", "content": system}]
+    for m in messages:
+        content = m["content"]
+        if isinstance(content, str):
+            out.append({"role": m["role"] if m["role"] in ("user", "assistant") else "user", "content": content})
+            continue
+        if m["role"] == "assistant":
+            text = "\n\n".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
+            calls = [{"id": _safe_id(b["id"]), "type": "function",
+                      "function": {"name": b["name"], "arguments": _json.dumps(b.get("input", {}))}}
+                     for b in content if b.get("type") == "tool_use"]
+            msg = {"role": "assistant", "content": text or None}
+            if calls:
+                msg["tool_calls"] = calls
+            if text or calls:
+                out.append(msg)
+        else:
+            texts = []
+            for b in content:
+                if b.get("type") == "tool_result":
+                    c = b.get("content", "")
+                    if isinstance(c, list):
+                        c = "\n".join(x.get("text", "") for x in c if isinstance(x, dict))
+                    out.append({"role": "tool", "tool_call_id": _safe_id(b["tool_use_id"]), "content": str(c)})
+                elif b.get("type") == "text":
+                    texts.append(b["text"])
+            if texts:
+                out.append({"role": "user", "content": "\n\n".join(texts)})
+    return out
+
+
+def from_openai_message(msg: dict) -> list[dict]:
+    blocks: list[dict] = []
+    if msg.get("content"):
+        blocks.append({"type": "text", "text": msg["content"]})
+    for c in msg.get("tool_calls") or []:
+        fn = c.get("function", {})
+        try:
+            args = _json.loads(fn.get("arguments") or "{}")
+        except _json.JSONDecodeError:
+            args = {}
+        blocks.append({"type": "tool_use", "id": _safe_id(c.get("id")), "name": fn.get("name", ""),
+                       "input": args if isinstance(args, dict) else {}})
+    return blocks
+
+
+class ProviderError(Exception):
+    """A provider answered with an error (bad key, unknown model, rate limit...)."""
+    def __init__(self, message: str, status: int = 0):
+        super().__init__(message)
+        self.status = status
+
+
+class OpenAICompatLLM:
+    def __init__(self, base_url: str, api_key: str = "", transport: httpx.AsyncBaseTransport | None = None):
+        self.base_url = base_url.rstrip("/")
+        self.headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self.transport = transport
+
+    def _client(self, timeout: float = 300) -> httpx.AsyncClient:
+        return httpx.AsyncClient(timeout=timeout, headers=self.headers, transport=self.transport)
+
+    @staticmethod
+    def _error(r: httpx.Response) -> ProviderError:
+        try:
+            body = r.json()
+            err = body.get("error", body)
+            msg = err.get("message") if isinstance(err, dict) else str(err)
+        except Exception:
+            msg = r.text[:300]
+        return ProviderError(f"HTTP {r.status_code}: {msg}", r.status_code)
+
+    async def respond(self, *, model: str, effort: str, system: str, tools: list[dict], messages: list[dict],
+                      web_search: bool = False) -> Reply:
+        payload = {"model": model, "messages": to_openai_messages(system, messages), "max_tokens": 8000}
+        if tools:
+            payload["tools"] = to_openai_tools(tools)
+            payload["tool_choice"] = "auto"
+        async with self._client() as c:
+            r = await c.post(f"{self.base_url}/chat/completions", json=payload)
+            if r.status_code == 400 and "max_tokens" in r.text:      # some APIs want max_completion_tokens
+                payload["max_completion_tokens"] = payload.pop("max_tokens")
+                r = await c.post(f"{self.base_url}/chat/completions", json=payload)
+        if r.status_code >= 400:
+            raise self._error(r)
+        data = r.json()
+        choice = (data.get("choices") or [{}])[0]
+        content = from_openai_message(choice.get("message") or {})
+        finish = choice.get("finish_reason")
+        stop = "tool_use" if any(b["type"] == "tool_use" for b in content) else \
+            ("max_tokens" if finish == "length" else "refusal" if finish == "content_filter" else "end_turn")
+        usage = data.get("usage") or {}
+        return Reply(content=content, stop_reason=stop, model=data.get("model", model),
+                     input_tokens=usage.get("prompt_tokens", 0) or 0,
+                     output_tokens=usage.get("completion_tokens", 0) or 0, cost=0.0)   # cost not tracked
+
+    async def list_models(self) -> list[str]:
+        async with self._client(timeout=30) as c:
+            r = await c.get(f"{self.base_url}/models")
+        if r.status_code >= 400:
+            raise self._error(r)
+        data = r.json()
+        items = data.get("data", data if isinstance(data, list) else [])
+        return sorted({(m.get("id") or m.get("name", "")).removeprefix("models/") for m in items if isinstance(m, dict)}
+                      - {""})
+
+
+class OllamaLLM(OpenAICompatLLM):
+    """Ollama's own /api/chat, so we can raise the context window (its OpenAI endpoint is stuck at the
+    model's default, often 4096 tokens, which is smaller than an agent's instructions)."""
+    NUM_CTX = 16384
+
+    async def respond(self, *, model: str, effort: str, system: str, tools: list[dict], messages: list[dict],
+                      web_search: bool = False) -> Reply:
+        import uuid
+        msgs = []
+        for m in to_openai_messages(system, messages):
+            m = dict(m)
+            if m.get("tool_calls"):
+                m["tool_calls"] = [{"function": {"name": c["function"]["name"],
+                                                 "arguments": _json.loads(c["function"]["arguments"] or "{}")}}
+                                   for c in m["tool_calls"]]
+            if m.get("content") is None:
+                m["content"] = ""
+            m.pop("tool_call_id", None)
+            msgs.append(m)
+        payload = {"model": model, "messages": msgs, "stream": False, "options": {"num_ctx": self.NUM_CTX}}
+        if tools:
+            payload["tools"] = to_openai_tools(tools)
+        root = self.base_url.removesuffix("/v1")
+        async with self._client(timeout=900) as c:   # local models on a laptop can be slow
+            r = await c.post(f"{root}/api/chat", json=payload)
+        if r.status_code >= 400:
+            raise self._error(r)
+        data = r.json()
+        msg = data.get("message") or {}
+        content = []
+        if msg.get("content"):
+            content.append({"type": "text", "text": msg["content"]})
+        for call in msg.get("tool_calls") or []:
+            fn = call.get("function", {})
+            args = fn.get("arguments") or {}
+            if isinstance(args, str):
+                try:
+                    args = _json.loads(args)
+                except _json.JSONDecodeError:
+                    args = {}
+            content.append({"type": "tool_use", "id": f"call_{uuid.uuid4().hex[:12]}", "name": fn.get("name", ""),
+                            "input": args if isinstance(args, dict) else {}})
+        stop = "tool_use" if any(b["type"] == "tool_use" for b in content) else             ("max_tokens" if data.get("done_reason") == "length" else "end_turn")
+        return Reply(content=content, stop_reason=stop, model=model,
+                     input_tokens=data.get("prompt_eval_count", 0) or 0,
+                     output_tokens=data.get("eval_count", 0) or 0, cost=0.0)
+
+
+class Router:
+    """Sends each request to the right provider, using keys saved in the app (or .env)."""
+    def __init__(self, db, transport: httpx.AsyncBaseTransport | None = None):
+        self.db = db
+        self.transport = transport
+        self._claude: dict[str, ClaudeLLM] = {}
+
+    def client_for(self, pid: str):
+        from .providers import provider, needs_key
+        p = provider(pid)
+        key, _ = self.db.api_key(pid)
+        if needs_key(pid) and not key:
+            raise ProviderError(f"No API key saved for {p['name']}. Add it on the Models page.")
+        if p["kind"] == "anthropic":
+            if key not in self._claude:
+                self._claude[key] = ClaudeLLM(key)
+            return self._claude[key]
+        url = self.db.base_url(pid)
+        if not url:
+            raise ProviderError(f"No base URL set for {p['name']}. Add it on the Models page.")
+        cls = OllamaLLM if pid == "ollama" else OpenAICompatLLM
+        return cls(url, key, self.transport)
+
+    async def respond(self, *, provider: str = "anthropic", **kw) -> Reply:
+        return await self.client_for(provider).respond(**kw)
+
+    async def list_models(self, pid: str) -> list[str]:
+        client = self.client_for(pid)
+        if isinstance(client, ClaudeLLM):
+            return sorted([m.id async for m in client.client.models.list()])
+        return await client.list_models()

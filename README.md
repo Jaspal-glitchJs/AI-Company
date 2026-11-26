@@ -65,6 +65,35 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 .venv\Scripts\python scripts/generate_agents.py
 ```
 
+## AI models & API keys (Models page)
+
+Agents can run on **Claude** or on any of these. Save keys on the **Models** page; no file editing needed.
+
+| Provider | Cost |
+|---|---|
+| Claude (Anthropic) | Paid |
+| ChatGPT (OpenAI) | Paid |
+| Google Gemini | Free tier |
+| NVIDIA NIM | Free credits |
+| Groq | Free plan |
+| OpenRouter | Free `:free` models |
+| Cerebras | Free tier |
+| Mistral | Paid |
+| DeepSeek | Paid |
+| xAI Grok | Paid |
+| Together AI | Paid |
+| **Ollama** on this PC | Free, no key |
+| Any other OpenAI-compatible API | Enter its URL |
+
+- **Save:** paste a key and click **Save**. The app tests it straight away and shows how many models it found. Keys are stored only in this app's local database and only the last 4 characters are ever shown.
+- **Choose models:**
+  - **Claude Economy**, **Claude Balanced**, or **One model for everyone** (pick a provider, click *Load models*, choose a model).
+  - On any agent's page, **Model for this agent** gives that one agent its own model. It overrides the company choice.
+- **Good to know:**
+  - Web search, adaptive thinking and accurate cost tracking (the daily cap) work with Claude.
+  - With other providers, watch spending in their own dashboards.
+  - Pick models that support tool/function calling. Very small local models may struggle with complex tasks.
+
 ## Keeping agents up to date
 
 - **Web search:** agents can check current laws, rates, thresholds and deadlines on the web while they work, and must cite their sources. It's on by default and costs about $0.01 per search, with at most 3 searches per model call. You can switch it off in Settings.

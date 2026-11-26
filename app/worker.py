@@ -31,7 +31,7 @@ class Worker:
 
     def blocked_reason(self) -> str | None:
         if not self.can_run():
-            return "No Anthropic API key configured"
+            return "No AI provider key saved yet (add one on the Models page)"
         if self.db.setting("paused") == "true":
             return "Paused by owner"
         if self.db.over_budget():

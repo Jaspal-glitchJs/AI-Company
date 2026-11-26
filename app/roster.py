@@ -64,7 +64,7 @@ def chain_of_command(agent_id: int) -> list[int]:
 
 # Agents that keep a stronger model even in economy mode: the CEO and the owner's assistant.
 ECONOMY_KEEP_SONNET = {1, 101}
-COST_MODES = ("economy", "balanced")
+COST_MODES = ("economy", "balanced", "single")   # single = one chosen model ("default_model") for everyone
 
 
 def model_for(agent: dict, mode: str = "balanced") -> tuple[str, str]:
@@ -84,3 +84,27 @@ def model_for(agent: dict, mode: str = "balanced") -> tuple[str, str]:
     if mode == "economy" and tier == "haiku" and agent["model_tier"] != "haiku":
         effort = "medium"   # specialists moved down to Haiku think a little harder
     return MODELS[tier], effort
+
+
+def _claude_effort(model: str) -> str:
+    return "high" if "opus" in model else "low" if "haiku" in model else "medium"
+
+
+def resolve_model(agent: dict, db) -> tuple[str, str, str]:
+    """(provider, model, effort) for an agent.
+
+    Order: the agent's own override ("provider:model" or opus/sonnet/haiku) > "single" mode's default model >
+    the Claude economy/balanced tiers.
+    """
+    from .providers import parse_model_ref
+    ref = parse_model_ref(agent.get("model_override"))
+    if ref:
+        return ref[0], ref[1], _claude_effort(ref[1]) if ref[0] == "anthropic" else "medium"
+    mode = db.setting("cost_mode")
+    if mode == "single":
+        ref = parse_model_ref(db.setting("default_model"))
+        if ref:
+            return ref[0], ref[1], _claude_effort(ref[1]) if ref[0] == "anthropic" else "medium"
+        mode = "economy"
+    model, effort = model_for({**agent, "model_override": None}, mode)
+    return "anthropic", model, effort
