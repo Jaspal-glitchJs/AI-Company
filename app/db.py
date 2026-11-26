@@ -190,7 +190,8 @@ class DB:
         for attempt in (1, 2):
             try:
                 cur = self.conn.cursor()
-                cur.execute(pg_sql(sql), args or None)
+                # pg8000 needs a tuple; with no parameters it sends the SQL as-is (no placeholder translation).
+                cur.execute(pg_sql(sql) if args else sql, tuple(args))
                 if not fetch:
                     return cur
                 cols = [d[0] for d in cur.description] if cur.description else []
