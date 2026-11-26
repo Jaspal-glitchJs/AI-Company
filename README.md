@@ -65,6 +65,27 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 .venv\Scripts\python scripts/generate_agents.py
 ```
 
+## Connect your apps (Apps page)
+
+Agents can use your real apps (Gmail, Google Drive, QuickBooks, HubSpot, LinkedIn, Facebook, Instagram, TikTok and thousands more) through one hub. **Composio** is recommended: its free plan has about 10,000 tool calls a month. Any MCP hub works, including Zapier.
+
+1. Sign up at composio.dev and connect your apps there.
+2. Create an MCP server with the actions you want agents to have. Copy its URL and API key.
+3. In the dashboard: **Apps** → paste the URL and key → **Connect**. The app lists every tool and sets safe rules:
+   - **Allowed:** reading data (list, search, get) runs straight away.
+   - **Needs my approval:** sending, posting, creating, editing, deleting, paying. The task pauses, and an *Approval needed* card in your inbox shows exactly what will happen. You can edit the text first, then **Approve & run** or **Decline**.
+   - **Blocked:** never runs. Remote code/shell tools are blocked by default.
+4. Choose which departments can use each connection. Defaults:
+   - social → Marketing and Executive;
+   - accounting → finance teams;
+   - CRM → Sales, RevOps and Marketing;
+   - email/Drive → everyone.
+
+Platform rules still apply:
+- TikTok public posting needs TikTok to approve a developer app.
+- Instagram needs a Business account.
+- LinkedIn company posts need page-admin rights.
+
 ## AI models & API keys (Models page)
 
 Agents can run on **Claude** or on any of these. Save keys on the **Models** page; no file editing needed.

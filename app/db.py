@@ -85,6 +85,30 @@ CREATE TABLE IF NOT EXISTS api_keys (
     base_url TEXT,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS connections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    url TEXT NOT NULL,
+    headers_json TEXT NOT NULL DEFAULT '{}',
+    enabled INTEGER NOT NULL DEFAULT 1,
+    departments_json TEXT NOT NULL DEFAULT '[]',
+    tool_rules_json TEXT NOT NULL DEFAULT '{}',
+    tools_cache_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    agent_id INTEGER NOT NULL,
+    connection_id INTEGER NOT NULL,
+    tool TEXT NOT NULL,
+    tool_use_id TEXT NOT NULL,
+    arguments TEXT NOT NULL,
+    status TEXT NOT NULL,              -- pending | done | failed | declined
+    result TEXT,
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+);
 CREATE TABLE IF NOT EXISTS knowledge_updates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created_at TEXT NOT NULL,
@@ -141,7 +165,7 @@ DEFAULT_SETTINGS = {
     "default_model": "",      # "provider:model" used for every agent when cost_mode == "single"
 }
 
-ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human")
+ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human", "waiting_approval")
 TERMINAL = ("done", "failed", "cancelled")
 
 

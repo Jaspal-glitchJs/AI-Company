@@ -17,7 +17,9 @@ from pydantic import BaseModel, Field
 
 from . import auth
 from .db import DB, ROOT, today
+from .connections import ALL_DEPTS, RULES, mask_headers
 from .llm import ProviderError, Router
+from .mcp_client import MCPClient, MCPError
 from .prompts import system_prompt
 from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
 from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, resolve_model, role, seed
@@ -54,6 +56,24 @@ class Settings(BaseModel):
     cost_mode: str | None = None
     web_search: bool | None = None
     default_model: str | None = None
+
+
+class ConnIn(BaseModel):
+    name: str | None = Field(default=None, max_length=40)
+    url: str | None = Field(default=None, max_length=500)
+    header_name: str | None = Field(default=None, max_length=60)
+    api_key: str | None = Field(default=None, max_length=2000)
+    departments: list[str] | None = None
+    enabled: bool | None = None
+
+
+class RuleIn(BaseModel):
+    rule: str
+
+
+class ActionIn(BaseModel):
+    arguments: dict | None = None
+    reason: str = ""
 
 
 class KeyIn(BaseModel):
@@ -107,8 +127,9 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     # ------------------------------------------------------------------ helpers
     def agent_status(rows: list[dict]) -> dict[int, dict]:
         """Per agent: status + headline task, derived from its open tasks."""
-        order = ["running", "waiting_human", "needs_review", "waiting_delegate", "queued"]
-        label = {"running": "working", "waiting_human": "needs_you", "needs_review": "review",
+        order = ["running", "waiting_approval", "waiting_human", "needs_review", "waiting_delegate", "queued"]
+        label = {"running": "working", "waiting_approval": "needs_you", "waiting_human": "needs_you",
+                 "needs_review": "review",
                  "waiting_delegate": "waiting", "queued": "queued"}
         out: dict[int, dict] = {}
         for t in rows:
@@ -120,7 +141,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
 
     def open_tasks() -> list[dict]:
         return db.q("SELECT id, agent_id, title, status FROM tasks WHERE status IN "
-                    "('running','waiting_human','needs_review','waiting_delegate','queued') ORDER BY id")
+                    "('running','waiting_approval','waiting_human','needs_review','waiting_delegate','queued') ORDER BY id")
 
     def task_out(t: dict, full: bool = False) -> dict:
         t = dict(t)
@@ -384,6 +405,131 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         except HTTPException as e:
             return {"ok": False, "message": e.detail}
         return {"ok": True, "message": f"Works. {len(models)} models available.", "models": models[:500]}
+
+    # ------------------------------------------------------------------ app connections (MCP hubs)
+    conns = runtime.conns
+
+    def conn_out(c: dict) -> dict:
+        rules = c["tool_rules"]
+        return {"id": c["id"], "name": c["name"], "url": c["url"], "enabled": c["enabled"],
+                "headers": mask_headers(c["headers"]), "departments": c["departments"], "updated_at": c["updated_at"],
+                "tools": [{"name": t["name"], "description": t["description"][:300],
+                           "rule": rules.get(t["name"], "approval")} for t in c["tools_cache"]],
+                "counts": {r: sum(1 for t in c["tools_cache"] if rules.get(t["name"], "approval") == r) for r in RULES}}
+
+    async def refresh_tools(cid: int, first_time: bool) -> tuple[bool, str]:
+        c = conns.get(cid)
+        try:
+            async with MCPClient(c["url"], c["headers"], transport=runtime.mcp_transport, timeout=60) as m:
+                tools = await m.list_tools()
+        except MCPError as e:
+            return False, str(e)
+        except Exception as e:
+            return False, f"Could not reach the app hub: {type(e).__name__}: {str(e)[:200]}"
+        conns.store_tools(cid, tools, first_time)
+        return True, f"Connected. {len(tools)} tools found."
+
+    def _conn(cid: int) -> dict:
+        c = conns.get(cid)
+        if not c:
+            raise HTTPException(404, "No such connection")
+        return c
+
+    @app.get("/api/connections")
+    def list_connections():
+        return {"connections": [conn_out(c) for c in conns.all()], "departments": ALL_DEPTS}
+
+    @app.post("/api/connections")
+    async def add_connection(body: ConnIn):
+        if not body.url or not body.url.startswith(("https://", "http://")):
+            raise HTTPException(400, "Paste the MCP server URL (starts with https://)")
+        name = (body.name or "Composio").strip() or "Composio"
+        headers = {}
+        if body.api_key:
+            hn = (body.header_name or "x-api-key").strip()
+            headers[hn] = ("Bearer " + body.api_key.strip()) if hn.lower() == "authorization" and \
+                not body.api_key.strip().lower().startswith("bearer ") else body.api_key.strip()
+        cid = conns.create(name, body.url.strip(), headers)
+        ok, msg = await refresh_tools(cid, first_time=True)
+        db.event(None, None, "system", f"App connection added: {name} ({'ok' if ok else 'not working yet'})")
+        return {"ok": ok, "message": msg, "connection": conn_out(conns.get(cid))}
+
+    @app.put("/api/connections/{cid}")
+    async def edit_connection(cid: int, body: ConnIn):
+        c = _conn(cid)
+        fields = {}
+        if body.name:
+            fields["name"] = body.name.strip()
+        if body.url:
+            fields["url"] = body.url.strip()
+        if body.api_key:
+            hn = (body.header_name or next(iter(c["headers"]), "x-api-key")).strip()
+            fields["headers"] = {hn: ("Bearer " + body.api_key.strip()) if hn.lower() == "authorization" and
+                                 not body.api_key.strip().lower().startswith("bearer ") else body.api_key.strip()}
+        if body.departments is not None:
+            fields["departments"] = [d for d in body.departments if d in ALL_DEPTS]
+        if body.enabled is not None:
+            fields["enabled"] = body.enabled
+        if fields:
+            conns.update(cid, **fields)
+        msg = ""
+        if body.url or body.api_key:
+            _, msg = await refresh_tools(cid, first_time=False)
+        return {"message": msg, "connection": conn_out(conns.get(cid))}
+
+    @app.post("/api/connections/{cid}/refresh")
+    async def refresh_connection(cid: int):
+        _conn(cid)
+        ok, msg = await refresh_tools(cid, first_time=False)
+        return {"ok": ok, "message": msg, "connection": conn_out(conns.get(cid))}
+
+    @app.put("/api/connections/{cid}/tools/{tool}")
+    def set_tool_rule(cid: int, tool: str, body: RuleIn):
+        c = _conn(cid)
+        if body.rule not in RULES:
+            raise HTTPException(400, "Rule must be allowed, approval or blocked")
+        conns.update(cid, tool_rules={**c["tool_rules"], tool: body.rule})
+        return conn_out(conns.get(cid))
+
+    @app.delete("/api/connections/{cid}")
+    def delete_connection(cid: int):
+        c = _conn(cid)
+        conns.delete(cid)
+        db.event(None, None, "system", f"App connection removed: {c['name']}")
+        return {"ok": True}
+
+    # ------------------------------------------------------------------ actions waiting for approval
+    def action_out(a: dict) -> dict:
+        c = conns.get(a["connection_id"])
+        return {**a, "arguments": json.loads(a["arguments"]), "app": c["name"] if c else "(removed)",
+                "agent_title": role(a["agent_id"])["title"], "task_title": (db.task(a["task_id"]) or {}).get("title")}
+
+    @app.get("/api/actions")
+    def list_actions(status: str | None = None, task_id: int | None = None):
+        sql, args = "SELECT * FROM actions WHERE 1=1", []
+        if status:
+            sql += " AND status=?"
+            args.append(status)
+        if task_id:
+            sql += " AND task_id=?"
+            args.append(task_id)
+        return [action_out(a) for a in db.q(sql + " ORDER BY id DESC LIMIT 200", tuple(args))]
+
+    @app.post("/api/actions/{aid}/approve")
+    async def approve_action(aid: int, body: ActionIn):
+        try:
+            a = await runtime.approve_action(aid, body.arguments)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        return action_out(a)
+
+    @app.post("/api/actions/{aid}/decline")
+    def decline_action(aid: int, body: ActionIn):
+        try:
+            runtime.decline_action(aid, body.reason.strip())
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        return action_out(db.one("SELECT * FROM actions WHERE id=?", (aid,)))
 
     # ------------------------------------------------------------------ login
     @app.get("/healthz")

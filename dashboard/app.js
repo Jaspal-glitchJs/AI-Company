@@ -13,7 +13,7 @@ const ago = (iso) => {
 };
 const STATUS_LABEL = {
   working: "Working", needs_you: "Needs you", review: "Review", waiting: "Waiting on team", queued: "Queued", idle: "Idle", disabled: "Disabled",
-  running: "Running", waiting_human: "Question for you", needs_review: "Needs review", waiting_delegate: "Waiting on team",
+  running: "Running", waiting_human: "Question for you", waiting_approval: "Approval needed", needs_review: "Needs review", waiting_delegate: "Waiting on team",
   done: "Done", failed: "Failed", cancelled: "Cancelled",
 };
 const pill = (s) => `<span class="pill"><span class="dot s-${s}"></span>${STATUS_LABEL[s] || s}</span>`;
@@ -54,7 +54,7 @@ async function refreshBanner() {
 async function overview() {
   const [s, events, review, questions] = await Promise.all([
     refreshBanner(), api("/api/events?limit=40"),
-    api("/api/tasks?status=needs_review&limit=20"), api("/api/tasks?status=waiting_human&limit=20"),
+    api("/api/tasks?status=needs_review&limit=20"), api("/api/tasks?status=waiting_human,waiting_approval&limit=20"),
   ]);
   const ac = s.agent_counts, tc = s.task_counts;
   const pct = s.daily_budget ? Math.min(100, (s.spent_today / s.daily_budget) * 100) : 0;
@@ -84,7 +84,7 @@ async function overview() {
       ${inbox.length ? `<table>${inbox.map((t) => `<tr class="click" data-task="${t.id}"><td>${pill(t.status)}</td><td><b>${esc(t.title)}</b><div class="muted">${esc(t.agent_title)}</div></td><td class="muted">${ago(t.updated_at)}</td></tr>`).join("")}</table>`
         : `<p class="muted">Nothing needs you right now. Assign a task with “+ New task”, or open an agent from the Team page.</p>`}
       <h3 style="margin-top:18px">Tasks by status</h3>
-      <div class="row">${["queued", "running", "waiting_delegate", "waiting_human", "needs_review", "done", "failed"].map((k) => `<a href="#/tasks">${pill(k)} <b>${tc[k] || 0}</b></a>`).join(" ")}</div>
+      <div class="row">${["queued", "running", "waiting_delegate", "waiting_approval", "waiting_human", "needs_review", "done", "failed"].map((k) => `<a href="#/tasks">${pill(k)} <b>${tc[k] || 0}</b></a>`).join(" ")}</div>
       <p class="muted" style="margin-top:14px">Autopilot (recurring duties): <b>${s.autopilot ? "ON" : "OFF"}</b> · Total spend: ${money(s.total_spend)} · Running now: ${s.running}</p>
     </div>
     <div class="panel"><h3>Live activity</h3>${feed(events)}</div>
@@ -197,7 +197,8 @@ async function tasksPage() {
   await refreshBanner();
   const ts = await api("/api/tasks?limit=400");
   const cols = [["queued", "Queued"], ["running", "In progress"], ["waiting_delegate", "Waiting on team"],
-    ["waiting_human", "Question for you"], ["needs_review", "Needs review"], ["done", "Done"]];
+    ["waiting_approval", "Approval needed"], ["waiting_human", "Question for you"], ["needs_review", "Needs review"],
+    ["done", "Done"]];
   const other = ts.filter((t) => ["failed", "cancelled"].includes(t.status));
   view.innerHTML = `<h2>Tasks</h2>
   <div class="board">${cols.map(([k, l]) => {
@@ -214,7 +215,24 @@ async function taskPage(id) {
   const treeHtml = (n) => `<li class="${n.id === t.id ? "cur" : ""}"><span class="dot s-${n.status}"></span> <a href="#/task/${n.id}">#${n.id} ${esc(n.title)}</a> <span class="muted">— ${esc(n.agent_title)}</span>${n.children.length ? `<ul>${n.children.map(treeHtml).join("")}</ul>` : ""}</li>`;
   let actions = "";
   const isBrief = t.agent_id === ASSISTANT_ID;
-  if (isBrief && t.status === "needs_review") actions = `
+  let pendingAction = null;
+  if (t.status === "waiting_approval") {
+    pendingAction = (await api(`/api/actions?task_id=${t.id}&status=pending`))[0] || null;
+  }
+  if (pendingAction) {
+    const args = pendingAction.arguments || {};
+    const fields = Object.entries(args).filter(([, v]) => typeof v === "string");
+    actions = `<div class="panel assistant"><h3>🔐 Approval needed</h3>
+      <p><b>${esc(pendingAction.agent_title)}</b> wants to run <b>${esc(pendingAction.app)}: ${esc(pendingAction.tool)}</b>.
+      Nothing has happened yet. It only runs if you approve.</p>
+      ${fields.map(([k, v]) => `<label class="block">${esc(k)}<textarea data-arg="${esc(k)}" rows="${v.length > 120 ? 6 : 2}">${esc(v)}</textarea></label>`).join("")}
+      <details ${fields.length ? "" : "open"}><summary class="muted">All details (advanced)</summary>
+        <textarea id="argsJson" rows="8" style="font-family:monospace">${esc(JSON.stringify(args, null, 2))}</textarea></details>
+      <div class="row end" style="margin-top:8px"><button class="btn primary" id="approveAction">Approve &amp; run</button></div>
+      <textarea id="declineReason" rows="2" placeholder="Reason for declining (the agent will see it)" style="margin-top:10px"></textarea>
+      <div class="row end" style="margin-top:6px"><button class="btn danger" id="declineAction">Decline</button></div></div>`;
+  }
+  else if (isBrief && t.status === "needs_review") actions = `
     <div class="panel assistant"><h3>Here's what I understood</h3><p>${esc(t.summary)}</p>
       <h3>Changes needed / suggestions</h3><div class="deliverable" style="max-height:220px">${esc(t.review_reason || "None")}</div>
       <h3 style="margin-top:14px">The plan for the CEO (you can edit it)</h3>
@@ -269,6 +287,15 @@ async function taskPage(id) {
     </div>
   </div>`;
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = async () => { try { await fn(); render(); } catch (e) { toast(e.message); } }; };
+  on("#approveAction", async () => {
+    let args;
+    try { args = JSON.parse($("#argsJson").value || "{}"); } catch { throw new Error("The advanced details are not valid JSON"); }
+    view.querySelectorAll("[data-arg]").forEach((el) => { args[el.dataset.arg] = el.value; });
+    toast("Running…");
+    const r = await post(`/api/actions/${pendingAction.id}/approve`, { arguments: args });
+    toast(r.status === "done" ? "Done ✅" : "It ran but reported an error. See the activity log.");
+  });
+  on("#declineAction", () => post(`/api/actions/${pendingAction.id}/decline`, { reason: $("#declineReason").value }));
   on("#approveBrief", () => post(`/api/tasks/${id}/approve`, { brief: $("#bBody").value, title: $("#bTitle").value }));
   on("#approve", () => post(`/api/tasks/${id}/approve`, { text: $("#fb").value }));
   on("#reject", () => post(`/api/tasks/${id}/reject`, { text: $("#fb").value }));
@@ -377,6 +404,74 @@ async function modelsPage() {
   });
 }
 
+
+async function appsPage() {
+  await refreshBanner();
+  const { connections, departments } = await api("/api/connections");
+  const ruleSel = (c, t) => `<select data-rule="${c.id}" data-tool="${esc(t.name)}">
+    ${[["allowed", "Allowed (runs directly)"], ["approval", "Needs my approval"], ["blocked", "Blocked"]].map(([v, l]) => `<option value="${v}" ${t.rule === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  view.innerHTML = `<h2>Connected apps</h2>
+  <div class="panel" style="margin-bottom:16px">
+    <h3>How to connect your apps (Composio, free plan)</h3>
+    <ol class="tight">
+      <li>Sign up at <a href="https://composio.dev" target="_blank" rel="noopener">composio.dev</a> (free, no card).</li>
+      <li>In Composio, connect the apps you want: Gmail, Google Drive, QuickBooks, HubSpot, LinkedIn, Facebook, Instagram, TikTok…</li>
+      <li>Create an <b>MCP server</b> there and pick the actions agents may use. Copy its <b>URL</b> and your <b>API key</b>.</li>
+      <li>Paste them below and click <b>Connect</b>. The app lists the tools and sets safe rules automatically.</li>
+    </ol>
+    <p class="muted">Safety: reading data runs directly. Anything that sends, posts, creates, edits, deletes or pays waits for your approval in your inbox. You can change any tool's rule below.</p>
+    <form id="addConn" class="grid" style="grid-template-columns:1fr 2fr;gap:8px;max-width:820px">
+      <label>Name<input name="name" value="Composio" maxlength="40" style="width:100%"></label>
+      <label>MCP server URL<input name="url" data-keep placeholder="https://…" required style="width:100%"></label>
+      <label>Key header<select name="header_name"><option value="x-api-key">x-api-key (Composio)</option><option value="x-consumer-api-key">x-consumer-api-key (Composio Connect)</option><option value="Authorization">Authorization: Bearer (Zapier)</option></select></label>
+      <label>API key<input name="api_key" data-keep type="password" autocomplete="off" placeholder="paste key" style="width:100%"></label>
+      <div></div><div class="row end"><button class="btn primary">Connect</button></div>
+    </form>
+    <p id="connMsg"></p>
+  </div>
+  ${connections.length ? connections.map((c) => `<div class="panel" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between"><h3>${esc(c.name)} ${c.enabled ? "" : '<span class="pill">disabled</span>'}</h3>
+      <div class="row"><button class="btn small" data-refresh="${c.id}">Refresh tools</button>
+        <button class="btn small" data-toggle="${c.id}" data-on="${c.enabled ? 1 : 0}">${c.enabled ? "Disable" : "Enable"}</button>
+        <button class="btn small danger" data-remove="${c.id}">Remove</button></div></div>
+    <p class="muted">${esc(c.url)} · key ${esc(Object.values(c.headers)[0] || "none")} · ${c.tools.length} tools: ${c.counts.allowed} allowed, ${c.counts.approval} need approval, ${c.counts.blocked} blocked</p>
+    <details><summary><b>Which departments can use it</b> (${c.departments.length})</summary>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:8px">
+      ${departments.map((d) => `<label><input type="checkbox" data-dept="${c.id}" value="${esc(d)}" ${c.departments.includes(d) ? "checked" : ""}> ${esc(d)}</label>`).join("")}</div>
+      <div class="row end"><button class="btn small primary" data-savedepts="${c.id}">Save departments</button></div></details>
+    <details><summary><b>Tools &amp; rules</b></summary>
+      <table>${c.tools.map((t) => `<tr><td><b>${esc(t.name)}</b><div class="muted">${esc(t.description)}</div></td><td>${ruleSel(c, t)}</td></tr>`).join("") || "<tr><td class='muted'>No tools yet. Click Refresh tools.</td></tr>"}</table></details>
+  </div>`).join("") : `<p class="muted">No apps connected yet.</p>`}`;
+  $("#addConn").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    $("#connMsg").textContent = "Connecting…";
+    try {
+      const r = await post("/api/connections", { name: f.get("name"), url: f.get("url"), header_name: f.get("header_name"), api_key: f.get("api_key") });
+      await appsPage(); $("#connMsg").textContent = (r.ok ? "✅ " : "❌ ") + r.message;
+    } catch (err) { $("#connMsg").textContent = "❌ " + err.message; }
+  };
+  const put = (u, b) => api(u, { method: "PUT", body: JSON.stringify(b) });
+  view.querySelectorAll("[data-rule]").forEach((sel) => sel.onchange = async () => {
+    await put(`/api/connections/${sel.dataset.rule}/tools/${encodeURIComponent(sel.dataset.tool)}`, { rule: sel.value }); toast("Rule saved");
+  });
+  view.querySelectorAll("[data-savedepts]").forEach((b) => b.onclick = async () => {
+    const id = b.dataset.savedepts;
+    const depts = [...view.querySelectorAll(`[data-dept="${id}"]:checked`)].map((x) => x.value);
+    await put(`/api/connections/${id}`, { departments: depts }); toast("Departments saved"); appsPage();
+  });
+  view.querySelectorAll("[data-refresh]").forEach((b) => b.onclick = async () => {
+    const r = await post(`/api/connections/${b.dataset.refresh}/refresh`); await appsPage(); toast((r.ok ? "✅ " : "❌ ") + r.message);
+  });
+  view.querySelectorAll("[data-toggle]").forEach((b) => b.onclick = async () => {
+    await put(`/api/connections/${b.dataset.toggle}`, { enabled: b.dataset.on !== "1" }); appsPage();
+  });
+  view.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Remove this app connection? Agents will lose access to its tools.")) return;
+    await api(`/api/connections/${b.dataset.remove}`, { method: "DELETE" }); appsPage();
+  });
+}
+
 async function settingsPage() {
   await refreshBanner();
   const s = await api("/api/settings");
@@ -413,7 +508,7 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 async function render() {
   const [, page, id] = location.hash.split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
-    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models" }[page || ""])));
+    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
   try {
     if (page === "team") await team();
     else if (page === "agent") await agentPage(id);
@@ -421,6 +516,7 @@ async function render() {
     else if (page === "task") await taskPage(id);
     else if (page === "settings") await settingsPage();
     else if (page === "models") await modelsPage();
+    else if (page === "apps") await appsPage();
     else await overview();
   } catch (e) { view.innerHTML = `<div class="panel">Could not load: ${esc(e.message)}</div>`; }
 }
@@ -434,7 +530,7 @@ view.addEventListener("click", (e) => {
   const t = e.target.closest("[data-task]"); if (t && !e.target.closest("a")) location.hash = `#/task/${t.dataset.task}`;
 });
 window.addEventListener("hashchange", render);
-setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models")) render(); }, 3000);
+setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models") && !location.hash.startsWith("#/apps") && !$("#approveAction")) render(); }, 3000);
 
 // New-task dialog
 $("#newTaskBtn").onclick = async () => {

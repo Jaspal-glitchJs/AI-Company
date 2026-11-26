@@ -138,7 +138,7 @@ class Scheduler:
             if not agent or not agent["enabled"]:
                 continue
             open_same = self.db.one("SELECT id FROM tasks WHERE agent_id=? AND title=? AND status IN "
-                                    "('queued','running','waiting_delegate','waiting_human')",
+                                    "('queued','running','waiting_delegate','waiting_human','waiting_approval')",
                                     (d["agent_id"], d["title"]))
             if open_same is None:
                 created.append(self.db.create_task(d["agent_id"], d["title"], d["instructions"], source="schedule"))

@@ -541,3 +541,186 @@ def test_api_keys_saved_masked_and_tested(tmp_path, monkeypatch):
         assert c.get("/api/providers").json()[-1]["base_url"] == "https://llm.example.com/v1"
         assert c.delete("/api/providers/groq/key").json()["key_saved"] is False
         assert all("good-key" not in e["message"] for e in c.get("/api/events").json())   # keys never logged
+
+
+# ---------------------------------------------------------------- app connections (MCP hub)
+FAKE_TOOLS = [
+    {"name": "GMAIL_LIST_LABELS", "description": "List Gmail labels", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "GMAIL_CREATE_EMAIL_DRAFT", "description": "Create a draft",
+     "inputSchema": {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object",
+                     "properties": {"to": {"type": "string"}, "body": {"type": "string"}}}},
+    {"name": "LINKEDIN_CREATE_POST", "description": "Post on LinkedIn", "inputSchema": {"type": "object"}},
+    {"name": "COMPOSIO_REMOTE_BASH_TOOL", "description": "Run bash", "inputSchema": {"type": "object"}},
+    {"name": "COMPOSIO_MULTI_EXECUTE_TOOL", "description": "Run tools", "inputSchema": {"type": "object"}},
+    {"name": "SAFE_THING", "description": "annotated read", "inputSchema": {"type": "object"},
+     "annotations": {"readOnlyHint": True}},
+]
+
+
+def mcp_transport(calls, sse=False, key="secret-key-9999"):
+    """Fake MCP hub. Records tools/call requests in `calls`."""
+    def handler(request: httpx.Request):
+        if request.method == "DELETE":
+            return httpx.Response(200)
+        if request.headers.get("x-api-key") != key:
+            return httpx.Response(401, text="bad key")
+        msg = _json.loads(request.content)
+        if "id" not in msg:                      # notification
+            return httpx.Response(202)
+        method = msg["method"]
+        if method == "initialize":
+            result = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "fake"}}
+        elif method == "tools/list":
+            result = {"tools": FAKE_TOOLS}
+        elif method == "tools/call":
+            calls.append(msg["params"])
+            result = {"content": [{"type": "text", "text": f"ran {msg['params']['name']} with "
+                                                           f"{_json.dumps(msg['params']['arguments'])}"}]}
+        else:
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": msg["id"], "error": {"message": "nope"}})
+        body = {"jsonrpc": "2.0", "id": msg["id"], "result": result}
+        headers = {"mcp-session-id": "sess-1"}
+        if sse:
+            return httpx.Response(200, text=f"event: message\ndata: {_json.dumps(body)}\n\n",
+                                  headers={**headers, "content-type": "text/event-stream"})
+        return httpx.Response(200, json=body, headers=headers)
+    return httpx.MockTransport(handler)
+
+
+@pytest.mark.parametrize("sse", [False, True])
+def test_mcp_client_list_and_call(sse):
+    from app.mcp_client import MCPClient, MCPError
+
+    async def go():
+        calls = []
+        async with MCPClient("https://hub.test/mcp", {"x-api-key": "secret-key-9999"},
+                             transport=mcp_transport(calls, sse=sse)) as c:
+            tools = await c.list_tools()
+            out, err = await c.call_tool("GMAIL_LIST_LABELS", {})
+        assert len(tools) == 6 and out.startswith("ran GMAIL_LIST_LABELS") and not err
+        with pytest.raises(MCPError, match="refused the key"):
+            async with MCPClient("https://hub.test/mcp", {"x-api-key": "wrong"}, transport=mcp_transport([])):
+                pass
+    asyncio.run(go())
+
+
+def test_default_rules_and_departments():
+    from app.connections import default_departments, default_rule, inner_slug_rule, safe_name
+    rules = {t["name"]: default_rule(t) for t in FAKE_TOOLS}
+    assert rules == {"GMAIL_LIST_LABELS": "allowed", "GMAIL_CREATE_EMAIL_DRAFT": "approval",
+                     "LINKEDIN_CREATE_POST": "approval", "COMPOSIO_REMOTE_BASH_TOOL": "blocked",
+                     "COMPOSIO_MULTI_EXECUTE_TOOL": "approval", "SAFE_THING": "allowed"}
+    assert inner_slug_rule({"tools": [{"tool_slug": "GMAIL_FETCH_EMAILS"}]}) == "allowed"
+    assert inner_slug_rule({"tools": [{"tool_slug": "GMAIL_FETCH_EMAILS"}, {"tool_slug": "GMAIL_SEND_EMAIL"}]}) == "approval"
+    assert inner_slug_rule({}) == "approval"
+    social = default_departments([{"name": "LINKEDIN_CREATE_POST"}, {"name": "INSTAGRAM_POST_IG_USER_MEDIA"}])
+    assert set(social) == {"Marketing", "Executive Leadership"}
+    assert len(default_departments([{"name": "GMAIL_SEND_EMAIL"}])) == 11
+    assert safe_name("My Hub!", "GMAIL.SEND/EMAIL") == "MyHub__GMAIL_SEND_EMAIL"
+
+
+def setup_with_hub(tmp_path, script):
+    from app.connections import Connections
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    calls = []
+    llm = FakeLLM(script)
+    rt = Runtime(db, llm, mcp_transport=mcp_transport(calls))
+    conns = Connections(db)
+    cid = conns.create("Composio", "https://hub.test/mcp", {"x-api-key": "secret-key-9999"})
+    conns.store_tools(cid, FAKE_TOOLS, first_time=True)
+    return db, rt, Worker(db, rt), llm, calls, cid
+
+
+def test_agent_reads_app_data_without_approval(tmp_path):
+    seen = {}
+
+    def script(agent, messages):
+        if len(messages) == 1:
+            return [tu("Composio__GMAIL_LIST_LABELS")]
+        seen["result"] = last_text(messages)
+        return [tu("complete_task", 1, summary="s", deliverable="labels listed")]
+
+    db, rt, w, llm, calls, cid = setup_with_hub(tmp_path, script)
+    tid = db.create_task(11, "Check labels", "x")          # Marketing: has access (Gmail -> all departments)
+    asyncio.run(w.drain())
+    assert db.task(tid)["status"] == "done" and calls == [{"name": "GMAIL_LIST_LABELS", "arguments": {}}]
+    assert "ran GMAIL_LIST_LABELS" in seen["result"]
+    assert "Composio__COMPOSIO_REMOTE_BASH_TOOL" not in llm.last_tools        # blocked tools are hidden
+    assert "Composio__GMAIL_CREATE_EMAIL_DRAFT" in llm.last_tools
+
+
+def test_write_action_waits_for_approval_then_runs_with_edits(tmp_path):
+    seen = {}
+
+    def script(agent, messages):
+        txt = last_text(messages)
+        if len(messages) == 1:
+            return [tu("Composio__GMAIL_CREATE_EMAIL_DRAFT", to="me@example.com", body="Hello drfat")]
+        seen["result"] = txt
+        return [tu("complete_task", 1, summary="s", deliverable="draft created")]
+
+    db, rt, w, llm, calls, cid = setup_with_hub(tmp_path, script)
+    tid = db.create_task(11, "Draft email", "x")
+    asyncio.run(w.drain())
+    t = db.task(tid)
+    assert t["status"] == "waiting_approval" and calls == []           # nothing ran yet
+    a = db.one("SELECT * FROM actions WHERE task_id=?", (tid,))
+    assert a["status"] == "pending" and a["tool"] == "GMAIL_CREATE_EMAIL_DRAFT"
+    asyncio.run(rt.approve_action(a["id"], {"to": "me@example.com", "body": "Hello draft"}))
+    assert calls == [{"name": "GMAIL_CREATE_EMAIL_DRAFT", "arguments": {"to": "me@example.com", "body": "Hello draft"}}]
+    asyncio.run(w.drain())
+    assert db.task(tid)["status"] == "done"
+    assert "approved this action (with the owner's edits)" in seen["result"] and "Hello draft" in seen["result"]
+    assert db.one("SELECT status FROM actions WHERE id=?", (a["id"],))["status"] == "done"
+
+
+def test_declined_action_is_not_run(tmp_path):
+    seen = {}
+
+    def script(agent, messages):
+        if len(messages) == 1:
+            return [tu("Composio__LINKEDIN_CREATE_POST", text="Big news!")]
+        seen["result"] = last_text(messages)
+        return [tu("complete_task", 1, summary="s", deliverable="not posted")]
+
+    db, rt, w, llm, calls, cid = setup_with_hub(tmp_path, script)
+    tid = db.create_task(15, "Post", "x")                  # Social Media Manager (Marketing)
+    asyncio.run(w.drain())
+    a = db.one("SELECT * FROM actions WHERE task_id=?", (tid,))
+    rt.decline_action(a["id"], "Not today")
+    asyncio.run(w.drain())
+    assert calls == [] and db.task(tid)["status"] == "done" and "DECLINED" in seen["result"]
+
+
+def test_departments_limit_who_sees_social_tools(tmp_path):
+    from app.connections import Connections
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    conns = Connections(db)
+    cid = conns.create("Social", "https://hub.test/mcp", {})
+    conns.store_tools(cid, [t for t in FAKE_TOOLS if t["name"].startswith("LINKEDIN")], first_time=True)
+    rt = Runtime(db, FakeLLM(lambda a, m: []))
+    assert rt.external_tools(db.agent(15))                     # marketing: yes
+    assert not rt.external_tools(db.agent(52))                 # bookkeeper: no
+    assert not rt.external_tools(db.agent(101))                # owner's assistant: never
+
+
+def test_connections_api_masks_secrets(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPANY_NO_AUTOAPP", "1")
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    app = create_app(tmp_path / "c.db", llm=FakeLLM(lambda a, m: []), can_run=lambda: True, background=False)
+    app.state.runtime.mcp_transport = mcp_transport([])
+    with TestClient(app) as c:
+        r = c.post("/api/connections", json={"name": "Composio", "url": "https://hub.test/mcp",
+                                             "header_name": "x-api-key", "api_key": "secret-key-9999"}).json()
+        assert r["ok"] and r["connection"]["counts"] == {"allowed": 2, "approval": 3, "blocked": 1}
+        dump = _json.dumps(c.get("/api/connections").json(), ensure_ascii=False) + _json.dumps(c.get("/api/events").json())
+        assert "secret-key-9999" not in dump and "••••9999" in dump
+        cid = r["connection"]["id"]
+        assert c.put(f"/api/connections/{cid}/tools/LINKEDIN_CREATE_POST", json={"rule": "blocked"}).json()["counts"]["blocked"] == 2
+        bad = c.post("/api/connections", json={"url": "https://hub.test/mcp", "api_key": "wrong"}).json()
+        assert bad["ok"] is False and "refused the key" in bad["message"]
+        assert c.delete(f"/api/connections/{cid}").json() == {"ok": True}

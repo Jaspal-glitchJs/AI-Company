@@ -42,7 +42,7 @@ h3 { margin: 0 0 10px; font-size: 15px; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--idle); flex: none; }
 .s-working { background: var(--working); box-shadow: 0 0 0 3px color-mix(in srgb, var(--working) 25%, transparent); animation: pulse 1.4s infinite; }
 .s-waiting { background: var(--waiting); } .s-review, .s-needs_review { background: var(--review); }
-.s-needs_you, .s-waiting_human { background: var(--needs); } .s-queued { background: var(--queued); }
+.s-needs_you, .s-waiting_human, .s-waiting_approval { background: var(--needs); } .s-queued { background: var(--queued); }
 .s-done { background: var(--done); } .s-failed, .s-cancelled, .s-disabled { background: var(--failed); }
 .s-running { background: var(--working); } .s-waiting_delegate { background: var(--waiting); }
 @keyframes pulse { 50% { opacity: .45; } }
@@ -59,7 +59,7 @@ h3 { margin: 0 0 10px; font-size: 15px; }
 .card .name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .meta { color: var(--muted); font-size: 12px; margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
 .card .cur { font-size: 12px; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board { display: grid; grid-template-columns: repeat(6, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; }
+.board { display: grid; grid-template-columns: repeat(7, minmax(190px, 1fr)); gap: 12px; overflow-x: auto; }
 .col { background: color-mix(in srgb, var(--line) 35%, transparent); border-radius: 12px; padding: 10px; min-height: 200px; }
 .col h3 { display: flex; justify-content: space-between; font-size: 13px; }
 .tcard { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; font-size: 13px; }

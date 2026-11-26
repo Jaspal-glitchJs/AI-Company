@@ -14,7 +14,9 @@ import anthropic
 from .db import DB, TERMINAL
 import httpx
 
+from .connections import Connections
 from .llm import ProviderError, Reply
+from .mcp_client import MCPClient, MCPError
 from .prompts import ASSISTANT_ID, system_prompt
 from .roster import resolve_model, role, roles, subordinates
 
@@ -116,10 +118,47 @@ def _text_of(content: list[dict]) -> str:
     return "\n\n".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
 
 
+APPS_RULES = """# Your connected apps
+You can use the owner's real apps through the tools whose names start with an app prefix (e.g. "Composio__").
+- Reading data (search, list, get) runs straight away.
+- Anything that sends, posts, creates, updates, deletes or pays waits for the owner's approval. After you call it,
+  stop; you will be resumed with the real result (or the owner's reason for declining).
+- Never say something was sent, posted or saved unless the tool result confirms it. Prefer drafts when unsure.
+- Use only what the task needs. Never move money or change account settings unless the task explicitly asks.
+Apps available to you:
+"""
+
+
+def _clean_schema(schema: dict) -> dict:
+    schema = {k: v for k, v in (schema or {}).items() if k not in ("$schema", "$id")}
+    schema["type"] = "object"
+    schema.setdefault("properties", {})
+    return schema
+
+
 class Runtime:
-    def __init__(self, db: DB, llm):
+    def __init__(self, db: DB, llm, mcp_transport=None):
         self.db = db
         self.llm = llm
+        self.conns = Connections(db)
+        self.mcp_transport = mcp_transport
+
+    def external_tools(self, agent: dict) -> dict[str, dict]:
+        if agent["id"] == ASSISTANT_ID:
+            return {}
+        return {t["name"]: t for t in self.conns.tools_for_department(agent["department"])}
+
+    async def call_external(self, conn_id: int, tool: str, arguments: dict) -> tuple[str, bool]:
+        conn = self.conns.get(conn_id)
+        if not conn:
+            return "Error: this app connection was removed.", True
+        try:
+            async with MCPClient(conn["url"], conn["headers"], transport=self.mcp_transport) as c:
+                return await c.call_tool(tool, arguments)
+        except MCPError as e:
+            return f"Error from {conn['name']}: {e}", True
+        except (httpx.TransportError, httpx.TimeoutException) as e:
+            return f"Error: could not reach {conn['name']} ({type(e).__name__})", True
 
     # ------------------------------------------------------------------ main loop
     async def run(self, task_id: int) -> None:
@@ -136,6 +175,14 @@ class Runtime:
         db.update_task(task_id, status="running")
         db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({prov}: {model})")
         system = system_prompt(agent["id"], db.latest_updates_text())
+        ext = self.external_tools(agent)
+        apps = self.conns.apps_summary(agent["department"]) if ext else []
+        if apps:
+            system += "\n\n" + APPS_RULES + "\n".join(
+                f"- {n}: {a} tools run directly, {w} need approval" for n, a, w in apps)
+        tool_defs = tools_for(agent["id"]) + [
+            {"name": t["name"], "description": t["description"], "input_schema": _clean_schema(t["input_schema"])}
+            for t in ext.values()]
         max_turns = int(db.setting("max_turns_per_task") or 40)
 
         for _ in range(MAX_CALLS_PER_RUN):
@@ -151,7 +198,7 @@ class Runtime:
                 return
             try:
                 reply: Reply = await self.llm.respond(provider=prov, model=model, effort=effort, system=system,
-                                                      tools=tools_for(agent["id"]), messages=messages,
+                                                      tools=tool_defs, messages=messages,
                                                       web_search=web_search)
             except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError) as e:
                 self._retry_later(task_id, messages, f"{type(e).__name__}: {e}")
@@ -200,8 +247,28 @@ class Runtime:
                 messages.append({"role": "user", "content": f"Please finish by calling {finish}."})
                 continue
 
-            results, terminal, delegated = [], None, False
+            results, terminal, delegated, approval = [], None, False, None
             for tu in tool_uses:
+                if tu["name"] in ext:
+                    t = ext[tu["name"]]
+                    args = tu.get("input") or {}
+                    rule = self.conns.rule_for(t["_conn"], t["_tool"], args)
+                    if rule == "allowed":
+                        out, is_err = await self.call_external(t["_conn"], t["_tool"], args)
+                        db.event(task_id, agent["id"], "app", f"{t['description'].split(':')[0]}: {t['_tool']}"
+                                 f"{' (error)' if is_err else ''}")
+                        results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out,
+                                        **({"is_error": True} if is_err else {})})
+                    elif rule == "approval" and approval is None:
+                        approval = (tu, t, args)
+                    elif rule == "approval":
+                        results.append({"type": "tool_result", "tool_use_id": tu["id"], "content":
+                                        "Not run: only one action needing approval per turn. Ask again after the "
+                                        "current one is decided."})
+                    else:
+                        results.append({"type": "tool_result", "tool_use_id": tu["id"], "is_error": True,
+                                        "content": "Not allowed: the owner has blocked this action."})
+                    continue
                 if tu["name"] in TERMINAL_TOOLS:
                     if terminal is None or TERMINAL_TOOLS.index(tu["name"]) < TERMINAL_TOOLS.index(terminal["name"]):
                         terminal = tu
@@ -214,6 +281,22 @@ class Runtime:
                 if tu["name"] in TERMINAL_TOOLS and tu is not terminal:
                     results.append({"type": "tool_result", "tool_use_id": tu["id"],
                                     "content": "Ignored: only one finishing action is used per turn."})
+
+            if approval is not None:
+                tu, t, args = approval
+                if terminal is not None:   # finish only after the owner decides
+                    results = [r for r in results if r["tool_use_id"] != terminal["id"]]
+                    results.append({"type": "tool_result", "tool_use_id": terminal["id"],
+                                    "content": "Not finished yet: wait for the approval result, then finish."})
+                aid = db.insert("INSERT INTO actions(task_id, agent_id, connection_id, tool, tool_use_id, arguments, "
+                                "status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
+                                (task_id, agent["id"], t["_conn"], t["_tool"], tu["id"], json.dumps(args),
+                                 datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                db.update_task(task_id, status="waiting_approval", messages=json.dumps(messages),
+                               pending=json.dumps({"results": results, "tool_use_id": tu["id"], "action_id": aid}))
+                db.event(task_id, agent["id"], "approval",
+                         f"Wants to run {t['description'].split(':')[0]}: {t['_tool']} (waiting for your approval)")
+                return
 
             if terminal is not None:
                 inp = terminal.get("input", {})
@@ -270,7 +353,7 @@ class Runtime:
                 return "You have no one reporting to you; do the work yourself.", False
             busy = {r["agent_id"]: r["n"] for r in db.q(
                 "SELECT agent_id, COUNT(*) n FROM tasks WHERE status IN ('queued','running','waiting_delegate',"
-                "'waiting_human') GROUP BY agent_id")}
+                "'waiting_human','waiting_approval') GROUP BY agent_id")}
             return "\n".join(f"#{i} {roles()[i]['title']} — reports to #{roles()[i]['reports_to']}; "
                              f"open tasks: {busy.get(i, 0)}" for i in team), False
         if name == "delegate_task":
@@ -411,11 +494,45 @@ class Runtime:
         self._resume_with(task_id, f"Owner's answer: {answer}")
         self.db.event(task_id, t["agent_id"], "answered", f"Owner answered: {answer}")
 
+    async def approve_action(self, action_id: int, edited_args: dict | None = None) -> dict:
+        a = self.db.one("SELECT * FROM actions WHERE id=?", (action_id,))
+        if not a or a["status"] != "pending":
+            raise ValueError("This action is not waiting for approval")
+        t = self.db.task(a["task_id"])
+        if t["status"] != "waiting_approval":
+            raise ValueError("The task is no longer waiting for this action")
+        args = edited_args if edited_args is not None else json.loads(a["arguments"])
+        self.db.x("UPDATE actions SET status='running', arguments=? WHERE id=?", (json.dumps(args), action_id))
+        out, is_err = await self.call_external(a["connection_id"], a["tool"], args)
+        now_ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.db.x("UPDATE actions SET status=?, result=?, decided_at=? WHERE id=?",
+                  ("failed" if is_err else "done", out[:8000], now_ts, action_id))
+        edited = " (with the owner's edits)" if edited_args is not None else ""
+        self._resume_with(a["task_id"], f"The owner approved this action{edited} and it was run. "
+                                        f"{'It FAILED' if is_err else 'Result'}: {out}")
+        self.db.event(a["task_id"], a["agent_id"], "approved",
+                      f"You approved {a['tool']}{edited}: {'failed' if is_err else 'done'}")
+        return self.db.one("SELECT * FROM actions WHERE id=?", (action_id,))
+
+    def decline_action(self, action_id: int, reason: str) -> None:
+        a = self.db.one("SELECT * FROM actions WHERE id=?", (action_id,))
+        if not a or a["status"] != "pending":
+            raise ValueError("This action is not waiting for approval")
+        now_ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.db.x("UPDATE actions SET status='declined', result=?, decided_at=? WHERE id=?",
+                  (reason, now_ts, action_id))
+        self._resume_with(a["task_id"], f"The owner DECLINED this action, so it was not run. Reason: "
+                                        f"{reason or 'none given'}. Adjust your plan (e.g. revise and ask again, or "
+                                        f"finish without it).")
+        self.db.event(a["task_id"], a["agent_id"], "declined", f"You declined {a['tool']}: {reason}")
+
     def cancel(self, task_id: int) -> None:
         t = self.db.task(task_id)
         if t["status"] in TERMINAL:
             return
         self.db.update_task(task_id, status="cancelled")
+        self.db.x("UPDATE actions SET status='declined', result='Task cancelled' WHERE task_id=? AND status='pending'",
+                  (task_id,))
         self.db.event(task_id, t["agent_id"], "cancelled", "Cancelled by owner")
         for k in self.db.children(task_id):
             self.cancel(k["id"])
