@@ -1,0 +1,373 @@
+"""Agent runtime: runs one task for one agent through a Claude tool-use loop.
+
+Conversation state lives in tasks.messages so a task can pause (waiting on delegates, a human answer,
+or a review) and resume later exactly where it left off.
+"""
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime, timezone
+
+import anthropic
+
+from .db import DB, TERMINAL
+from .llm import Reply
+from .prompts import ASSISTANT_ID, system_prompt
+from .roster import model_for, role, roles, subordinates
+
+log = logging.getLogger("company.runtime")
+
+MAX_CALLS_PER_RUN = 15      # model calls before the task yields its slot
+MAX_CHILDREN_PER_TASK = 8   # delegation fan-out cap per task
+MAX_ATTEMPTS = 3            # API errors before a task fails
+DELIVERABLE_LIMIT = 6000    # chars of a delegate's deliverable passed back to the manager
+
+
+def _tool(name: str, description: str, props: dict) -> dict:
+    return {
+        "name": name,
+        "description": description,
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": props,
+            "required": list(props),
+            "additionalProperties": False,
+        },
+    }
+
+
+S = {"type": "string"}
+TOOLS = [
+    _tool("delegate_task",
+          "Assign a sub-task to someone below you in the org chart. They work on it independently and you are "
+          "resumed with their result. Use list_team first if unsure who fits.",
+          {"agent_id": {"type": "integer", "description": "Agent number of the subordinate"},
+           "title": {**S, "description": "Short task title"},
+           "instructions": {**S, "description": "Precise instructions incl. context, format and deadline"}}),
+    _tool("list_team", "List everyone you can delegate to (your whole reporting line) with their current workload.", {}),
+    _tool("complete_task",
+          "Finish the task with your deliverable. Use for internal work or work handed back to a delegating manager.",
+          {"summary": {**S, "description": "One or two sentence summary of what you did"},
+           "deliverable": {**S, "description": "The full deliverable in markdown"}}),
+    _tool("submit_for_review",
+          "Finish the task by sending the deliverable to the human owner for approval. Required for client-facing, "
+          "financial, filing, legal or public output.",
+          {"summary": S, "deliverable": S,
+           "reason": {**S, "description": "Why it needs review / what the reviewer should check"}}),
+    _tool("ask_for_info",
+          "Pause and ask the human owner a question you cannot reasonably assume an answer to.",
+          {"question": S}),
+    _tool("save_note", "Save a durable note to your memory for future tasks.", {"note": S}),
+    _tool("read_notes", "Read the notes you saved on earlier tasks.", {}),
+]
+ASSISTANT_TOOLS = [
+    _tool("propose_brief",
+          "Show the owner your rewritten brief. After they approve it, it goes to the CEO automatically.",
+          {"title": {**S, "description": "Short, clear task title"},
+           "brief": {**S, "description": "The full rewritten brief for the CEO, in markdown with the required headings"},
+           "plain_summary": {**S, "description": "2-4 very simple sentences: what you understood"},
+           "changes_needed": {**S, "description": "What is unclear, missing or risky, and suggestions. 'None' if complete."}}),
+    *[t for t in TOOLS if t["name"] in ("ask_for_info", "save_note", "read_notes")],
+]
+TERMINAL_TOOLS = ("complete_task", "propose_brief", "submit_for_review", "ask_for_info")
+
+
+def tools_for(agent_id: int) -> list[dict]:
+    return ASSISTANT_TOOLS if agent_id == ASSISTANT_ID else TOOLS
+
+
+def _today() -> str:
+    return datetime.now(timezone.utc).strftime("%A %d %B %Y")
+
+
+def _task_message(db: DB, task: dict) -> str:
+    if task["source"] == "delegation" and task["parent_id"]:
+        parent = db.task(task["parent_id"])
+        who = f"your manager {role(parent['agent_id'])['title']} (agent #{parent['agent_id']})"
+    elif task["source"] == "assistant":
+        who = "the human owner (rewritten and approved via the owner's assistant)"
+    elif task["source"] == "schedule":
+        who = "your recurring duty schedule"
+    else:
+        who = "the human owner"
+    return (f"Today is {_today()}. New task #{task['id']} from {who}.\n\n"
+            f"## {task['title']}\n\n{task['instructions']}")
+
+
+def _text_of(content: list[dict]) -> str:
+    return "\n\n".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
+
+
+class Runtime:
+    def __init__(self, db: DB, llm):
+        self.db = db
+        self.llm = llm
+
+    # ------------------------------------------------------------------ main loop
+    async def run(self, task_id: int) -> None:
+        db = self.db
+        task = db.task(task_id)
+        if not task or task["status"] != "queued":
+            return
+        agent = db.agent(task["agent_id"])
+        model, effort = model_for(agent)
+        messages = json.loads(task["messages"])
+        if not messages:
+            messages = [{"role": "user", "content": _task_message(db, task)}]
+        db.update_task(task_id, status="running")
+        db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({model})")
+        system = system_prompt(agent["id"])
+        max_turns = int(db.setting("max_turns_per_task") or 40)
+
+        for _ in range(MAX_CALLS_PER_RUN):
+            task = db.task(task_id)
+            if task["status"] == "cancelled":
+                return
+            if db.over_budget():
+                db.update_task(task_id, status="queued", messages=json.dumps(messages))
+                db.event(task_id, agent["id"], "paused", "Daily budget reached; task will resume when budget allows")
+                return
+            if task["turns"] >= max_turns:
+                self._fail(task_id, f"Stopped after {max_turns} model turns without finishing")
+                return
+            try:
+                reply: Reply = await self.llm.respond(model=model, effort=effort, system=system, tools=tools_for(agent["id"]),
+                                                      messages=messages)
+            except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError) as e:
+                self._retry_later(task_id, messages, f"{type(e).__name__}: {e}")
+                return
+            except anthropic.APIStatusError as e:
+                self._fail(task_id, f"API error {e.status_code}: {e.message}")
+                return
+
+            db.add_spend(reply.cost)
+            db.x("UPDATE tasks SET turns=turns+1, input_tokens=input_tokens+?, output_tokens=output_tokens+?,"
+                 " cost=cost+? WHERE id=?",
+                 (reply.input_tokens + reply.cache_read + reply.cache_write, reply.output_tokens, reply.cost, task_id))
+            messages.append({"role": "assistant", "content": reply.content})
+
+            if reply.stop_reason == "refusal":
+                cat = (reply.stop_details or {}).get("category")
+                self._fail(task_id, f"Model declined the request (category: {cat})", messages)
+                return
+
+            text = _text_of(reply.content)
+            if text:
+                db.event(task_id, agent["id"], "thought", text[:1500])
+            tool_uses = [b for b in reply.content if b.get("type") == "tool_use"]
+
+            if not tool_uses:
+                if task["nudges"] >= 1:
+                    self._complete(task_id, "Completed (final answer given without the finish tool)", text, messages)
+                    return
+                db.x("UPDATE tasks SET nudges=nudges+1 WHERE id=?", (task_id,))
+                finish = ("propose_brief" if agent["id"] == ASSISTANT_ID
+                          else "complete_task or submit_for_review")
+                messages.append({"role": "user", "content": f"Please finish by calling {finish}."})
+                continue
+
+            results, terminal, delegated = [], None, False
+            for tu in tool_uses:
+                if tu["name"] in TERMINAL_TOOLS:
+                    if terminal is None or TERMINAL_TOOLS.index(tu["name"]) < TERMINAL_TOOLS.index(terminal["name"]):
+                        terminal = tu
+                    continue
+                out, did_delegate = self._execute(task_id, agent["id"], tu)
+                delegated |= did_delegate
+                results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out})
+            # Terminal tools that were not chosen still need a result if we continue later.
+            for tu in tool_uses:
+                if tu["name"] in TERMINAL_TOOLS and tu is not terminal:
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"],
+                                    "content": "Ignored: only one finishing action is used per turn."})
+
+            if terminal is not None:
+                inp = terminal.get("input", {})
+                if terminal["name"] == "complete_task":
+                    self._complete(task_id, inp.get("summary", ""), inp.get("deliverable", ""), messages)
+                    return
+                pending = json.dumps({"results": results, "tool_use_id": terminal["id"]})
+                if terminal["name"] == "propose_brief":
+                    db.update_task(task_id, status="needs_review", summary=inp.get("plain_summary", ""),
+                                   deliverable=inp.get("brief", ""), review_reason=inp.get("changes_needed", ""),
+                                   forward_title=inp.get("title", ""), messages=json.dumps(messages),
+                                   pending=pending)
+                    db.event(task_id, agent["id"], "review", f"Brief ready for your check: {inp.get('title', '')}")
+                    return
+                if terminal["name"] == "submit_for_review":
+                    db.update_task(task_id, status="needs_review", summary=inp.get("summary", ""),
+                                   deliverable=inp.get("deliverable", ""), review_reason=inp.get("reason", ""),
+                                   messages=json.dumps(messages), pending=pending)
+                    db.event(task_id, agent["id"], "review", f"Submitted for your review: {inp.get('summary', '')}")
+                    self._notify_parent(task_id)
+                    return
+                db.update_task(task_id, status="waiting_human", question=inp.get("question", ""),
+                               messages=json.dumps(messages), pending=pending)
+                db.event(task_id, agent["id"], "question", inp.get("question", ""))
+                return
+
+            messages.append({"role": "user", "content": results})
+            if delegated:
+                db.update_task(task_id, status="waiting_delegate", messages=json.dumps(messages))
+                db.event(task_id, agent["id"], "waiting", "Waiting for delegated work to finish")
+                self._check_children(task_id)
+                return
+            db.update_task(task_id, messages=json.dumps(messages))
+
+        # Used its run budget: yield the slot and continue later.
+        db.update_task(task_id, status="queued", messages=json.dumps(messages))
+        db.event(task_id, agent["id"], "yield", "Long task: pausing to let other agents work, will continue")
+
+    # ------------------------------------------------------------------ tools
+    def _execute(self, task_id: int, agent_id: int, tu: dict) -> tuple[str, bool]:
+        db, name, inp = self.db, tu["name"], tu.get("input", {})
+        if name == "list_team":
+            team = subordinates(agent_id)
+            if not team:
+                return "You have no one reporting to you; do the work yourself.", False
+            busy = {r["agent_id"]: r["n"] for r in db.q(
+                "SELECT agent_id, COUNT(*) n FROM tasks WHERE status IN ('queued','running','waiting_delegate',"
+                "'waiting_human') GROUP BY agent_id")}
+            return "\n".join(f"#{i} {roles()[i]['title']} — reports to #{roles()[i]['reports_to']}; "
+                             f"open tasks: {busy.get(i, 0)}" for i in team), False
+        if name == "delegate_task":
+            target = inp.get("agent_id")
+            if target not in subordinates(agent_id):
+                return (f"Not allowed: agent #{target} is not in your reporting line. Use list_team to see who you "
+                        "can delegate to."), False
+            if len(db.children(task_id)) >= MAX_CHILDREN_PER_TASK:
+                return f"Limit reached: at most {MAX_CHILDREN_PER_TASK} delegations per task.", False
+            child = db.create_task(target, inp.get("title", "Delegated task"), inp.get("instructions", ""),
+                                   source="delegation", parent_id=task_id)
+            db.event(task_id, agent_id, "delegated", f"Delegated task #{child} to #{target} {roles()[target]['title']}")
+            return f"Delegated as task #{child} to {roles()[target]['title']}. You will be resumed with the result.", True
+        if name == "save_note":
+            db.add_note(agent_id, inp.get("note", ""))
+            return "Saved.", False
+        if name == "read_notes":
+            notes = db.notes(agent_id)
+            return "\n".join(notes) if notes else "No notes saved yet.", False
+        return f"Unknown tool {name}", False
+
+    # ------------------------------------------------------------------ state transitions
+    def _complete(self, task_id: int, summary: str, deliverable: str, messages: list | None = None) -> None:
+        fields = dict(status="done", summary=summary, deliverable=deliverable)
+        if messages is not None:
+            fields["messages"] = json.dumps(messages)
+        self.db.update_task(task_id, **fields)
+        t = self.db.task(task_id)
+        self.db.event(task_id, t["agent_id"], "done", summary or "Completed")
+        self._notify_parent(task_id)
+
+    def _fail(self, task_id: int, error: str, messages: list | None = None) -> None:
+        fields = dict(status="failed", error=error)
+        if messages is not None:
+            fields["messages"] = json.dumps(messages)
+        self.db.update_task(task_id, **fields)
+        t = self.db.task(task_id)
+        self.db.event(task_id, t["agent_id"], "failed", error)
+        self._notify_parent(task_id)
+
+    def _retry_later(self, task_id: int, messages: list, error: str) -> None:
+        t = self.db.task(task_id)
+        if t["attempts"] + 1 >= MAX_ATTEMPTS:
+            self._fail(task_id, error, messages)
+            return
+        self.db.update_task(task_id, status="queued", attempts=t["attempts"] + 1, messages=json.dumps(messages))
+        self.db.event(task_id, t["agent_id"], "retry", f"Temporary API problem, will retry: {error[:300]}")
+
+    def _notify_parent(self, task_id: int) -> None:
+        t = self.db.task(task_id)
+        if t and t["parent_id"]:
+            self._check_children(t["parent_id"])
+
+    def _check_children(self, parent_id: int) -> None:
+        """Resume a waiting manager once all its delegated tasks have reported."""
+        db = self.db
+        parent = db.task(parent_id)
+        if not parent or parent["status"] != "waiting_delegate":
+            return
+        kids = [k for k in db.children(parent_id) if not k["reported"]]
+        if not kids or any(k["status"] not in (*TERMINAL, "needs_review") for k in kids):
+            return
+        unreported = kids
+        lines = ["Results from the work you delegated:"]
+        for k in unreported:
+            who = roles()[k["agent_id"]]["title"]
+            if k["status"] == "done":
+                body = (k["deliverable"] or "")[:DELIVERABLE_LIMIT]
+                lines.append(f"\n### Task #{k['id']} — {who} — DONE\nSummary: {k['summary']}\n\n{body}")
+            elif k["status"] == "needs_review":
+                body = (k["deliverable"] or "")[:DELIVERABLE_LIMIT]
+                lines.append(f"\n### Task #{k['id']} — {who} — DRAFT (awaiting owner review)\n"
+                             f"Summary: {k['summary']}\n\n{body}")
+            else:
+                lines.append(f"\n### Task #{k['id']} — {who} — {k['status'].upper()}: {k['error'] or ''}")
+        lines.append("\nContinue your task: combine these results and finish with the appropriate tool.")
+        messages = json.loads(parent["messages"])
+        last = messages[-1]
+        if last["role"] == "user" and isinstance(last["content"], list):
+            last["content"].append({"type": "text", "text": "\n".join(lines)})
+        else:
+            messages.append({"role": "user", "content": "\n".join(lines)})
+        for k in kids:
+            db.x("UPDATE tasks SET reported=1 WHERE id=?", (k["id"],))
+        db.update_task(parent_id, status="queued", messages=json.dumps(messages))
+        db.event(parent_id, parent["agent_id"], "resumed", f"All {len(kids)} delegated tasks reported back")
+
+    # ------------------------------------------------------------------ human actions
+    def _resume_with(self, task_id: int, content: str) -> None:
+        t = self.db.task(task_id)
+        pending = json.loads(t["pending"] or "{}")
+        results = pending.get("results", []) + [
+            {"type": "tool_result", "tool_use_id": pending["tool_use_id"], "content": content}]
+        messages = json.loads(t["messages"]) + [{"role": "user", "content": results}]
+        self.db.update_task(task_id, status="queued", messages=json.dumps(messages), pending=None, question=None,
+                            finished_at=None)
+
+    def approve(self, task_id: int, note: str = "", brief: str | None = None, title: str | None = None) -> None:
+        t = self.db.task(task_id)
+        if t["status"] != "needs_review":
+            raise ValueError("Task is not awaiting review")
+        if t["agent_id"] == ASSISTANT_ID:
+            self._forward_to_ceo(t, brief, title)
+            return
+        self.db.update_task(task_id, status="done", pending=None)
+        self.db.event(task_id, t["agent_id"], "approved", f"Approved by owner{': ' + note if note else ''}")
+        self._notify_parent(task_id)
+
+    def _forward_to_ceo(self, t: dict, brief: str | None, title: str | None) -> None:
+        """Owner approved the assistant's brief: hand it to the CEO as a new task."""
+        brief = (brief or t["deliverable"] or "").strip()
+        title = (title or t["forward_title"] or t["title"]).strip()
+        ceo_task = self.db.create_task(1, title, brief + "\n\n---\nOwner's original words:\n" + t["instructions"],
+                                       source="assistant", parent_id=t["id"])
+        self.db.update_task(t["id"], status="done", pending=None, deliverable=brief, forward_title=title,
+                            forwarded_task_id=ceo_task)
+        self.db.x("UPDATE tasks SET reported=1 WHERE id=?", (ceo_task,))
+        self.db.event(t["id"], t["agent_id"], "approved", f"Owner approved the brief; sent to the CEO as task #{ceo_task}")
+
+    def reject(self, task_id: int, feedback: str) -> None:
+        t = self.db.task(task_id)
+        if t["status"] != "needs_review":
+            raise ValueError("Task is not awaiting review")
+        self._resume_with(task_id, f"REJECTED by the owner. Revise and resubmit. Feedback: {feedback}")
+        self.db.event(task_id, t["agent_id"], "rejected", f"Sent back with feedback: {feedback}")
+
+    def answer(self, task_id: int, answer: str) -> None:
+        t = self.db.task(task_id)
+        if t["status"] != "waiting_human":
+            raise ValueError("Task is not waiting for an answer")
+        self._resume_with(task_id, f"Owner's answer: {answer}")
+        self.db.event(task_id, t["agent_id"], "answered", f"Owner answered: {answer}")
+
+    def cancel(self, task_id: int) -> None:
+        t = self.db.task(task_id)
+        if t["status"] in TERMINAL:
+            return
+        self.db.update_task(task_id, status="cancelled")
+        self.db.event(task_id, t["agent_id"], "cancelled", "Cancelled by owner")
+        for k in self.db.children(task_id):
+            self.cancel(k["id"])

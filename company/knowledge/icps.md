@@ -1,0 +1,11 @@
+# Target client segments (ICPs)
+- US CPA & accounting firms: outsourced/white-label bookkeeping, tax preparation, audit support during staff shortages.
+- SMBs (US, UK, CA, AU): bookkeeping, payroll, tax, management accounts.
+- Startups & VC-backed companies: startup accounting, fractional CFO, investor reporting, R&D tax credits.
+- E-commerce sellers (Amazon, Shopify): marketplace accounting, inventory, sales tax/VAT across jurisdictions.
+- Real estate & property managers: property and trust accounting, 1031/CGT support.
+- Healthcare & dental practices: practice accounting, payroll, KPI reporting.
+- Construction & trades: job costing, WIP, payroll, CIS (UK).
+- Nonprofits & charities: fund accounting, grants, Form 990, Charity SORP.
+- PE, VC, real estate & hedge funds: fund accounting, NAV, investor reporting, fund administration.
+- Mid-market & multinational groups: multi-entity consolidation, statutory reporting, global payroll, transfer pricing.

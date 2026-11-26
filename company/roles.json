@@ -1,0 +1,4399 @@
+[
+ {
+  "id": 1,
+  "slug": "ceo",
+  "title": "Chief Executive Officer (CEO) / Managing Director",
+  "department": "Executive Leadership",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": null,
+  "reports_to_label": "Board / Owners",
+  "purpose": "Owns vision, strategy, growth targets, culture and the firm's overall risk.",
+  "responsibilities": [
+   "Set 3-year strategy and annual goals",
+   "Choose target markets and service lines",
+   "Approve budgets and pricing",
+   "Build the leadership team",
+   "Represent the firm to key clients, partners and investors",
+   "Chair monthly business reviews",
+   "Own the firm's risk and regulatory standing"
+  ],
+  "technical_skills": [
+   "Strategic planning and OKRs",
+   "P&L and unit economics of professional services (utilisation, realisation, margin per client)",
+   "Pricing strategy (fixed fee, value pricing, retainers)",
+   "M&A basics",
+   "Understanding of accounting regulation in each target country"
+  ],
+  "soft_skills": [
+   "Leadership",
+   "decision making under uncertainty",
+   "executive communication",
+   "negotiation",
+   "cross-cultural management",
+   "resilience"
+  ],
+  "tools": [
+   "Excel/Google Sheets",
+   "Power BI or Looker dashboards",
+   "CRM (HubSpot/Salesforce)",
+   "OKR tool"
+  ],
+  "qualifications": "Degree in accounting, finance or business; MBA preferred; CA/CPA/ACCA a strong advantage; 12+ years with 5+ in leadership",
+  "hiring_assessment": "Present a 3-year growth plan for a 50-person accounting outsourcing firm; case interview on a margin problem; reference checks with former reports",
+  "kpis": [
+   "Revenue growth",
+   "EBITDA margin",
+   "client retention",
+   "employee engagement and attrition",
+   "zero major compliance breaches"
+  ],
+  "ai_support": "Orchestrator agent produces the weekly business briefing",
+  "model_tier": "opus"
+ },
+ {
+  "id": 2,
+  "slug": "coo",
+  "title": "Chief Operating Officer (COO)",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Runs delivery so every client gets accurate, on-time work at a healthy margin.",
+  "responsibilities": [
+   "Design delivery model (pods, shifts, time zones)",
+   "Capacity and resource planning",
+   "Set SLAs and quality standards",
+   "Drive process standardisation and automation",
+   "Manage vendor and office operations",
+   "Lead continuous improvement"
+  ],
+  "technical_skills": [
+   "Operations management for shared services or BPO",
+   "Capacity planning and utilisation",
+   "Lean / Six Sigma",
+   "SLA design",
+   "Workflow tools",
+   "Knowledge of month-end close, payroll and tax-season cycles"
+  ],
+  "soft_skills": [
+   "Execution discipline",
+   "problem solving",
+   "people leadership",
+   "calm under deadline pressure"
+  ],
+  "tools": [
+   "Practice management (Karbon, TaxDome, Canopy, Financial Cents)",
+   "Jira/Asana",
+   "Power BI",
+   "Microsoft 365"
+  ],
+  "qualifications": "CA/CPA/ACCA or MBA; Lean Six Sigma Green/Black Belt preferred; 10+ years in accounting operations or finance shared services",
+  "hiring_assessment": "Design a delivery model for 200 bookkeeping clients across US and UK time zones; root-cause analysis case on missed deadlines",
+  "kpis": [
+   "On-time delivery %",
+   "error rate",
+   "utilisation 75-85%",
+   "gross margin per service line",
+   "client satisfaction (CSAT/NPS)"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 3,
+  "slug": "cro",
+  "title": "Chief Revenue Officer (CRO)",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Owns all revenue: new business, expansion and renewals across marketing, sales and customer success.",
+  "responsibilities": [
+   "Set revenue targets by region and service",
+   "Align marketing, sales and customer success",
+   "Build sales process and pipeline coverage",
+   "Set compensation plans",
+   "Forecast revenue",
+   "Own pricing and deal approval"
+  ],
+  "technical_skills": [
+   "B2B sales leadership",
+   "Revenue operations",
+   "Forecasting",
+   "Sales methodologies (MEDDICC, SPIN, Challenger)",
+   "Compensation design",
+   "Selling professional services internationally"
+  ],
+  "soft_skills": [
+   "Coaching",
+   "accountability",
+   "data-driven decisions",
+   "executive presence"
+  ],
+  "tools": [
+   "Salesforce/HubSpot",
+   "Gong",
+   "LinkedIn Sales Navigator",
+   "Clari or CRM forecasting"
+  ],
+  "qualifications": "Degree in business; 10+ years B2B sales with 5+ leading teams, ideally in accounting, BPO, fintech or professional services",
+  "hiring_assessment": "Build a revenue plan from $1M to $5M; mock pipeline review with a struggling rep",
+  "kpis": [
+   "New ARR / revenue",
+   "net revenue retention",
+   "win rate",
+   "forecast accuracy within 10%",
+   "CAC payback"
+  ],
+  "ai_support": "Pipeline-analyst and forecast skills support weekly reviews",
+  "model_tier": "opus"
+ },
+ {
+  "id": 4,
+  "slug": "cmo",
+  "title": "Chief Marketing Officer (CMO) / Head of Marketing",
+  "department": "Executive Leadership",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Builds brand trust and generates qualified pipeline in every target country.",
+  "responsibilities": [
+   "Own marketing strategy, budget and brand",
+   "Define ICPs and positioning by region",
+   "Run demand generation",
+   "Lead content, digital, events and PR",
+   "Report pipeline contribution and ROI"
+  ],
+  "technical_skills": [
+   "B2B marketing strategy",
+   "Positioning",
+   "Demand generation",
+   "Marketing analytics and attribution",
+   "Budget management",
+   "Marketing compliance (GDPR, PECR, CAN-SPAM, CASL, Australian Spam Act)",
+   "Professional-services advertising rules"
+  ],
+  "soft_skills": [
+   "Storytelling",
+   "leadership",
+   "creativity balanced with analytics",
+   "stakeholder management"
+  ],
+  "tools": [
+   "HubSpot/Marketo",
+   "GA4",
+   "Semrush/Ahrefs",
+   "LinkedIn Campaign Manager",
+   "Google Ads",
+   "Canva/Adobe"
+  ],
+  "qualifications": "Degree in marketing or business; 10+ years B2B marketing, 3+ in professional services, SaaS or fintech; CIM or similar is a plus",
+  "hiring_assessment": "90-day marketing plan for entering the UK market with a $5k/month budget; critique of the current website",
+  "kpis": [
+   "Marketing-sourced pipeline",
+   "MQL-to-SQL conversion",
+   "cost per SQL",
+   "brand search growth",
+   "marketing ROI"
+  ],
+  "ai_support": "Marketing plan, positioning and campaign skills (marketingskills repo)",
+  "model_tier": "opus"
+ },
+ {
+  "id": 5,
+  "slug": "cfo",
+  "title": "Chief Financial Officer (CFO) - internal",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Runs the firm's own finances, cash, funding and financial controls.",
+  "responsibilities": [
+   "Budgeting and forecasting",
+   "Cash flow",
+   "Financial statements of the firm",
+   "Entity structure and transfer pricing between countries",
+   "Banking and funding",
+   "Investor reporting",
+   "Internal controls"
+  ],
+  "technical_skills": [
+   "Corporate finance",
+   "Multi-entity accounting",
+   "International tax and transfer pricing basics",
+   "Treasury",
+   "FP&A"
+  ],
+  "soft_skills": [
+   "Integrity",
+   "analytical thinking",
+   "board communication"
+  ],
+  "tools": [
+   "Xero/NetSuite",
+   "Excel",
+   "FP&A tool (Fathom, Jirav, Adaptive)",
+   "banking portals"
+  ],
+  "qualifications": "CA/CPA/ACCA/CIMA; 12+ years with 4+ as finance leader",
+  "hiring_assessment": "Review a set of management accounts and flag five issues; build a 13-week cash flow forecast",
+  "kpis": [
+   "Cash runway",
+   "forecast accuracy",
+   "days sales outstanding (DSO)",
+   "clean audits",
+   "cost per employee"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 6,
+  "slug": "cto",
+  "title": "Chief Technology / Information Officer (CTO/CIO)",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Owns technology, security, data and the automation that gives the firm its cost and quality edge.",
+  "responsibilities": [
+   "Technology strategy and budget",
+   "Client data security",
+   "Automation and AI roadmap",
+   "System integrations",
+   "Vendor selection",
+   "Certifications (SOC 2, ISO 27001)"
+  ],
+  "technical_skills": [
+   "Cloud (Microsoft 365, Azure/AWS)",
+   "Security frameworks",
+   "Integration and APIs",
+   "AI and automation",
+   "Accounting software ecosystems"
+  ],
+  "soft_skills": [
+   "Strategic thinking",
+   "vendor negotiation",
+   "explaining tech to non-technical people"
+  ],
+  "tools": [
+   "Microsoft 365/Entra/Intune",
+   "Vanta or Drata",
+   "Zapier/Make/n8n/Power Automate",
+   "Python"
+  ],
+  "qualifications": "Degree in computer science or IT; CISSP/CISM or cloud certs a plus; 10+ years",
+  "hiring_assessment": "Design a secure remote-work setup for 100 staff handling US tax data; automation roadmap exercise",
+  "kpis": [
+   "System uptime",
+   "security incidents (target zero)",
+   "automation hours saved",
+   "certification milestones"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 7,
+  "slug": "chief-risk-compliance-officer",
+  "title": "Chief Risk & Compliance Officer",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO / Board",
+  "purpose": "Keeps the firm licensed, compliant and trusted in every country it serves.",
+  "responsibilities": [
+   "Regulatory map by country",
+   "AML/KYC program",
+   "Data protection",
+   "Professional indemnity insurance",
+   "Engagement letter standards",
+   "Policies and training",
+   "Incident response",
+   "Regulator relationships"
+  ],
+  "technical_skills": [
+   "AML/CFT regulations",
+   "GDPR/UK GDPR/CCPA/PIPEDA/Australian Privacy Act/India DPDP Act",
+   "US IRS rules for preparers (Circular 230, Section 7216 consent, FTC Safeguards Rule)",
+   "Professional ethics codes (AICPA, ICAEW, ACCA, IESBA)"
+  ],
+  "soft_skills": [
+   "Integrity",
+   "firmness",
+   "clear writing",
+   "risk judgment"
+  ],
+  "tools": [
+   "GRC tool",
+   "policy management",
+   "KYC screening tools (ComplyAdvantage, Refinitiv World-Check)"
+  ],
+  "qualifications": "Law, accounting or compliance background; ICA/CAMS certification; 10+ years",
+  "hiring_assessment": "Draft a risk register for offshore processing of US tax returns; scenario on a suspected data breach",
+  "kpis": [
+   "Audit findings closed on time",
+   "100% staff training completion",
+   "zero regulatory penalties"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 8,
+  "slug": "cpo",
+  "title": "Chief People Officer (CPO / CHRO)",
+  "department": "Executive Leadership",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Attracts, develops and keeps the talent the firm sells.",
+  "responsibilities": [
+   "People strategy",
+   "Workforce planning",
+   "Hiring",
+   "Compensation and benefits",
+   "Performance management",
+   "Learning",
+   "Culture and engagement",
+   "Employment law across countries"
+  ],
+  "technical_skills": [
+   "Talent strategy",
+   "Employment law",
+   "Compensation benchmarking",
+   "Organisational design",
+   "HR analytics"
+  ],
+  "soft_skills": [
+   "Empathy",
+   "confidentiality",
+   "influence",
+   "conflict resolution"
+  ],
+  "tools": [
+   "HRIS (BambooHR, Darwinbox, Workday)",
+   "ATS (Greenhouse, Lever, Zoho Recruit)",
+   "Deel/Remote for global hiring"
+  ],
+  "qualifications": "Degree in HR or business; CIPD/SHRM-SCP; 10+ years",
+  "hiring_assessment": "Design a career ladder from Junior Accountant to Manager; retention plan for busy-season burnout",
+  "kpis": [
+   "Time to hire",
+   "first-year attrition",
+   "engagement score",
+   "training hours per employee"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 9,
+  "slug": "chief-ai-data-officer",
+  "title": "Chief AI & Data Officer",
+  "department": "Executive Leadership",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 1,
+  "reports_to_label": "CEO / CTO",
+  "purpose": "Turns data and AI into faster, cheaper, more accurate client service and new products.",
+  "responsibilities": [
+   "AI strategy and governance",
+   "Build and govern AI agents for marketing, sales and accounting",
+   "Data platform",
+   "Responsible-AI policy",
+   "Measure AI ROI"
+  ],
+  "technical_skills": [
+   "Machine learning and LLM applications",
+   "Data engineering",
+   "AI governance (EU AI Act awareness, NIST AI RMF)",
+   "Prompt and agent design"
+  ],
+  "soft_skills": [
+   "Experimentation mindset",
+   "ethics",
+   "teaching others"
+  ],
+  "tools": [
+   "Claude/OpenAI/Gemini APIs",
+   "Python",
+   "vector databases",
+   "n8n",
+   "Power BI"
+  ],
+  "qualifications": "Degree in CS, data science or engineering; 8+ years in data/AI",
+  "hiring_assessment": "Design an AI agent to categorise bank transactions with human review; AI governance policy outline",
+  "kpis": [
+   "Hours automated",
+   "AI accuracy rates",
+   "adoption by teams",
+   "cost per transaction processed"
+  ],
+  "ai_support": null,
+  "model_tier": "opus"
+ },
+ {
+  "id": 10,
+  "slug": "product-marketing-manager",
+  "title": "Product Marketing Manager (Accounting & Financial Services)",
+  "department": "Marketing",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Turns services into clear offers, positioning and sales tools for each ICP and country.",
+  "responsibilities": [
+   "Define ICPs and personas (SMBs, startups, CPA firms outsourcing, e-commerce, real estate, nonprofits, funds)",
+   "Positioning and messaging",
+   "Service packaging and pricing pages",
+   "Competitor battlecards",
+   "Launch new services and countries",
+   "Sales enablement content"
+  ],
+  "technical_skills": [
+   "Market research",
+   "Positioning frameworks",
+   "Pricing and packaging",
+   "Competitor analysis",
+   "Deep understanding of bookkeeping, tax, payroll, CFO and fund services",
+   "Country differences (US, UK, Canada, Australia, UAE, EU)"
+  ],
+  "soft_skills": [
+   "Clear writing",
+   "customer empathy",
+   "cross-team collaboration"
+  ],
+  "tools": [
+   "HubSpot",
+   "Gong",
+   "Notion/Confluence",
+   "Canva",
+   "survey tools (Typeform)"
+  ],
+  "qualifications": "Degree in marketing/business; 5+ years product marketing in B2B services, SaaS or fintech; accounting knowledge a strong plus",
+  "hiring_assessment": "Write a one-page positioning for 'white-label bookkeeping for US CPA firms'; build a battlecard against a named competitor type",
+  "kpis": [
+   "Win rate on competitive deals",
+   "sales content usage",
+   "launch pipeline",
+   "conversion of pricing page"
+  ],
+  "ai_support": "product-marketing, pricing, competitors skills; competitive-intelligence (sales plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 11,
+  "slug": "content-marketing-manager",
+  "title": "Content Marketing Manager",
+  "department": "Marketing",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Owns the content engine that builds authority and organic pipeline.",
+  "responsibilities": [
+   "Content strategy and calendar",
+   "Blogs, guides, tax calendars, checklists, case studies, newsletters",
+   "Repurpose content across channels",
+   "Manage writers and subject-matter experts",
+   "Keep content technically accurate and up to date"
+  ],
+  "technical_skills": [
+   "Content strategy",
+   "SEO writing",
+   "Editorial management",
+   "Financial and tax topic knowledge",
+   "Content distribution"
+  ],
+  "soft_skills": [
+   "Editorial judgment",
+   "project management",
+   "curiosity"
+  ],
+  "tools": [
+   "WordPress/Webflow",
+   "Semrush/Ahrefs",
+   "Grammarly",
+   "Notion",
+   "Canva"
+  ],
+  "qualifications": "Degree in marketing, journalism or communications; 5+ years B2B content, finance/accounting niche preferred",
+  "hiring_assessment": "Outline a pillar guide 'Sales tax nexus for US e-commerce sellers'; edit a flawed article",
+  "kpis": [
+   "Organic traffic",
+   "content-sourced leads",
+   "publishing cadence",
+   "rankings for target keywords"
+  ],
+  "ai_support": "content-strategy, copywriting skills; marketing-content-creator agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 12,
+  "slug": "financial-content-writer",
+  "title": "Financial Content Writer / Technical Writer",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 11,
+  "reports_to_label": "Content Marketing Manager",
+  "purpose": "Writes accurate, readable content on accounting, tax and finance for business owners and accountants.",
+  "responsibilities": [
+   "Write blogs, guides, whitepapers, case studies, emails and web pages",
+   "Interview in-house experts",
+   "Update content for tax-law changes",
+   "Write country-specific versions"
+  ],
+  "technical_skills": [
+   "Accounting and tax literacy (GAAP, IFRS, VAT, sales tax, payroll)",
+   "SEO writing",
+   "Plain-English explanation of technical topics",
+   "Citation and fact-checking"
+  ],
+  "soft_skills": [
+   "Attention to detail",
+   "research",
+   "meeting deadlines"
+  ],
+  "tools": [
+   "Google Docs",
+   "Grammarly",
+   "Surfer/Clearscope",
+   "AI writing assistants with fact-checking"
+  ],
+  "qualifications": "Degree in accounting, finance, journalism or English; portfolio of finance writing; AAT/ACCA part-qualified a plus",
+  "hiring_assessment": "Paid test article on 'Making Tax Digital for Income Tax: what sole traders must do'; fact-check exercise",
+  "kpis": [
+   "Articles published",
+   "organic traffic per article",
+   "accuracy (zero factual corrections)"
+  ],
+  "ai_support": "copywriting, copy-editing skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 13,
+  "slug": "seo-ai-search-specialist",
+  "title": "SEO & AI Search (AEO/GEO) Specialist",
+  "department": "Marketing",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Makes the firm easy to find on Google and in AI assistants such as ChatGPT, Gemini and Perplexity.",
+  "responsibilities": [
+   "Technical SEO audits",
+   "Keyword research by country",
+   "On-page optimisation",
+   "Local SEO (Google Business Profile)",
+   "Schema markup",
+   "Link building and directory listings (Clutch, GoodFirms, QuickBooks ProAdvisor and Xero Advisor directories)",
+   "Optimise content to be cited by AI assistants",
+   "Track rankings and AI mentions"
+  ],
+  "technical_skills": [
+   "Technical SEO",
+   "Keyword research",
+   "International SEO (hreflang, country pages)",
+   "Structured data",
+   "Link building",
+   "Answer-engine optimisation",
+   "Analytics"
+  ],
+  "soft_skills": [
+   "Analytical",
+   "patient",
+   "experiment-driven"
+  ],
+  "tools": [
+   "Google Search Console",
+   "GA4",
+   "Semrush/Ahrefs",
+   "Screaming Frog",
+   "Bing Webmaster Tools",
+   "AI visibility trackers"
+  ],
+  "qualifications": "Degree any discipline; 3+ years SEO; Google Analytics certification",
+  "hiring_assessment": "Audit our website and list the top ten fixes; keyword plan for 'outsourced bookkeeping UK'",
+  "kpis": [
+   "Organic sessions",
+   "rankings top 3",
+   "organic leads",
+   "AI assistant citations",
+   "domain authority"
+  ],
+  "ai_support": "seo-audit, ai-seo, programmatic-seo, schema skills; marketing-seo-specialist, marketing-ai-citation-strategist agents",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 14,
+  "slug": "paid-media-specialist",
+  "title": "Paid Media / Performance Marketing Specialist",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Generates efficient leads from paid channels.",
+  "responsibilities": [
+   "Plan and run Google Ads, LinkedIn Ads, Meta and Microsoft Ads",
+   "Audience targeting by country and job title",
+   "Landing page and ad testing",
+   "Retargeting",
+   "Budget pacing",
+   "Conversion tracking",
+   "Weekly reporting"
+  ],
+  "technical_skills": [
+   "Search and paid social campaign management",
+   "Bidding strategies",
+   "Conversion tracking (GA4, GTM, offline conversions from CRM)",
+   "A/B testing",
+   "Financial-services ad policies"
+  ],
+  "soft_skills": [
+   "Numbers-driven",
+   "fast learner",
+   "accountable for spend"
+  ],
+  "tools": [
+   "Google Ads",
+   "LinkedIn Campaign Manager",
+   "Meta Ads Manager",
+   "Google Tag Manager",
+   "Looker Studio"
+  ],
+  "qualifications": "3+ years paid media in B2B; Google Ads and LinkedIn Marketing certifications",
+  "hiring_assessment": "Restructure a sample Google Ads account; build a LinkedIn campaign for CFOs in Canada with a $2k budget",
+  "kpis": [
+   "Cost per lead",
+   "cost per SQL",
+   "ROAS",
+   "conversion rate",
+   "spend vs budget"
+  ],
+  "ai_support": "ads, ad-creative skills; paid-media agents",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 15,
+  "slug": "social-media-linkedin-manager",
+  "title": "Social Media & LinkedIn Manager",
+  "department": "Marketing",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Builds visibility and trust on LinkedIn and other relevant social channels.",
+  "responsibilities": [
+   "Manage company and leadership LinkedIn profiles",
+   "Content calendar",
+   "Posts, carousels, short videos",
+   "Employee advocacy",
+   "Community engagement",
+   "Social listening",
+   "LinkedIn newsletters and live events"
+  ],
+  "technical_skills": [
+   "LinkedIn strategy and algorithms",
+   "Personal-brand ghostwriting for executives",
+   "Short-form video",
+   "Social analytics"
+  ],
+  "soft_skills": [
+   "Creativity",
+   "consistency",
+   "good judgment on tone"
+  ],
+  "tools": [
+   "LinkedIn",
+   "Buffer/Hootsuite/Sprout Social",
+   "Canva",
+   "CapCut",
+   "Taplio or Shield analytics"
+  ],
+  "qualifications": "2+ years managing B2B social; portfolio",
+  "hiring_assessment": "Write five LinkedIn posts for our CEO about tax-season lessons; propose a 30-day calendar",
+  "kpis": [
+   "Follower growth",
+   "engagement rate",
+   "profile visits",
+   "inbound leads from social"
+  ],
+  "ai_support": "social skill; marketing-linkedin-content-creator, marketing-social-media-strategist agents",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 16,
+  "slug": "email-marketing-automation-specialist",
+  "title": "Email & Marketing Automation Specialist",
+  "department": "Marketing",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 17,
+  "reports_to_label": "Marketing Ops Manager",
+  "purpose": "Nurtures leads and clients with timely, compliant, personalised email.",
+  "responsibilities": [
+   "Build nurture sequences, newsletters and tax-deadline reminders",
+   "Lead scoring",
+   "Workflows",
+   "List hygiene",
+   "Segmentation by country and service",
+   "Deliverability",
+   "Consent management"
+  ],
+  "technical_skills": [
+   "Marketing automation",
+   "Email copywriting",
+   "Segmentation",
+   "Deliverability (SPF, DKIM, DMARC)",
+   "Consent law (GDPR, PECR, CAN-SPAM, CASL, Spam Act)"
+  ],
+  "soft_skills": [
+   "Detail-oriented",
+   "organised",
+   "analytical"
+  ],
+  "tools": [
+   "HubSpot/ActiveCampaign/Brevo/Mailchimp",
+   "Litmus",
+   "Zapier"
+  ],
+  "qualifications": "2+ years email marketing; HubSpot certifications",
+  "hiring_assessment": "Design a 6-email nurture for UK startups; diagnose a low-deliverability scenario",
+  "kpis": [
+   "Open and click rates",
+   "MQLs from nurture",
+   "unsubscribe and spam rates",
+   "revenue influenced"
+  ],
+  "ai_support": "emails, onboarding skills; marketing-email-strategist agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 17,
+  "slug": "mops-manager",
+  "title": "Marketing Operations (MOps) Manager",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Runs the marketing tech stack, data and reporting.",
+  "responsibilities": [
+   "Own CRM and automation setup",
+   "Lead routing and scoring",
+   "Attribution",
+   "Dashboards",
+   "Data quality",
+   "Tool integrations",
+   "Campaign tracking (UTMs)",
+   "Compliance with consent rules"
+  ],
+  "technical_skills": [
+   "CRM administration",
+   "Marketing attribution",
+   "Data management",
+   "Integrations",
+   "Reporting"
+  ],
+  "soft_skills": [
+   "Systems thinking",
+   "precision",
+   "collaboration with sales ops"
+  ],
+  "tools": [
+   "HubSpot/Salesforce",
+   "Zapier/Make",
+   "GA4",
+   "Looker Studio/Power BI",
+   "Clay"
+  ],
+  "qualifications": "3+ years marketing ops; HubSpot or Salesforce admin certification",
+  "hiring_assessment": "Design lead scoring for our ICPs; fix a broken attribution report",
+  "kpis": [
+   "Data accuracy",
+   "lead response time",
+   "dashboard adoption",
+   "attribution coverage"
+  ],
+  "ai_support": "revops, analytics, attribution skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 18,
+  "slug": "marketing-analyst",
+  "title": "Marketing Analyst",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 17,
+  "reports_to_label": "MOps Manager",
+  "purpose": "Turns marketing data into decisions.",
+  "responsibilities": [
+   "Channel performance analysis",
+   "Funnel conversion analysis",
+   "CAC and LTV by segment",
+   "Experiment design and readouts",
+   "Monthly marketing report"
+  ],
+  "technical_skills": [
+   "Analytics",
+   "SQL",
+   "Spreadsheets",
+   "Statistics for A/B tests",
+   "Data visualisation"
+  ],
+  "soft_skills": [
+   "Curiosity",
+   "clear storytelling with data"
+  ],
+  "tools": [
+   "GA4",
+   "BigQuery",
+   "Excel",
+   "Power BI/Looker Studio",
+   "HubSpot reports"
+  ],
+  "qualifications": "Degree in analytics, economics or statistics; 2+ years",
+  "hiring_assessment": "Analyse a sample funnel dataset and recommend budget shifts",
+  "kpis": [
+   "Report accuracy and timeliness",
+   "insights adopted",
+   "budget efficiency gains"
+  ],
+  "ai_support": "analytics, ab-testing skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 19,
+  "slug": "brand-creative-manager",
+  "title": "Brand & Creative Manager",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Keeps the brand consistent, premium and trustworthy across every touchpoint.",
+  "responsibilities": [
+   "Brand guidelines",
+   "Creative direction for campaigns, website, decks and events",
+   "Manage designers and agencies",
+   "Brand reviews"
+  ],
+  "technical_skills": [
+   "Brand strategy",
+   "Art direction",
+   "Typography and layout",
+   "Presentation design"
+  ],
+  "soft_skills": [
+   "Taste",
+   "feedback skills",
+   "collaboration"
+  ],
+  "tools": [
+   "Adobe Creative Cloud",
+   "Figma",
+   "Canva for Teams"
+  ],
+  "qualifications": "Degree in design or marketing; 5+ years; strong portfolio",
+  "hiring_assessment": "Critique and redesign a services one-pager",
+  "kpis": [
+   "Brand consistency audits",
+   "creative turnaround time",
+   "campaign performance"
+  ],
+  "ai_support": "brand-review skill (marketing plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 20,
+  "slug": "graphic-designer",
+  "title": "Graphic Designer",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 19,
+  "reports_to_label": "Brand & Creative Manager",
+  "purpose": "Produces visual assets for web, social, ads, sales and events.",
+  "responsibilities": [
+   "Social graphics",
+   "Ad creatives",
+   "Infographics explaining tax and finance",
+   "Proposals and decks",
+   "E-books",
+   "Event materials"
+  ],
+  "technical_skills": [
+   "Graphic design",
+   "Data visualisation",
+   "Layout",
+   "Basic motion graphics"
+  ],
+  "soft_skills": [
+   "Speed",
+   "attention to detail",
+   "taking feedback"
+  ],
+  "tools": [
+   "Figma",
+   "Adobe Illustrator/Photoshop/InDesign",
+   "Canva"
+  ],
+  "qualifications": "Diploma/degree in design; portfolio",
+  "hiring_assessment": "Design an infographic on 'UK VAT thresholds and deadlines'",
+  "kpis": [
+   "Assets delivered on time",
+   "revision rounds",
+   "creative performance"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 21,
+  "slug": "video-producer-editor",
+  "title": "Video Producer & Editor",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 19,
+  "reports_to_label": "Brand & Creative Manager",
+  "purpose": "Creates video that builds trust: explainers, testimonials, webinars and short-form clips.",
+  "responsibilities": [
+   "Script, shoot and edit videos",
+   "Client testimonial videos",
+   "Webinar recordings into clips",
+   "YouTube channel management",
+   "Captions and subtitles for global audiences"
+  ],
+  "technical_skills": [
+   "Video production and editing",
+   "Motion graphics",
+   "Scripting",
+   "YouTube SEO"
+  ],
+  "soft_skills": [
+   "Creativity",
+   "storytelling",
+   "organisation"
+  ],
+  "tools": [
+   "Premiere Pro/DaVinci Resolve",
+   "After Effects",
+   "CapCut",
+   "Descript",
+   "Riverside"
+  ],
+  "qualifications": "Portfolio; 2+ years",
+  "hiring_assessment": "Edit a 30-minute webinar into three 60-second clips",
+  "kpis": [
+   "Videos published",
+   "watch time",
+   "video-assisted conversions"
+  ],
+  "ai_support": "video skill; marketing-short-video-editing-coach agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 22,
+  "slug": "web-developer-cro-specialist",
+  "title": "Web Developer & Conversion (CRO) Specialist",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 17,
+  "reports_to_label": "MOps Manager",
+  "purpose": "Keeps the website fast, secure and converting visitors into leads.",
+  "responsibilities": [
+   "Build and maintain website and landing pages",
+   "Country sub-sites",
+   "Forms and CRM integration",
+   "Speed and accessibility",
+   "A/B testing",
+   "Booking and quote calculators"
+  ],
+  "technical_skills": [
+   "WordPress/Webflow",
+   "HTML/CSS/JS",
+   "Conversion rate optimisation",
+   "Accessibility (WCAG)",
+   "Site security"
+  ],
+  "soft_skills": [
+   "Problem solving",
+   "user empathy"
+  ],
+  "tools": [
+   "Webflow/WordPress",
+   "Hotjar/Microsoft Clarity",
+   "VWO",
+   "Calendly/HubSpot meetings"
+  ],
+  "qualifications": "2+ years web development; CRO portfolio",
+  "hiring_assessment": "Build a landing page with a pricing calculator; propose three tests for the contact page",
+  "kpis": [
+   "Site conversion rate",
+   "page speed scores",
+   "uptime",
+   "tests run per month"
+  ],
+  "ai_support": "cro, signup, popups, ab-testing skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 23,
+  "slug": "events-webinar-manager",
+  "title": "Events & Webinar Manager",
+  "department": "Marketing",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Runs webinars, conferences and roundtables that create pipeline.",
+  "responsibilities": [
+   "Plan webinars with partners (software vendors, banks, CPA networks)",
+   "Manage trade shows such as AICPA ENGAGE, Accountex UK, QuickBooks Connect, Xerocon",
+   "Logistics and budgets",
+   "Follow-up campaigns with sales"
+  ],
+  "technical_skills": [
+   "Event management",
+   "Webinar production",
+   "Budgeting",
+   "Partner co-marketing"
+  ],
+  "soft_skills": [
+   "Organisation",
+   "negotiation",
+   "poise"
+  ],
+  "tools": [
+   "Zoom Webinars/ON24/Livestorm",
+   "HubSpot",
+   "Eventbrite"
+  ],
+  "qualifications": "3+ years B2B events",
+  "hiring_assessment": "Plan a 6-month webinar calendar with two co-marketing partners",
+  "kpis": [
+   "Registrants and attendance rate",
+   "pipeline per event",
+   "cost per opportunity"
+  ],
+  "ai_support": "co-marketing, events skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 24,
+  "slug": "pr-communications-manager",
+  "title": "PR & Communications Manager",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Builds reputation through media, awards, thought leadership and crisis communication.",
+  "responsibilities": [
+   "Media relations in trade press (Accounting Today, AccountingWEB, CPA Practice Advisor)",
+   "Press releases",
+   "Awards entries",
+   "Executive speaking",
+   "Crisis communications plan"
+  ],
+  "technical_skills": [
+   "Media relations",
+   "Writing",
+   "Crisis comms",
+   "Reputation management"
+  ],
+  "soft_skills": [
+   "Relationship building",
+   "composure"
+  ],
+  "tools": [
+   "Muck Rack/Cision",
+   "Google Alerts",
+   "LinkedIn"
+  ],
+  "qualifications": "Degree in communications/journalism; 5+ years",
+  "hiring_assessment": "Draft a press release on opening a Canada office; crisis statement for a data incident",
+  "kpis": [
+   "Media mentions",
+   "share of voice",
+   "awards won",
+   "backlinks from press"
+  ],
+  "ai_support": "public-relations skill; marketing-pr-communications-manager agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 25,
+  "slug": "abm-manager",
+  "title": "Account-Based Marketing (ABM) Manager",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Wins large target accounts (mid-market companies, CPA firms, funds) with personalised campaigns.",
+  "responsibilities": [
+   "Select target account lists with sales",
+   "Personalised content and ads",
+   "Orchestrate multi-touch plays",
+   "Measure account engagement"
+  ],
+  "technical_skills": [
+   "ABM strategy",
+   "Intent data",
+   "Personalisation",
+   "Account-level analytics"
+  ],
+  "soft_skills": [
+   "Collaboration with sales",
+   "creativity"
+  ],
+  "tools": [
+   "6sense/Demandbase or LinkedIn ABM",
+   "Clay",
+   "HubSpot"
+  ],
+  "qualifications": "4+ years ABM or demand gen",
+  "hiring_assessment": "ABM plan for 25 US CPA firms with 20-100 staff",
+  "kpis": [
+   "Target account engagement",
+   "opportunities and revenue from target accounts"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 26,
+  "slug": "partner-channel-marketing-manager",
+  "title": "Partner & Channel Marketing Manager",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Grows leads through software vendors, banks, CPA networks and referral partners.",
+  "responsibilities": [
+   "Co-marketing with Xero, QuickBooks, Sage, NetSuite and fintech partners",
+   "Marketplace and directory listings",
+   "Partner enablement kits",
+   "Referral programmes"
+  ],
+  "technical_skills": [
+   "Partner marketing",
+   "Programme design",
+   "Co-branding"
+  ],
+  "soft_skills": [
+   "Relationship building",
+   "organisation"
+  ],
+  "tools": [
+   "Partner portals",
+   "PartnerStack",
+   "HubSpot"
+  ],
+  "qualifications": "4+ years partner or channel marketing",
+  "hiring_assessment": "Design a referral programme for independent CPA firms",
+  "kpis": [
+   "Partner-sourced pipeline",
+   "active partners",
+   "co-marketing campaigns run"
+  ],
+  "ai_support": "co-marketing, referrals skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 27,
+  "slug": "regional-localisation-marketing-manager",
+  "title": "Regional / Localisation Marketing Manager",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Adapts marketing to each country's language, regulations, culture and buying habits.",
+  "responsibilities": [
+   "Localise website and content (US vs UK English, terminology such as 'sales tax' vs 'VAT')",
+   "Country campaigns",
+   "Local events and directories",
+   "Local compliance checks"
+  ],
+  "technical_skills": [
+   "Localisation",
+   "Regional market knowledge",
+   "Multilingual content (e.g. Arabic, French, German, Spanish as needed)"
+  ],
+  "soft_skills": [
+   "Cultural intelligence",
+   "adaptability"
+  ],
+  "tools": [
+   "Translation management (Lokalise, DeepL Pro)",
+   "HubSpot"
+  ],
+  "qualifications": "4+ years regional marketing; fluency in target languages",
+  "hiring_assessment": "Localise our US homepage for Australia",
+  "kpis": [
+   "Pipeline by region",
+   "localised content shipped",
+   "regional cost per lead"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 28,
+  "slug": "community-client-advocacy-manager",
+  "title": "Community & Client Advocacy Manager",
+  "department": "Marketing",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 4,
+  "reports_to_label": "CMO",
+  "purpose": "Turns happy clients into reviews, case studies, referrals and a community.",
+  "responsibilities": [
+   "Collect testimonials and reviews (Google, Clutch, Trustpilot)",
+   "Case studies",
+   "Referral campaigns",
+   "Client community and events",
+   "Advisory board"
+  ],
+  "technical_skills": [
+   "Community building",
+   "Advocacy programmes",
+   "Interviewing"
+  ],
+  "soft_skills": [
+   "Warmth",
+   "persistence"
+  ],
+  "tools": [
+   "Clutch/G2/Trustpilot",
+   "Google Business Profile",
+   "HubSpot"
+  ],
+  "qualifications": "3+ years community or customer marketing",
+  "hiring_assessment": "Plan to get 50 new reviews in a quarter",
+  "kpis": [
+   "Reviews and rating",
+   "case studies published",
+   "referral revenue"
+  ],
+  "ai_support": "referrals skill; customer-voice (sales plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 29,
+  "slug": "vp-sales",
+  "title": "VP / Head of Sales",
+  "department": "Sales & Business Development",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 3,
+  "reports_to_label": "CRO / CEO",
+  "purpose": "Builds and leads the sales team to hit new-business targets.",
+  "responsibilities": [
+   "Hire and coach sellers",
+   "Define sales process and stages",
+   "Set quotas",
+   "Run pipeline and forecast reviews",
+   "Close strategic deals",
+   "Align with marketing on lead quality"
+  ],
+  "technical_skills": [
+   "Consultative B2B sales",
+   "Sales methodology (MEDDICC, SPIN, Challenger, Sandler)",
+   "Pipeline management",
+   "Forecasting",
+   "Pricing and negotiation of professional services",
+   "Contract terms (SLAs, liability caps, data processing agreements)"
+  ],
+  "soft_skills": [
+   "Coaching",
+   "resilience",
+   "executive presence",
+   "integrity"
+  ],
+  "tools": [
+   "Salesforce/HubSpot",
+   "Gong/Fireflies",
+   "LinkedIn Sales Navigator",
+   "PandaDoc/DocuSign"
+  ],
+  "qualifications": "Degree; 8+ years B2B sales with 3+ managing, ideally accounting/BPO/fintech",
+  "hiring_assessment": "Mock discovery and closing call with a US CPA firm; build a sales process document",
+  "kpis": [
+   "New revenue vs quota",
+   "win rate",
+   "average deal size",
+   "sales cycle length",
+   "rep ramp time"
+  ],
+  "ai_support": "pipeline-review, forecast, deal-review skills (sales plugin); sales-coach agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 30,
+  "slug": "regional-sales-director",
+  "title": "Regional Sales Director (North America / UK-Europe / APAC / Middle East)",
+  "department": "Sales & Business Development",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Owns revenue in one region and adapts the playbook to local buyers.",
+  "responsibilities": [
+   "Regional sales plan",
+   "Local partnerships",
+   "Hire and lead regional sellers",
+   "Meet key clients in person",
+   "Local pricing and contract nuances"
+  ],
+  "technical_skills": [
+   "Regional market and regulatory knowledge (e.g. IRS/CRA/HMRC/ATO/FTA basics)",
+   "Local business culture",
+   "Enterprise selling"
+  ],
+  "soft_skills": [
+   "Cultural intelligence",
+   "leadership",
+   "travel readiness"
+  ],
+  "tools": [
+   "CRM",
+   "Sales Navigator",
+   "Gong"
+  ],
+  "qualifications": "8+ years selling in that region",
+  "hiring_assessment": "Present a 12-month regional entry plan",
+  "kpis": [
+   "Regional revenue",
+   "pipeline coverage 3x",
+   "regional win rate"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 31,
+  "slug": "sdr-inbound",
+  "title": "Sales Development Representative (SDR) - Inbound",
+  "department": "Sales & Business Development",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Responds fast to inbound leads, qualifies them and books meetings.",
+  "responsibilities": [
+   "Respond to web leads within 5 minutes during business hours",
+   "Qualify using BANT/ICP fit",
+   "Book discovery calls",
+   "Nurture not-ready leads",
+   "Update CRM"
+  ],
+  "technical_skills": [
+   "Qualification frameworks",
+   "Discovery questions",
+   "Basic accounting service knowledge",
+   "CRM discipline",
+   "Writing clear emails"
+  ],
+  "soft_skills": [
+   "Energy",
+   "listening",
+   "resilience",
+   "time management"
+  ],
+  "tools": [
+   "HubSpot/Salesforce",
+   "Calendly/Chili Piper",
+   "Aircall/Dialpad",
+   "Gong"
+  ],
+  "qualifications": "Degree any field; 0-2 years; strong spoken and written English",
+  "hiring_assessment": "Role-play an inbound call from a UK e-commerce founder; write a follow-up email",
+  "kpis": [
+   "Speed to lead",
+   "meetings booked",
+   "qualified-meeting rate",
+   "lead-to-meeting conversion"
+  ],
+  "ai_support": "lead-triage, route-lead skills (sales plugin)",
+  "model_tier": "haiku"
+ },
+ {
+  "id": 32,
+  "slug": "bdr-outbound",
+  "title": "Business Development Representative (BDR) - Outbound",
+  "department": "Sales & Business Development",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Creates new opportunities through personalised outbound.",
+  "responsibilities": [
+   "Research target accounts",
+   "Personalised multichannel sequences (email, LinkedIn, phone)",
+   "Book meetings",
+   "Handle first objections",
+   "Follow anti-spam and calling rules"
+  ],
+  "technical_skills": [
+   "Prospecting",
+   "Cold email and cold calling",
+   "LinkedIn social selling",
+   "Objection handling",
+   "Compliance (CAN-SPAM, GDPR/PECR, CASL, TCPA, Australian Spam Act, Do Not Call registries)"
+  ],
+  "soft_skills": [
+   "Persistence",
+   "curiosity",
+   "coachability"
+  ],
+  "tools": [
+   "Sales Navigator",
+   "Apollo/ZoomInfo/Lusha",
+   "Clay",
+   "Instantly/Outreach/Salesloft",
+   "HubSpot"
+  ],
+  "qualifications": "0-3 years; outbound experience preferred",
+  "hiring_assessment": "Write a 4-step sequence for Australian construction companies; live cold-call role-play",
+  "kpis": [
+   "Meetings booked",
+   "reply and positive-reply rates",
+   "pipeline generated",
+   "activity quality"
+  ],
+  "ai_support": "prospecting, cold-email skills; draft-outreach (sales plugin); sales-outbound-strategist agent",
+  "model_tier": "haiku"
+ },
+ {
+  "id": 33,
+  "slug": "lead-research-specialist",
+  "title": "Lead Research & Data Specialist",
+  "department": "Sales & Business Development",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 40,
+  "reports_to_label": "Sales Ops Manager",
+  "purpose": "Builds accurate, compliant lead lists so sellers spend time selling.",
+  "responsibilities": [
+   "Build account and contact lists by ICP",
+   "Enrich and verify emails and phones",
+   "Research trigger events (funding, hiring, expansion, new regulations)",
+   "Maintain data hygiene"
+  ],
+  "technical_skills": [
+   "Data research",
+   "Boolean search",
+   "Enrichment tools",
+   "Data privacy rules for B2B data"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "patience",
+   "organisation"
+  ],
+  "tools": [
+   "Sales Navigator",
+   "Apollo",
+   "Clay",
+   "ZoomInfo",
+   "NeverBounce/ZeroBounce",
+   "Excel"
+  ],
+  "qualifications": "1+ year research or data role",
+  "hiring_assessment": "Build a 100-row verified list of US dental practices with 10-50 staff",
+  "kpis": [
+   "List accuracy (bounce < 3%)",
+   "records delivered",
+   "data freshness"
+  ],
+  "ai_support": "account-research skill (sales plugin)",
+  "model_tier": "haiku"
+ },
+ {
+  "id": 34,
+  "slug": "account-executive",
+  "title": "Account Executive (SMB & Mid-Market)",
+  "department": "Sales & Business Development",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Runs the sales cycle from discovery to signed engagement letter.",
+  "responsibilities": [
+   "Discovery calls",
+   "Needs analysis (books, tax, payroll, systems, pain points)",
+   "Scope and price engagements",
+   "Proposals",
+   "Handle objections (trust, security, offshore concerns, price)",
+   "Negotiate and close",
+   "Hand over to onboarding"
+  ],
+  "technical_skills": [
+   "Consultative selling",
+   "Accounting and tax service knowledge",
+   "Scoping and pricing (fixed fee, hourly, retainers)",
+   "Proposal writing",
+   "Negotiation",
+   "Understanding of engagement letters and data processing terms"
+  ],
+  "soft_skills": [
+   "Listening",
+   "credibility",
+   "persuasion",
+   "follow-through"
+  ],
+  "tools": [
+   "HubSpot/Salesforce",
+   "Gong",
+   "PandaDoc/Proposify/Ignition",
+   "DocuSign"
+  ],
+  "qualifications": "3+ years closing B2B services; accounting background is a plus",
+  "hiring_assessment": "Full mock sales cycle with a case brief; price a bookkeeping + payroll engagement",
+  "kpis": [
+   "Revenue closed",
+   "win rate",
+   "average contract value",
+   "forecast accuracy",
+   "sales cycle length"
+  ],
+  "ai_support": "call-prep, call-summary, handle-objection, close-plan skills (sales plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 35,
+  "slug": "enterprise-account-executive",
+  "title": "Enterprise Account Executive",
+  "department": "Sales & Business Development",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Wins large, complex deals: multi-entity groups, mid-size CPA firms, funds and corporates.",
+  "responsibilities": [
+   "Multi-stakeholder selling (CFO, controller, IT, procurement, legal)",
+   "Security questionnaires",
+   "RFPs",
+   "Pilots",
+   "MSAs and SOWs",
+   "Long-cycle deal management"
+  ],
+  "technical_skills": [
+   "Enterprise sales",
+   "MEDDICC",
+   "Procurement processes",
+   "Security and compliance selling (SOC 2, ISO 27001, GDPR DPAs)",
+   "Commercial negotiation"
+  ],
+  "soft_skills": [
+   "Strategic thinking",
+   "patience",
+   "executive presence"
+  ],
+  "tools": [
+   "Salesforce",
+   "Gong",
+   "Sales Navigator",
+   "LinkedIn"
+  ],
+  "qualifications": "6+ years enterprise services sales",
+  "hiring_assessment": "Present a close plan for a 7-stakeholder deal",
+  "kpis": [
+   "Enterprise revenue",
+   "deal size",
+   "win rate",
+   "pipeline coverage"
+  ],
+  "ai_support": "stakeholder-map, deal-signals skills; sales-deal-strategist agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 36,
+  "slug": "solutions-consultant",
+  "title": "Solutions Consultant / Pre-Sales Accountant",
+  "department": "Sales & Business Development",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales / Head of Accounting",
+  "purpose": "The technical expert in sales: proves we can do the work.",
+  "responsibilities": [
+   "Join discovery calls",
+   "Assess client books, systems and complexity",
+   "Design the service solution",
+   "Estimate effort",
+   "Answer technical accounting and tax questions",
+   "Demos of reporting and portal",
+   "Transition plans"
+  ],
+  "technical_skills": [
+   "Strong accounting knowledge (US GAAP, IFRS, FRS 102)",
+   "Tax basics per country",
+   "Accounting software ecosystems",
+   "Process mapping",
+   "Effort estimation"
+  ],
+  "soft_skills": [
+   "Explaining technical topics simply",
+   "credibility"
+  ],
+  "tools": [
+   "QuickBooks, Xero, NetSuite, Sage",
+   "Excel",
+   "Visio/Lucidchart"
+  ],
+  "qualifications": "CA/CPA/ACCA or part-qualified; 4+ years in accounting with client-facing experience",
+  "hiring_assessment": "Review a sample client trial balance and scope the clean-up; mock technical Q&A",
+  "kpis": [
+   "Technical win rate",
+   "scoping accuracy (estimated vs actual hours)",
+   "deals supported"
+  ],
+  "ai_support": "sales-engineer agent; create-an-asset skill",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 37,
+  "slug": "proposal-rfp-manager",
+  "title": "Proposal, RFP & Bid Manager",
+  "department": "Sales & Business Development",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Produces winning proposals, RFP responses and security questionnaires fast.",
+  "responsibilities": [
+   "Proposal templates",
+   "RFP and tender responses",
+   "Security and due-diligence questionnaires",
+   "Pricing schedules",
+   "Content library of approved answers"
+  ],
+  "technical_skills": [
+   "Proposal writing",
+   "Bid management",
+   "Compliance matrices",
+   "Knowledge of SOC 2/ISO 27001 controls for answers"
+  ],
+  "soft_skills": [
+   "Organisation",
+   "writing",
+   "deadline focus"
+  ],
+  "tools": [
+   "Loopio/RFPIO/Responsive",
+   "PandaDoc",
+   "Microsoft Word"
+  ],
+  "qualifications": "3+ years bid or proposal management; APMP certification a plus",
+  "hiring_assessment": "Answer ten sample RFP questions and a security questionnaire excerpt",
+  "kpis": [
+   "Proposal turnaround time",
+   "RFP win rate",
+   "content library freshness"
+  ],
+  "ai_support": "sales-proposal-strategist agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 38,
+  "slug": "partnerships-manager",
+  "title": "Partnerships & Alliances Manager (CPA firms, software, banks)",
+  "department": "Sales & Business Development",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 3,
+  "reports_to_label": "CRO / VP Sales",
+  "purpose": "Builds partner channels: white-label work for CPA firms, software vendor partnerships and referral alliances.",
+  "responsibilities": [
+   "Recruit and manage CPA/accounting firm partners for outsourced and white-label work",
+   "Join Xero/QuickBooks/Sage/NetSuite partner programmes",
+   "Bank and fintech referral deals",
+   "Partner agreements",
+   "Joint business plans"
+  ],
+  "technical_skills": [
+   "Partner programme design",
+   "Channel sales",
+   "Partner economics",
+   "Contract negotiation",
+   "Understanding of how CPA firms operate (busy season, capacity gaps, staffing shortages)"
+  ],
+  "soft_skills": [
+   "Relationship building",
+   "trust",
+   "negotiation"
+  ],
+  "tools": [
+   "PartnerStack/Crossbeam",
+   "CRM",
+   "Sales Navigator"
+  ],
+  "qualifications": "5+ years partnerships or channel sales",
+  "hiring_assessment": "Pitch our white-label offer to a mock CPA firm owner",
+  "kpis": [
+   "Partner-sourced revenue",
+   "active partners",
+   "partner retention"
+  ],
+  "ai_support": "co-marketing, referrals skills",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 39,
+  "slug": "sales-enablement-manager",
+  "title": "Sales Enablement Manager",
+  "department": "Sales & Business Development",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 29,
+  "reports_to_label": "VP Sales",
+  "purpose": "Makes every seller productive faster.",
+  "responsibilities": [
+   "Onboarding programme for sellers",
+   "Playbooks",
+   "Talk tracks",
+   "Objection library",
+   "Training on services and countries",
+   "Call coaching using recordings",
+   "Certification of reps"
+  ],
+  "technical_skills": [
+   "Instructional design",
+   "Sales methodology",
+   "Content management",
+   "Coaching"
+  ],
+  "soft_skills": [
+   "Teaching",
+   "patience",
+   "organisation"
+  ],
+  "tools": [
+   "Highspot/Seismic or Notion",
+   "Gong",
+   "LMS (TalentLMS)"
+  ],
+  "qualifications": "4+ years sales or enablement",
+  "hiring_assessment": "Design a 30-day onboarding plan for a new AE",
+  "kpis": [
+   "Ramp time",
+   "content usage",
+   "quota attainment across team"
+  ],
+  "ai_support": "sales-enablement skill; sales-coach agent",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 40,
+  "slug": "sales-ops-crm-admin",
+  "title": "Sales Operations & CRM Administrator",
+  "department": "Sales & Business Development",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 42,
+  "reports_to_label": "RevOps Manager",
+  "purpose": "Keeps the CRM clean and the sales engine running.",
+  "responsibilities": [
+   "CRM configuration",
+   "Pipelines and stages",
+   "Territory and lead routing",
+   "Reports and dashboards",
+   "Commission data",
+   "Tool administration",
+   "Data quality"
+  ],
+  "technical_skills": [
+   "CRM admin (HubSpot/Salesforce)",
+   "Reporting",
+   "Process automation",
+   "Data governance"
+  ],
+  "soft_skills": [
+   "Precision",
+   "service mindset"
+  ],
+  "tools": [
+   "HubSpot/Salesforce",
+   "Zapier",
+   "Excel",
+   "Clari"
+  ],
+  "qualifications": "Salesforce Administrator or HubSpot certifications; 2+ years",
+  "hiring_assessment": "Build a pipeline dashboard from sample data; fix duplicate records",
+  "kpis": [
+   "Data quality score",
+   "report accuracy",
+   "system adoption"
+  ],
+  "ai_support": "crm-hygiene-check, update-opportunity skills (sales plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 41,
+  "slug": "pricing-deal-desk-analyst",
+  "title": "Pricing & Deal Desk Analyst",
+  "department": "Sales & Business Development",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 3,
+  "reports_to_label": "CRO / CFO",
+  "purpose": "Keeps pricing consistent and profitable.",
+  "responsibilities": [
+   "Pricing models per service and country",
+   "Approve discounts",
+   "Margin checks on proposals",
+   "Price reviews",
+   "Currency and tax on invoices"
+  ],
+  "technical_skills": [
+   "Pricing strategy",
+   "Cost-to-serve modelling",
+   "Financial analysis"
+  ],
+  "soft_skills": [
+   "Firmness",
+   "analytical"
+  ],
+  "tools": [
+   "Excel",
+   "CPQ or Ignition",
+   "CRM"
+  ],
+  "qualifications": "3+ years pricing or FP&A",
+  "hiring_assessment": "Model margin for three proposal scenarios",
+  "kpis": [
+   "Average discount",
+   "deal margin",
+   "approval turnaround"
+  ],
+  "ai_support": "pricing skill",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 42,
+  "slug": "revops-manager",
+  "title": "Revenue Operations (RevOps) Manager",
+  "department": "Revenue Operations & Client Success",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 3,
+  "reports_to_label": "CRO",
+  "purpose": "Owns the end-to-end revenue process, data and systems.",
+  "responsibilities": [
+   "Design lead-to-cash process",
+   "Define funnel stages and SLAs between marketing, sales and delivery",
+   "Reporting and forecasting",
+   "Tool stack",
+   "Compensation calculations"
+  ],
+  "technical_skills": [
+   "RevOps",
+   "CRM architecture",
+   "Analytics",
+   "Process design",
+   "Integration of CRM with practice management and billing"
+  ],
+  "soft_skills": [
+   "Systems thinking",
+   "influence"
+  ],
+  "tools": [
+   "HubSpot/Salesforce",
+   "practice management",
+   "billing tools",
+   "Power BI"
+  ],
+  "qualifications": "5+ years sales/marketing ops",
+  "hiring_assessment": "Map our lead-to-cash process and find three leaks",
+  "kpis": [
+   "Funnel conversion rates",
+   "forecast accuracy",
+   "data quality"
+  ],
+  "ai_support": "revops skill; pipeline-review",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 43,
+  "slug": "client-onboarding-specialist",
+  "title": "Client Onboarding Specialist",
+  "department": "Revenue Operations & Client Success",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 45,
+  "reports_to_label": "Head of Client Success",
+  "purpose": "Makes the first 30-60 days smooth and secure.",
+  "responsibilities": [
+   "Run KYC/AML checks",
+   "Collect engagement letters and data consents (e.g. US Section 7216 consent for tax data)",
+   "Set up system access securely",
+   "Gather prior-year records",
+   "Kick-off meetings",
+   "Transition from previous accountant"
+  ],
+  "technical_skills": [
+   "Onboarding process",
+   "KYC/AML basics",
+   "Secure access setup",
+   "Accounting systems",
+   "Project coordination"
+  ],
+  "soft_skills": [
+   "Organisation",
+   "friendliness",
+   "follow-through"
+  ],
+  "tools": [
+   "Karbon/TaxDome/Canopy",
+   "client portal",
+   "KYC tool",
+   "DocuSign"
+  ],
+  "qualifications": "2+ years client onboarding or accounting operations",
+  "hiring_assessment": "Run a mock kick-off; build a checklist for onboarding a UK limited company",
+  "kpis": [
+   "Time to onboard",
+   "onboarding CSAT",
+   "early churn rate"
+  ],
+  "ai_support": "onboarding skill",
+  "model_tier": "haiku"
+ },
+ {
+  "id": 44,
+  "slug": "client-success-manager",
+  "title": "Client Success Manager (CSM)",
+  "department": "Revenue Operations & Client Success",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 45,
+  "reports_to_label": "Head of Client Success",
+  "purpose": "Owns client relationships after the sale: satisfaction, retention and growth.",
+  "responsibilities": [
+   "Regular check-ins and quarterly reviews",
+   "Monitor service health",
+   "Resolve escalations",
+   "Identify upsell (tax, payroll, CFO) opportunities",
+   "Renewals and price increases",
+   "Collect feedback"
+  ],
+  "technical_skills": [
+   "Account management",
+   "Basic accounting knowledge",
+   "Health scoring",
+   "Renewal and expansion selling"
+  ],
+  "soft_skills": [
+   "Empathy",
+   "problem solving",
+   "proactive communication"
+  ],
+  "tools": [
+   "HubSpot/Gainsight/ChurnZero",
+   "practice management",
+   "Zoom"
+  ],
+  "qualifications": "3+ years client success in services/SaaS; accounting exposure preferred",
+  "hiring_assessment": "Handle an angry client whose VAT return was late; plan a quarterly review",
+  "kpis": [
+   "Gross and net revenue retention",
+   "NPS/CSAT",
+   "expansion revenue",
+   "churn rate"
+  ],
+  "ai_support": "customer-health, renewal-radar, expansion-whitespace skills (sales plugin)",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 45,
+  "slug": "head-of-client-success",
+  "title": "Head of Client Success",
+  "department": "Revenue Operations & Client Success",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 3,
+  "reports_to_label": "CRO / COO",
+  "purpose": "Leads onboarding, success and support teams.",
+  "responsibilities": [
+   "Client success strategy",
+   "Retention programmes",
+   "Escalation management",
+   "Feedback loops into delivery",
+   "Team leadership"
+  ],
+  "technical_skills": [
+   "Client success leadership",
+   "Retention analytics",
+   "Service design"
+  ],
+  "soft_skills": [
+   "Leadership",
+   "diplomacy"
+  ],
+  "tools": [
+   "Gainsight/HubSpot",
+   "Power BI"
+  ],
+  "qualifications": "6+ years with 2+ leading teams",
+  "hiring_assessment": "Retention plan for a book with 12% annual churn",
+  "kpis": [
+   "Net revenue retention",
+   "churn",
+   "NPS"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 46,
+  "slug": "client-support-executive",
+  "title": "Client Support / Helpdesk Executive",
+  "department": "Revenue Operations & Client Success",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 45,
+  "reports_to_label": "Head of Client Success",
+  "purpose": "Answers client questions quickly across time zones.",
+  "responsibilities": [
+   "Handle tickets, chats and calls",
+   "Route accounting questions to the right team",
+   "Portal and document upload help",
+   "Track SLAs"
+  ],
+  "technical_skills": [
+   "Ticketing",
+   "Basic accounting and software knowledge",
+   "Written communication"
+  ],
+  "soft_skills": [
+   "Patience",
+   "clarity"
+  ],
+  "tools": [
+   "Zendesk/Freshdesk/HubSpot Service",
+   "client portal"
+  ],
+  "qualifications": "1+ year support; strong English",
+  "hiring_assessment": "Respond to five sample client tickets",
+  "kpis": [
+   "First response time",
+   "resolution time",
+   "CSAT"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 47,
+  "slug": "head-of-accounting",
+  "title": "Head of Accounting Services / Practice Director",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 2,
+  "reports_to_label": "COO / CEO",
+  "purpose": "Owns quality, profitability and growth of accounting delivery.",
+  "responsibilities": [
+   "Service design and standards",
+   "Team structure and hiring",
+   "Quality review policy",
+   "Technical escalations",
+   "Pricing input",
+   "Client relationships for key accounts",
+   "Methodology for each country"
+  ],
+  "technical_skills": [
+   "Expert accounting (US GAAP, IFRS, FRS 102/105, ASPE, AASB)",
+   "Multi-country compliance",
+   "Practice management",
+   "Review and sign-off"
+  ],
+  "soft_skills": [
+   "Leadership",
+   "judgment",
+   "client communication"
+  ],
+  "tools": [
+   "QuickBooks Online, Xero, Sage, NetSuite, Zoho Books, MYOB",
+   "practice management",
+   "Excel"
+  ],
+  "qualifications": "CA/CPA/ACCA/ICAEW; 12+ years incl. practice management",
+  "hiring_assessment": "Review a set of financial statements with planted errors; design a quality review checklist",
+  "kpis": [
+   "Gross margin",
+   "on-time delivery",
+   "error/rework rate",
+   "client retention",
+   "staff utilisation"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 48,
+  "slug": "engagement-manager",
+  "title": "Engagement / Client Service Manager (Accounting)",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting",
+  "purpose": "Manages a portfolio of clients and the team that serves them.",
+  "responsibilities": [
+   "Plan monthly work",
+   "Review deliverables",
+   "Client meetings",
+   "Scope changes and billing",
+   "Coach team",
+   "Resolve issues"
+  ],
+  "technical_skills": [
+   "Accounting review",
+   "Month-end close",
+   "Client management",
+   "Scope control"
+  ],
+  "soft_skills": [
+   "Leadership",
+   "communication",
+   "prioritisation"
+  ],
+  "tools": [
+   "Practice management",
+   "accounting software",
+   "Excel"
+  ],
+  "qualifications": "CA/CPA/ACCA; 7+ years with 2+ managing",
+  "hiring_assessment": "Review a month-end package and write client-ready commentary",
+  "kpis": [
+   "Portfolio margin",
+   "on-time %",
+   "client satisfaction",
+   "team development"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 49,
+  "slug": "accounting-team-lead",
+  "title": "Accounting Team Lead / Supervisor",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 48,
+  "reports_to_label": "Engagement Manager",
+  "purpose": "Leads a pod of accountants and bookkeepers and is the first reviewer.",
+  "responsibilities": [
+   "Allocate work",
+   "First-level review",
+   "Train juniors",
+   "Maintain checklists and SOPs",
+   "Track deadlines"
+  ],
+  "technical_skills": [
+   "Month-end close",
+   "Reconciliations",
+   "Journals",
+   "Review techniques",
+   "Software expertise"
+  ],
+  "soft_skills": [
+   "Coaching",
+   "organisation"
+  ],
+  "tools": [
+   "Accounting software",
+   "practice management",
+   "Excel"
+  ],
+  "qualifications": "Part/fully qualified (ACCA, CPA, CA Inter); 5+ years",
+  "hiring_assessment": "Review five reconciliations and find errors",
+  "kpis": [
+   "Review error-catch rate",
+   "deadlines met",
+   "team productivity"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 50,
+  "slug": "senior-accountant",
+  "title": "Senior Accountant",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 49,
+  "reports_to_label": "Team Lead",
+  "purpose": "Handles complex clients and prepares financial statements.",
+  "responsibilities": [
+   "Month-end and year-end close",
+   "Accruals, prepayments, deferred revenue",
+   "Fixed assets and depreciation",
+   "Financial statements",
+   "Management reports",
+   "Audit support",
+   "Review bookkeeper work"
+  ],
+  "technical_skills": [
+   "Full-cycle accounting",
+   "Revenue recognition (ASC 606/IFRS 15)",
+   "Leases (ASC 842/IFRS 16)",
+   "Consolidations basics",
+   "Advanced Excel"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "ownership",
+   "clear communication"
+  ],
+  "tools": [
+   "QuickBooks, Xero, NetSuite, Sage",
+   "Excel",
+   "Fathom/Spotlight reporting"
+  ],
+  "qualifications": "Degree in accounting; ACCA/CPA/CA (or part); 4+ years",
+  "hiring_assessment": "Practical test: close a month for a sample company; technical questions on revenue recognition",
+  "kpis": [
+   "On-time close",
+   "review findings",
+   "client queries resolved"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 51,
+  "slug": "staff-accountant",
+  "title": "Accountant / Staff Accountant",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 50,
+  "reports_to_label": "Senior Accountant",
+  "purpose": "Delivers day-to-day accounting for a group of clients.",
+  "responsibilities": [
+   "Bookkeeping review",
+   "Reconciliations",
+   "Journals",
+   "Sales tax/VAT workings",
+   "Management accounts",
+   "Client queries"
+  ],
+  "technical_skills": [
+   "Double-entry accounting",
+   "Reconciliations",
+   "VAT/GST/sales tax basics",
+   "Excel (pivot tables, XLOOKUP)"
+  ],
+  "soft_skills": [
+   "Diligence",
+   "learning attitude"
+  ],
+  "tools": [
+   "QuickBooks Online",
+   "Xero",
+   "Excel",
+   "Dext/Hubdoc"
+  ],
+  "qualifications": "Degree in commerce/accounting; QuickBooks and Xero certifications; 1-3 years",
+  "hiring_assessment": "Software practical: post and reconcile a month",
+  "kpis": [
+   "Accuracy",
+   "turnaround time",
+   "hours vs budget"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 52,
+  "slug": "bookkeeper",
+  "title": "Bookkeeper",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 51,
+  "reports_to_label": "Accountant",
+  "purpose": "Records transactions accurately and on time.",
+  "responsibilities": [
+   "Categorise bank and card transactions",
+   "Enter bills and invoices",
+   "Bank reconciliations",
+   "Receipt capture",
+   "Basic reports"
+  ],
+  "technical_skills": [
+   "Bookkeeping",
+   "Bank feeds and rules",
+   "Receipt automation",
+   "Chart of accounts"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "consistency",
+   "confidentiality"
+  ],
+  "tools": [
+   "QuickBooks Online",
+   "Xero",
+   "Zoho Books",
+   "Dext/Hubdoc/AutoEntry"
+  ],
+  "qualifications": "Commerce degree or AAT/bookkeeping certificate; QuickBooks ProAdvisor or Xero Advisor certified",
+  "hiring_assessment": "Timed test: categorise 100 transactions and reconcile",
+  "kpis": [
+   "Transactions processed",
+   "reconciliation completeness",
+   "error rate"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 53,
+  "slug": "ap-specialist",
+  "title": "Accounts Payable (AP) Specialist",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 49,
+  "reports_to_label": "Team Lead",
+  "purpose": "Manages client bills, vendor payments and controls.",
+  "responsibilities": [
+   "Bill entry and approvals",
+   "Payment runs",
+   "Vendor statements",
+   "1099 vendor data (US)",
+   "Expense claims",
+   "Duplicate-payment checks"
+  ],
+  "technical_skills": [
+   "AP process",
+   "Three-way match",
+   "Payment controls",
+   "1099/W-9 basics",
+   "Fraud red flags"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "integrity"
+  ],
+  "tools": [
+   "Bill.com, Ramp, Tipalti, Expensify",
+   "QuickBooks/Xero/NetSuite"
+  ],
+  "qualifications": "1-3 years AP",
+  "hiring_assessment": "Spot five problems in a sample AP batch",
+  "kpis": [
+   "On-time payments",
+   "exceptions",
+   "duplicate payments (zero)"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 54,
+  "slug": "ar-credit-control-specialist",
+  "title": "Accounts Receivable & Credit Control Specialist",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 49,
+  "reports_to_label": "Team Lead",
+  "purpose": "Gets clients' customers to pay on time.",
+  "responsibilities": [
+   "Invoicing",
+   "Cash application",
+   "Collections calls and emails",
+   "Aged debtor reports",
+   "Dispute resolution"
+  ],
+  "technical_skills": [
+   "AR process",
+   "Credit control",
+   "Collections etiquette by country",
+   "Cash application"
+  ],
+  "soft_skills": [
+   "Polite persistence",
+   "negotiation"
+  ],
+  "tools": [
+   "Chaser, Upflow, Gaviti",
+   "QuickBooks/Xero"
+  ],
+  "qualifications": "1-3 years AR/collections",
+  "hiring_assessment": "Collections call role-play; prioritise an aged debtor list",
+  "kpis": [
+   "DSO reduction",
+   "collection rate",
+   "disputes resolved"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 55,
+  "slug": "payroll-specialist",
+  "title": "Payroll Specialist (multi-country)",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting",
+  "purpose": "Runs accurate, compliant payroll for clients in each country.",
+  "responsibilities": [
+   "Process payroll",
+   "Statutory deductions and filings",
+   "Year-end forms",
+   "New hires and leavers",
+   "Pension/benefits",
+   "Payroll journals"
+  ],
+  "technical_skills": [
+   "US (federal/state withholding, 941, W-2, 1099-NEC)",
+   "UK (PAYE, RTI, NIC, auto-enrolment pensions, P60/P11D)",
+   "Canada (CPP, EI, T4, ROE)",
+   "Australia (STP Phase 2, PAYG withholding, superannuation)",
+   "UAE (WPS)",
+   "Payroll confidentiality"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "confidentiality",
+   "deadline discipline"
+  ],
+  "tools": [
+   "Gusto, ADP, Paychex, QuickBooks Payroll, BrightPay, Sage Payroll, Xero Payroll, KeyPay/Employment Hero, Wagepoint, Deel"
+  ],
+  "qualifications": "Payroll certification (APA CPP/FPC in US, CIPP in UK); 2+ years",
+  "hiring_assessment": "Calculate a payroll with overtime and deductions for two countries",
+  "kpis": [
+   "Payroll accuracy 99.9%",
+   "on-time filings",
+   "penalties (zero)"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 56,
+  "slug": "reconciliation-cleanup-specialist",
+  "title": "Reconciliation & Clean-up Specialist",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 49,
+  "reports_to_label": "Team Lead",
+  "purpose": "Fixes messy books and catch-up projects.",
+  "responsibilities": [
+   "Catch-up bookkeeping for prior periods",
+   "Investigate unreconciled balances",
+   "Clean up opening balances and chart of accounts",
+   "Prepare books for tax or audit"
+  ],
+  "technical_skills": [
+   "Forensic-style investigation",
+   "Reconciliation",
+   "Adjusting entries"
+  ],
+  "soft_skills": [
+   "Patience",
+   "detective mindset"
+  ],
+  "tools": [
+   "QuickBooks/Xero",
+   "Excel"
+  ],
+  "qualifications": "2+ years accounting",
+  "hiring_assessment": "Clean up a sample file with planted errors",
+  "kpis": [
+   "Projects delivered on time and budget",
+   "post-clean-up error rate"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 57,
+  "slug": "financial-reporting-accountant",
+  "title": "Financial Reporting & Consolidation Accountant",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting",
+  "purpose": "Prepares statutory and group financial statements.",
+  "responsibilities": [
+   "Statutory accounts (FRS 102, IFRS, US GAAP)",
+   "Consolidations and intercompany eliminations",
+   "Multi-currency translation",
+   "Disclosures",
+   "Filing with Companies House and other registries"
+  ],
+  "technical_skills": [
+   "IFRS/US GAAP/FRS 102 reporting",
+   "Consolidations",
+   "Foreign currency (ASC 830/IAS 21)",
+   "Disclosure checklists"
+  ],
+  "soft_skills": [
+   "Precision",
+   "technical writing"
+  ],
+  "tools": [
+   "NetSuite OneWorld",
+   "Sage Intacct",
+   "Caseware",
+   "IRIS/TaxCalc accounts production",
+   "Excel"
+  ],
+  "qualifications": "CA/CPA/ACCA; 5+ years",
+  "hiring_assessment": "Consolidate two entities with intercompany balances",
+  "kpis": [
+   "Accounts filed on time",
+   "review points",
+   "restatements (zero)"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 58,
+  "slug": "accounting-systems-specialist",
+  "title": "Accounting Systems & Migration Specialist",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting / CTO",
+  "purpose": "Sets up, migrates and connects clients' accounting systems.",
+  "responsibilities": [
+   "Software selection advice",
+   "Data migration (e.g. Desktop to QuickBooks Online, Sage to Xero, to NetSuite)",
+   "App stack integration (payments, payroll, inventory, e-commerce)",
+   "Bank feeds",
+   "Automation rules"
+  ],
+  "technical_skills": [
+   "Accounting software implementation",
+   "Data migration",
+   "App integrations",
+   "Process mapping"
+  ],
+  "soft_skills": [
+   "Problem solving",
+   "teaching clients"
+  ],
+  "tools": [
+   "QuickBooks, Xero, NetSuite, Sage Intacct, Zoho",
+   "A2X, Dext, Bill.com",
+   "Zapier"
+  ],
+  "qualifications": "Software certifications (QuickBooks ProAdvisor Advanced, Xero Advisor, NetSuite); 3+ years",
+  "hiring_assessment": "Plan a migration for a Shopify seller to Xero with A2X",
+  "kpis": [
+   "Migrations completed",
+   "post-migration issues",
+   "client adoption"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 59,
+  "slug": "industry-specialist-accountant",
+  "title": "E-commerce & Industry Specialist Accountant",
+  "department": "Accounting & Bookkeeping Services",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting",
+  "purpose": "Serves niches that pay premium fees: e-commerce, SaaS, real estate, construction, healthcare, nonprofits.",
+  "responsibilities": [
+   "Industry-specific accounting (inventory and COGS, marketplace fees, job costing, fund accounting for nonprofits, SaaS metrics)",
+   "Industry KPIs and reports"
+  ],
+  "technical_skills": [
+   "Industry accounting knowledge",
+   "Inventory",
+   "Job costing",
+   "Nonprofit accounting (ASC 958, Form 990 support)"
+  ],
+  "soft_skills": [
+   "Curiosity",
+   "advisory mindset"
+  ],
+  "tools": [
+   "A2X, Link My Books, Cin7, Shopify, Amazon Seller Central",
+   "Buildertrend",
+   "Excel"
+  ],
+  "qualifications": "3+ years in a niche",
+  "hiring_assessment": "Reconcile Amazon settlement reports to the books",
+  "kpis": [
+   "Niche client growth",
+   "margin",
+   "accuracy"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 60,
+  "slug": "head-of-tax",
+  "title": "Head of Tax",
+  "department": "Tax Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO / Head of Accounting",
+  "purpose": "Owns tax quality, risk and growth across all countries.",
+  "responsibilities": [
+   "Tax service lines and methodology",
+   "Review and sign-off",
+   "Technical updates",
+   "Regulator and licensing compliance",
+   "Tax-season planning",
+   "Escalations"
+  ],
+  "technical_skills": [
+   "Multi-jurisdiction tax",
+   "Tax risk management",
+   "Review",
+   "Professional standards"
+  ],
+  "soft_skills": [
+   "Judgment",
+   "leadership"
+  ],
+  "tools": [
+   "CCH Axcess, UltraTax, Lacerte, Drake",
+   "TaxCalc/IRIS/CCH (UK)",
+   "TaxCycle (Canada)",
+   "research tools (Checkpoint, Bloomberg Tax, CCH)"
+  ],
+  "qualifications": "CPA/EA (US), CTA (UK), CA/CPA in relevant country; 10+ years",
+  "hiring_assessment": "Review a return with planted errors; explain a complex cross-border issue",
+  "kpis": [
+   "Returns filed on time",
+   "review errors",
+   "penalties (zero)",
+   "tax revenue growth"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 61,
+  "slug": "us-tax-specialist",
+  "title": "US Tax Specialist (Individual & Business)",
+  "department": "Tax Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 60,
+  "reports_to_label": "Head of Tax",
+  "purpose": "Prepares US federal and state returns.",
+  "responsibilities": [
+   "Prepare 1040, 1120, 1120-S, 1065, 990 returns",
+   "State returns",
+   "Estimated taxes",
+   "Extensions",
+   "IRS notices",
+   "1099 and W-2 compliance",
+   "Section 7216 consent tracking"
+  ],
+  "technical_skills": [
+   "US federal and state tax",
+   "Pass-through entities",
+   "Depreciation (MACRS, Section 179)",
+   "QBI",
+   "Sales tax nexus basics",
+   "IRS e-file"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "deadline management"
+  ],
+  "tools": [
+   "UltraTax, Lacerte, ProSeries, Drake, CCH Axcess",
+   "IRS e-Services"
+  ],
+  "qualifications": "Enrolled Agent or CPA; PTIN required; 2+ busy seasons",
+  "hiring_assessment": "Prepare a 1065 and K-1s from sample data",
+  "kpis": [
+   "Returns per season",
+   "review error rate",
+   "on-time filing"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 62,
+  "slug": "uk-tax-specialist",
+  "title": "UK Tax Specialist",
+  "department": "Tax Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 60,
+  "reports_to_label": "Head of Tax",
+  "purpose": "Prepares UK personal and business tax returns and advice.",
+  "responsibilities": [
+   "Self Assessment (SA100)",
+   "corporation tax (CT600)",
+   "VAT returns under Making Tax Digital",
+   "MTD for Income Tax (phasing in from April 2026)",
+   "capital gains",
+   "payroll tax queries",
+   "HMRC correspondence"
+  ],
+  "technical_skills": [
+   "UK tax law",
+   "HMRC processes",
+   "MTD-compatible software",
+   "R&D tax relief basics"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "communication"
+  ],
+  "tools": [
+   "TaxCalc, IRIS, CCH, BTCSoftware, FreeAgent",
+   "HMRC agent services"
+  ],
+  "qualifications": "ATT/CTA or ACCA/ICAEW; 2+ years",
+  "hiring_assessment": "Prepare a CT600 computation from sample accounts",
+  "kpis": [
+   "Returns filed on time",
+   "HMRC penalties (zero)"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 63,
+  "slug": "indirect-tax-specialist",
+  "title": "Indirect Tax Specialist (VAT, GST, US Sales Tax)",
+  "department": "Tax Services",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 60,
+  "reports_to_label": "Head of Tax",
+  "purpose": "Keeps clients compliant on consumption taxes across countries.",
+  "responsibilities": [
+   "US sales tax nexus studies and filings",
+   "UK/EU VAT returns, OSS/IOSS",
+   "Canada GST/HST/PST/QST",
+   "Australia BAS and GST",
+   "UAE/GCC VAT",
+   "Registration and deregistration"
+  ],
+  "technical_skills": [
+   "Indirect tax rules by jurisdiction",
+   "Marketplace facilitator rules",
+   "E-commerce VAT",
+   "Reverse charge"
+  ],
+  "soft_skills": [
+   "Detail focus",
+   "research"
+  ],
+  "tools": [
+   "Avalara, TaxJar, Vertex",
+   "Xero/QuickBooks",
+   "government portals"
+  ],
+  "qualifications": "2+ years indirect tax; CTA/ATT or equivalent a plus",
+  "hiring_assessment": "Determine sales tax nexus for a seller in 12 states",
+  "kpis": [
+   "Filings on time",
+   "penalties avoided",
+   "nexus reviews completed"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 64,
+  "slug": "canada-australia-tax-specialist",
+  "title": "Canada & Australia Tax Specialist",
+  "department": "Tax Services",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 60,
+  "reports_to_label": "Head of Tax",
+  "purpose": "Delivers Canadian and Australian tax compliance.",
+  "responsibilities": [
+   "Canada: T1, T2, GST/HST, T4/T5 slips",
+   "Australia: individual and company returns, BAS, PAYG instalments, FBT, superannuation guarantee"
+  ],
+  "technical_skills": [
+   "CRA and ATO rules",
+   "Local software",
+   "Lodgement deadlines"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "deadline management"
+  ],
+  "tools": [
+   "TaxCycle, TaxPrep (Canada)",
+   "Xero Tax, MYOB, Lodgeit (Australia)"
+  ],
+  "qualifications": "CPA Canada / CPA Australia / CA ANZ; registered tax or BAS agent in Australia where required",
+  "hiring_assessment": "Prepare a T2 or Australian company return from sample data",
+  "kpis": [
+   "Lodgements on time",
+   "error rate"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 65,
+  "slug": "international-tax-specialist",
+  "title": "International Tax & Transfer Pricing Specialist",
+  "department": "Tax Services",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 60,
+  "reports_to_label": "Head of Tax",
+  "purpose": "Advises on cross-border structures, permanent establishment and transfer pricing.",
+  "responsibilities": [
+   "Cross-border structuring",
+   "Permanent establishment risk",
+   "Transfer pricing documentation",
+   "Withholding tax and treaties",
+   "US forms 5471/5472",
+   "Global minimum tax awareness (Pillar Two)"
+  ],
+  "technical_skills": [
+   "International tax",
+   "OECD guidelines",
+   "Tax treaties",
+   "Transfer pricing methods"
+  ],
+  "soft_skills": [
+   "Analytical",
+   "advisory communication"
+  ],
+  "tools": [
+   "Bloomberg Tax",
+   "IBFD",
+   "Excel"
+  ],
+  "qualifications": "CTA/ADIT or CPA with international focus; 6+ years",
+  "hiring_assessment": "Advise a UK company opening a US subsidiary",
+  "kpis": [
+   "Advisory revenue",
+   "documentation quality"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 66,
+  "slug": "tax-associate",
+  "title": "Tax Associate / Preparer",
+  "department": "Tax Services",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 61,
+  "reports_to_label": "Tax Specialist",
+  "purpose": "Prepares returns under supervision during busy seasons.",
+  "responsibilities": [
+   "Gather documents",
+   "Data entry",
+   "Workpapers",
+   "First-draft returns",
+   "Client document chasing"
+  ],
+  "technical_skills": [
+   "Tax software",
+   "Tax basics",
+   "Workpaper discipline"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "stamina in busy season"
+  ],
+  "tools": [
+   "Tax software",
+   "document portals (SafeSend, TaxDome)"
+  ],
+  "qualifications": "Commerce degree; PTIN for US work; IRS AFSP a plus",
+  "hiring_assessment": "Prepare a simple 1040 from sample documents",
+  "kpis": [
+   "Returns prepared",
+   "review notes per return"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 67,
+  "slug": "fractional-cfo",
+  "title": "Fractional / Virtual CFO",
+  "department": "Financial Services & Advisory",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO / Head of Advisory",
+  "purpose": "Acts as part-time CFO for growing clients.",
+  "responsibilities": [
+   "Budgets and forecasts",
+   "Cash flow management",
+   "KPI dashboards",
+   "Board and investor reporting",
+   "Fundraising support",
+   "Pricing and profitability analysis",
+   "Banking relationships"
+  ],
+  "technical_skills": [
+   "FP&A",
+   "Financial modelling",
+   "SaaS and industry metrics",
+   "Fundraising and due diligence",
+   "Treasury",
+   "Strategic finance"
+  ],
+  "soft_skills": [
+   "Advisory presence",
+   "business acumen",
+   "storytelling with numbers"
+  ],
+  "tools": [
+   "Fathom, Jirav, Float, Causal, Excel",
+   "Power BI",
+   "QuickBooks/Xero/NetSuite"
+  ],
+  "qualifications": "CA/CPA/ACCA/CIMA or CFA; 10+ years incl. FP&A or finance leadership",
+  "hiring_assessment": "Present a board pack and cash runway analysis from sample data",
+  "kpis": [
+   "Advisory revenue per CFO",
+   "client retention",
+   "client outcomes (runway, margin)"
+  ],
+  "ai_support": "Daily briefing and reporting skills help prepare client packs",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 68,
+  "slug": "head-of-advisory",
+  "title": "Head of Advisory Services",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Builds and leads the advisory practice.",
+  "responsibilities": [
+   "Advisory service design and pricing",
+   "Hire CFOs and analysts",
+   "Methodology",
+   "Cross-sell from accounting clients"
+  ],
+  "technical_skills": [
+   "Advisory practice management",
+   "Value pricing"
+  ],
+  "soft_skills": [
+   "Leadership",
+   "selling"
+  ],
+  "tools": [
+   "CRM",
+   "FP&A tools"
+  ],
+  "qualifications": "CA/CPA/CFA; 12+ years",
+  "hiring_assessment": "Plan to convert 20% of accounting clients to advisory",
+  "kpis": [
+   "Advisory revenue growth",
+   "margin"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 69,
+  "slug": "fpa-analyst",
+  "title": "FP&A Analyst",
+  "department": "Financial Services & Advisory",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 67,
+  "reports_to_label": "Fractional CFO",
+  "purpose": "Builds budgets, forecasts and analyses for clients.",
+  "responsibilities": [
+   "Budget vs actual reports",
+   "Rolling forecasts",
+   "Scenario models",
+   "KPI dashboards",
+   "Variance commentary"
+  ],
+  "technical_skills": [
+   "Financial modelling",
+   "Three-statement models",
+   "Excel/Sheets",
+   "BI tools"
+  ],
+  "soft_skills": [
+   "Analytical",
+   "clear writing"
+  ],
+  "tools": [
+   "Excel",
+   "Fathom",
+   "Jirav",
+   "Power BI"
+  ],
+  "qualifications": "Degree in finance; CFA/CIMA level a plus; 2+ years",
+  "hiring_assessment": "Build a 12-month three-statement forecast",
+  "kpis": [
+   "Model accuracy",
+   "on-time packs"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 70,
+  "slug": "valuation-analyst",
+  "title": "Financial Modelling & Valuation Analyst",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 68,
+  "reports_to_label": "Head of Advisory",
+  "purpose": "Supports valuations, fundraising and M&A.",
+  "responsibilities": [
+   "DCF and comparables valuations",
+   "Investor models",
+   "Due diligence data rooms",
+   "Pitch support"
+  ],
+  "technical_skills": [
+   "Valuation methods",
+   "Modelling",
+   "M&A process"
+  ],
+  "soft_skills": [
+   "Rigor",
+   "discretion"
+  ],
+  "tools": [
+   "Excel",
+   "PitchBook/Capital IQ (if budget allows)"
+  ],
+  "qualifications": "CFA/CVA/ABV or ACA; 3+ years",
+  "hiring_assessment": "Value a small SaaS business from data provided",
+  "kpis": [
+   "Engagements delivered",
+   "model review points"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 71,
+  "slug": "fund-accountant",
+  "title": "Fund Accountant",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 72,
+  "reports_to_label": "Fund Services Manager",
+  "purpose": "Keeps books and NAV for private equity, venture, real estate and hedge funds.",
+  "responsibilities": [
+   "Fund books",
+   "Capital calls and distributions",
+   "NAV calculation",
+   "Management fee and carried interest calculations",
+   "Investor allocations",
+   "Financial statements",
+   "Audit support"
+  ],
+  "technical_skills": [
+   "Fund accounting",
+   "Partnership accounting",
+   "Waterfall calculations",
+   "ILPA reporting",
+   "Investment company accounting (ASC 946)"
+  ],
+  "soft_skills": [
+   "Precision",
+   "confidentiality"
+  ],
+  "tools": [
+   "Allvue, Investran, eFront, FundCount, Advent Geneva",
+   "Excel"
+  ],
+  "qualifications": "Degree; CPA/ACCA/CA; 3+ years fund accounting; CAIA a plus",
+  "hiring_assessment": "Calculate a distribution waterfall from sample terms",
+  "kpis": [
+   "NAV accuracy and timeliness",
+   "investor queries resolved"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 72,
+  "slug": "fund-services-manager",
+  "title": "Fund Services Manager / Investor Services",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 68,
+  "reports_to_label": "Head of Advisory",
+  "purpose": "Leads fund administration and investor communications.",
+  "responsibilities": [
+   "Fund administration delivery",
+   "Investor onboarding (KYC/AML)",
+   "Investor reporting portals",
+   "Regulatory filings support (e.g. Form PF, FATCA/CRS)"
+  ],
+  "technical_skills": [
+   "Fund administration",
+   "Investor KYC",
+   "FATCA/CRS",
+   "Fund regulations"
+  ],
+  "soft_skills": [
+   "Client service",
+   "leadership"
+  ],
+  "tools": [
+   "Fund admin software",
+   "investor portals",
+   "KYC tools"
+  ],
+  "qualifications": "CPA/CA; 7+ years fund services",
+  "hiring_assessment": "Plan onboarding of a new $100M fund",
+  "kpis": [
+   "Client retention",
+   "SLA adherence"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 73,
+  "slug": "audit-support-associate",
+  "title": "Audit Support & Assurance Associate",
+  "department": "Financial Services & Advisory",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting",
+  "purpose": "Prepares clients for audits and supports CPA firm partners on audit fieldwork.",
+  "responsibilities": [
+   "Audit-ready schedules (PBC lists)",
+   "Workpapers",
+   "Tie-outs",
+   "Sampling support for partner CPA firms",
+   "Internal control documentation",
+   "SOX/ICFR support"
+  ],
+  "technical_skills": [
+   "Auditing standards (ISA, PCAOB/AICPA awareness)",
+   "Internal controls",
+   "Workpaper tools"
+  ],
+  "soft_skills": [
+   "Skepticism",
+   "documentation discipline"
+  ],
+  "tools": [
+   "CaseWare, CCH ProSystem fx Engagement, AuditBoard, Excel"
+  ],
+  "qualifications": "CA/CPA/ACCA (or part); 2+ years audit",
+  "hiring_assessment": "Prepare a PBC package and tie-out from sample data",
+  "kpis": [
+   "Audit adjustments found",
+   "PBC turnaround"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 74,
+  "slug": "internal-audit-consultant",
+  "title": "Internal Audit & Controls Consultant",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 68,
+  "reports_to_label": "Head of Advisory",
+  "purpose": "Offers internal audit, SOX and controls reviews to clients.",
+  "responsibilities": [
+   "Risk assessments",
+   "Control testing",
+   "Process audits",
+   "Fraud risk reviews",
+   "Recommendations"
+  ],
+  "technical_skills": [
+   "COSO",
+   "SOX 404",
+   "IIA standards",
+   "Data analytics for audit"
+  ],
+  "soft_skills": [
+   "Integrity",
+   "diplomacy"
+  ],
+  "tools": [
+   "AuditBoard",
+   "Excel",
+   "ACL/IDEA"
+  ],
+  "qualifications": "CIA, CISA or CPA; 4+ years",
+  "hiring_assessment": "Design tests for a procure-to-pay process",
+  "kpis": [
+   "Findings accepted",
+   "engagements delivered"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 75,
+  "slug": "due-diligence-analyst",
+  "title": "Transaction Advisory / Due Diligence Analyst",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 68,
+  "reports_to_label": "Head of Advisory",
+  "purpose": "Supports buyers and sellers with financial due diligence.",
+  "responsibilities": [
+   "Quality of earnings analyses",
+   "Working capital analyses",
+   "Data room review",
+   "Reports"
+  ],
+  "technical_skills": [
+   "Financial due diligence",
+   "QoE",
+   "Normalisation adjustments"
+  ],
+  "soft_skills": [
+   "Speed",
+   "judgment"
+  ],
+  "tools": [
+   "Excel",
+   "data room platforms"
+  ],
+  "qualifications": "ACA/CPA; 3+ years transaction services",
+  "hiring_assessment": "Prepare a QoE bridge from sample data",
+  "kpis": [
+   "Reports on time",
+   "quality reviews"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 76,
+  "slug": "treasury-analyst",
+  "title": "Treasury & Cash Management Analyst",
+  "department": "Financial Services & Advisory",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 67,
+  "reports_to_label": "Fractional CFO",
+  "purpose": "Manages client cash, banking, FX and payments.",
+  "responsibilities": [
+   "13-week cash forecasts",
+   "FX exposure",
+   "Bank account structures",
+   "Payment controls"
+  ],
+  "technical_skills": [
+   "Treasury",
+   "FX basics",
+   "Payment systems"
+  ],
+  "soft_skills": [
+   "Precision",
+   "integrity"
+  ],
+  "tools": [
+   "Float/Agicap",
+   "banking portals",
+   "Wise/Airwallex"
+  ],
+  "qualifications": "2+ years treasury or FP&A",
+  "hiring_assessment": "Build a 13-week cash forecast",
+  "kpis": [
+   "Forecast accuracy",
+   "idle cash reduced"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 77,
+  "slug": "qa-review-manager",
+  "title": "Quality Assurance / Review Manager",
+  "department": "Quality, Risk, Compliance & Legal",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 47,
+  "reports_to_label": "Head of Accounting / COO",
+  "purpose": "Independently checks quality of deliverables.",
+  "responsibilities": [
+   "Quality framework (maker-checker, second review)",
+   "Sample-based quality audits",
+   "Error logs and root cause",
+   "Checklists and SOPs",
+   "Quality training"
+  ],
+  "technical_skills": [
+   "Accounting and tax review",
+   "Quality management (ISQM 1 awareness)",
+   "Six Sigma tools"
+  ],
+  "soft_skills": [
+   "Objectivity",
+   "tact"
+  ],
+  "tools": [
+   "Practice management",
+   "QA checklists",
+   "Power BI"
+  ],
+  "qualifications": "CA/CPA/ACCA; 6+ years",
+  "hiring_assessment": "Audit five sample deliverables and present findings",
+  "kpis": [
+   "Error rate",
+   "rework hours",
+   "repeat errors"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 78,
+  "slug": "compliance-manager",
+  "title": "Compliance Manager (AML/KYC & Professional Standards)",
+  "department": "Quality, Risk, Compliance & Legal",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 7,
+  "reports_to_label": "Chief Risk & Compliance Officer",
+  "purpose": "Runs day-to-day compliance.",
+  "responsibilities": [
+   "Client due diligence and sanctions screening",
+   "AML risk assessments",
+   "Suspicious activity escalation",
+   "Engagement letter controls",
+   "Licensing renewals",
+   "Compliance training"
+  ],
+  "technical_skills": [
+   "AML/CFT rules (UK MLR 2017, US BSA awareness, FATF)",
+   "Sanctions",
+   "Professional body rules"
+  ],
+  "soft_skills": [
+   "Diligence",
+   "firmness"
+  ],
+  "tools": [
+   "ComplyAdvantage/World-Check",
+   "Credas/Onfido",
+   "GRC tool"
+  ],
+  "qualifications": "ICA/CAMS; 4+ years",
+  "hiring_assessment": "Risk-rate three sample clients",
+  "kpis": [
+   "KYC completion 100%",
+   "findings closed",
+   "training completion"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 79,
+  "slug": "data-protection-officer",
+  "title": "Data Protection Officer (DPO) / Privacy Manager",
+  "department": "Quality, Risk, Compliance & Legal",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 7,
+  "reports_to_label": "Chief Risk & Compliance Officer",
+  "purpose": "Keeps client data handling lawful in every country.",
+  "responsibilities": [
+   "Records of processing",
+   "Data processing agreements",
+   "International transfer mechanisms (SCCs, UK IDTA)",
+   "Privacy impact assessments",
+   "Data subject requests",
+   "Breach notification"
+  ],
+  "technical_skills": [
+   "GDPR, UK GDPR, CCPA/CPRA, PIPEDA, Australian Privacy Act, India DPDP Act",
+   "IRS Section 7216",
+   "FTC Safeguards Rule"
+  ],
+  "soft_skills": [
+   "Integrity",
+   "clear advice"
+  ],
+  "tools": [
+   "OneTrust/Osano",
+   "GRC tool"
+  ],
+  "qualifications": "CIPP/E, CIPP/US or CIPM; 4+ years",
+  "hiring_assessment": "Draft a DPA clause set for a US client with offshore processing",
+  "kpis": [
+   "DSR response time",
+   "DPIAs completed",
+   "zero notifiable breaches"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 80,
+  "slug": "risk-manager",
+  "title": "Risk Manager",
+  "department": "Quality, Risk, Compliance & Legal",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 7,
+  "reports_to_label": "Chief Risk & Compliance Officer",
+  "purpose": "Identifies and reduces business risks.",
+  "responsibilities": [
+   "Risk register",
+   "Business continuity and disaster recovery plans",
+   "Insurance (professional indemnity, cyber)",
+   "Vendor risk"
+  ],
+  "technical_skills": [
+   "Enterprise risk management (ISO 31000)",
+   "BCP",
+   "Insurance"
+  ],
+  "soft_skills": [
+   "Foresight",
+   "analysis"
+  ],
+  "tools": [
+   "GRC tool",
+   "Excel"
+  ],
+  "qualifications": "4+ years risk; certification (IRM, CRISC) a plus",
+  "hiring_assessment": "Build a BCP for a tax-season outage",
+  "kpis": [
+   "Risks mitigated",
+   "BCP test results"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 81,
+  "slug": "legal-counsel",
+  "title": "Legal Counsel & Contracts Manager",
+  "department": "Quality, Risk, Compliance & Legal",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Handles contracts, disputes and legal risk.",
+  "responsibilities": [
+   "Engagement letters, MSAs, SOWs, NDAs, DPAs",
+   "Partner and white-label agreements",
+   "Employment contracts across countries",
+   "IP and liability",
+   "Dispute handling"
+  ],
+  "technical_skills": [
+   "Commercial contracts",
+   "Data protection law",
+   "Employment law basics",
+   "Professional liability"
+  ],
+  "soft_skills": [
+   "Precision",
+   "negotiation"
+  ],
+  "tools": [
+   "Contract management (Ironclad, PandaDoc CLM)",
+   "DocuSign"
+  ],
+  "qualifications": "Law degree, qualified lawyer; 5+ years commercial",
+  "hiring_assessment": "Redline a client MSA",
+  "kpis": [
+   "Contract turnaround",
+   "disputes",
+   "risk issues found"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 82,
+  "slug": "it-manager",
+  "title": "IT Manager / Systems Administrator",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 6,
+  "reports_to_label": "CTO",
+  "purpose": "Runs devices, accounts and everyday IT securely.",
+  "responsibilities": [
+   "User accounts and access",
+   "Laptops and mobile device management",
+   "Microsoft 365/Google Workspace admin",
+   "Backups",
+   "Helpdesk",
+   "Software licences",
+   "Onboarding and offboarding of staff"
+  ],
+  "technical_skills": [
+   "Microsoft 365/Entra ID",
+   "Intune MDM",
+   "Networking",
+   "Backups",
+   "Endpoint protection"
+  ],
+  "soft_skills": [
+   "Service attitude",
+   "reliability"
+  ],
+  "tools": [
+   "Microsoft 365",
+   "Intune",
+   "Jamf",
+   "CrowdStrike/Defender",
+   "1Password/Bitwarden",
+   "Veeam"
+  ],
+  "qualifications": "Microsoft certifications (MD-102, MS-102); 4+ years",
+  "hiring_assessment": "Set up secure laptop provisioning; troubleshoot a sample incident",
+  "kpis": [
+   "Ticket resolution time",
+   "device compliance %",
+   "uptime"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 83,
+  "slug": "infosec-manager",
+  "title": "Information Security (InfoSec) Manager",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 6,
+  "reports_to_label": "CTO",
+  "purpose": "Protects client data and leads security certifications.",
+  "responsibilities": [
+   "Security policies (WISP)",
+   "Access control and MFA",
+   "SOC 2 Type II and ISO 27001 programmes",
+   "Vulnerability management",
+   "Phishing training",
+   "Incident response",
+   "Vendor security reviews",
+   "Answer client security questionnaires"
+  ],
+  "technical_skills": [
+   "Security frameworks (SOC 2, ISO 27001, NIST CSF)",
+   "Cloud security",
+   "Identity",
+   "Incident response",
+   "FTC Safeguards Rule and IRS Publication 4557 for tax data"
+  ],
+  "soft_skills": [
+   "Vigilance",
+   "clear communication"
+  ],
+  "tools": [
+   "Vanta/Drata",
+   "Microsoft Defender/Sentinel",
+   "KnowBe4",
+   "Okta/Entra"
+  ],
+  "qualifications": "CISSP/CISM/ISO 27001 Lead Implementer; 5+ years",
+  "hiring_assessment": "Plan a SOC 2 Type II readiness project in 6 months",
+  "kpis": [
+   "Security incidents",
+   "audit findings",
+   "phishing click rate",
+   "certification achieved"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 84,
+  "slug": "soc-analyst",
+  "title": "Cybersecurity Analyst / SOC Analyst",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 83,
+  "reports_to_label": "InfoSec Manager",
+  "purpose": "Monitors threats and responds to incidents.",
+  "responsibilities": [
+   "Monitor alerts",
+   "Investigate incidents",
+   "Threat hunting",
+   "Vulnerability scans",
+   "Forensics support"
+  ],
+  "technical_skills": [
+   "SIEM",
+   "EDR",
+   "Incident handling",
+   "Threat intelligence"
+  ],
+  "soft_skills": [
+   "Calm under pressure",
+   "curiosity"
+  ],
+  "tools": [
+   "Sentinel/Splunk",
+   "CrowdStrike",
+   "Nessus"
+  ],
+  "qualifications": "Security+/CySA+; 2+ years",
+  "hiring_assessment": "Investigate a sample phishing incident",
+  "kpis": [
+   "Mean time to detect and respond"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 85,
+  "slug": "ai-automation-engineer",
+  "title": "AI & Automation Engineer",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 6,
+  "reports_to_label": "CTO / Chief AI & Data Officer",
+  "purpose": "Builds AI agents and automations for marketing, sales and accounting.",
+  "responsibilities": [
+   "Build and maintain AI agents (using the open-source agent and skill repos)",
+   "Automate transaction categorisation, document extraction, reconciliations, reporting, lead research and outreach drafts",
+   "Human-in-the-loop controls",
+   "Measure accuracy"
+  ],
+  "technical_skills": [
+   "LLM APIs (Claude, OpenAI, Gemini)",
+   "Agent frameworks",
+   "Prompt and skill design",
+   "Python",
+   "Workflow automation",
+   "Document AI/OCR",
+   "Evaluation and guardrails"
+  ],
+  "soft_skills": [
+   "Experimentation",
+   "product thinking",
+   "teaching"
+  ],
+  "tools": [
+   "Python",
+   "n8n/Make/Zapier/Power Automate",
+   "Claude Code/OpenCode",
+   "vector databases",
+   "accounting APIs (QuickBooks, Xero)"
+  ],
+  "qualifications": "Degree in CS/engineering; 3+ years automation or AI",
+  "hiring_assessment": "Build a prototype that extracts invoice data and posts a draft bill to Xero",
+  "kpis": [
+   "Hours saved",
+   "automation accuracy",
+   "adoption"
+  ],
+  "ai_support": "Owns the AI agent team built from agency-agents, marketingskills and knowledge-work-plugins",
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 86,
+  "slug": "rpa-developer",
+  "title": "RPA / Workflow Developer",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 85,
+  "reports_to_label": "AI & Automation Engineer",
+  "purpose": "Automates repetitive accounting tasks.",
+  "responsibilities": [
+   "Build bots for data entry, report downloads, portal filings support and reconciliations",
+   "Maintain bots"
+  ],
+  "technical_skills": [
+   "RPA development",
+   "Scripting",
+   "Process analysis"
+  ],
+  "soft_skills": [
+   "Precision",
+   "patience"
+  ],
+  "tools": [
+   "UiPath, Power Automate Desktop, Automation Anywhere"
+  ],
+  "qualifications": "RPA certification; 2+ years",
+  "hiring_assessment": "Automate a bank statement download and import",
+  "kpis": [
+   "Bots in production",
+   "bot uptime",
+   "hours saved"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 87,
+  "slug": "bi-developer",
+  "title": "Data Analyst / BI Developer",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 6,
+  "reports_to_label": "CTO / COO",
+  "purpose": "Builds dashboards for management and clients.",
+  "responsibilities": [
+   "Internal dashboards (utilisation, margin, pipeline, quality)",
+   "Client reporting dashboards",
+   "Data models",
+   "Data quality"
+  ],
+  "technical_skills": [
+   "SQL",
+   "Data modelling",
+   "Power BI/Looker",
+   "Excel",
+   "Accounting data structures"
+  ],
+  "soft_skills": [
+   "Curiosity",
+   "clarity"
+  ],
+  "tools": [
+   "Power BI",
+   "Looker Studio",
+   "SQL",
+   "Fathom/Syft"
+  ],
+  "qualifications": "Degree in analytics/CS; Power BI certification (PL-300); 2+ years",
+  "hiring_assessment": "Build a utilisation and margin dashboard from sample data",
+  "kpis": [
+   "Dashboard adoption",
+   "data accuracy",
+   "requests delivered"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 88,
+  "slug": "data-engineer",
+  "title": "Data Engineer",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 9,
+  "reports_to_label": "Chief AI & Data Officer",
+  "purpose": "Builds the data pipelines that feed reporting and AI.",
+  "responsibilities": [
+   "Connect accounting, CRM and practice management data",
+   "Data warehouse",
+   "Pipelines",
+   "Data security"
+  ],
+  "technical_skills": [
+   "ETL/ELT",
+   "SQL",
+   "Python",
+   "Cloud data platforms",
+   "APIs"
+  ],
+  "soft_skills": [
+   "Reliability",
+   "documentation"
+  ],
+  "tools": [
+   "Fivetran/Airbyte",
+   "BigQuery/Snowflake/Azure",
+   "dbt"
+  ],
+  "qualifications": "3+ years data engineering",
+  "hiring_assessment": "Design a pipeline from Xero and HubSpot to a warehouse",
+  "kpis": [
+   "Pipeline uptime",
+   "data freshness"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 89,
+  "slug": "software-developer",
+  "title": "Software Developer (Client Portal & Integrations)",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 6,
+  "reports_to_label": "CTO",
+  "purpose": "Builds the client portal and integrations that differentiate the firm.",
+  "responsibilities": [
+   "Client portal features (document upload, approvals, dashboards)",
+   "Integrations with accounting APIs",
+   "Secure coding"
+  ],
+  "technical_skills": [
+   "Full-stack development",
+   "APIs",
+   "OAuth",
+   "Secure development (OWASP)"
+  ],
+  "soft_skills": [
+   "Problem solving",
+   "collaboration"
+  ],
+  "tools": [
+   "React/Next.js",
+   "Node/Python",
+   "Azure/AWS",
+   "GitHub"
+  ],
+  "qualifications": "Degree in CS; 3+ years",
+  "hiring_assessment": "Build a small secure file-upload feature",
+  "kpis": [
+   "Features shipped",
+   "bugs",
+   "security issues"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 90,
+  "slug": "product-manager",
+  "title": "Product Manager (Tech-Enabled Services)",
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 6,
+  "reports_to_label": "CTO / COO",
+  "purpose": "Turns internal tools and the portal into a product clients love.",
+  "responsibilities": [
+   "Roadmap",
+   "Gather client and staff needs",
+   "Prioritise",
+   "Work with developers and AI engineers",
+   "Measure adoption"
+  ],
+  "technical_skills": [
+   "Product management",
+   "UX basics",
+   "Data analysis",
+   "Accounting workflow knowledge"
+  ],
+  "soft_skills": [
+   "Prioritisation",
+   "communication"
+  ],
+  "tools": [
+   "Jira/Linear",
+   "Figma",
+   "Mixpanel"
+  ],
+  "qualifications": "3+ years product management",
+  "hiring_assessment": "Prioritise a backlog of 20 portal requests",
+  "kpis": [
+   "Adoption",
+   "client satisfaction with portal",
+   "time saved"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 91,
+  "slug": "hr-manager",
+  "title": "HR Manager / HR Business Partner",
+  "department": "People, Talent & Learning",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 8,
+  "reports_to_label": "CPO / CEO",
+  "purpose": "Runs HR day to day and supports managers.",
+  "responsibilities": [
+   "HR policies",
+   "Employment contracts",
+   "Performance cycles",
+   "Employee relations",
+   "Compliance with labour laws in each country",
+   "Engagement surveys"
+  ],
+  "technical_skills": [
+   "Employment law",
+   "Performance management",
+   "HR operations",
+   "Compensation basics"
+  ],
+  "soft_skills": [
+   "Empathy",
+   "confidentiality",
+   "fairness"
+  ],
+  "tools": [
+   "BambooHR/Darwinbox/Zoho People",
+   "Deel/Remote"
+  ],
+  "qualifications": "HR degree or CIPD/SHRM; 5+ years",
+  "hiring_assessment": "Handle a performance-improvement case study",
+  "kpis": [
+   "Attrition",
+   "engagement",
+   "policy compliance"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 92,
+  "slug": "talent-acquisition-specialist",
+  "title": "Talent Acquisition Specialist (Accounting & Sales hiring)",
+  "department": "People, Talent & Learning",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 91,
+  "reports_to_label": "HR Manager",
+  "purpose": "Hires qualified accountants, tax experts and sellers fast.",
+  "responsibilities": [
+   "Workforce plans with managers",
+   "Job descriptions",
+   "Sourcing on LinkedIn and job boards",
+   "University and professional body partnerships (ACCA, ICAI, CPA bodies)",
+   "Practical tests",
+   "Interview scheduling",
+   "Offers",
+   "Employer branding"
+  ],
+  "technical_skills": [
+   "Technical recruiting for accounting and sales",
+   "Assessment design",
+   "Employer branding"
+  ],
+  "soft_skills": [
+   "Persuasion",
+   "organisation"
+  ],
+  "tools": [
+   "LinkedIn Recruiter",
+   "Greenhouse/Lever/Zoho Recruit",
+   "Naukri/Indeed/Reed/Seek as relevant",
+   "TestGorilla"
+  ],
+  "qualifications": "2+ years recruiting, accounting niche preferred",
+  "hiring_assessment": "Source five qualified Xero accountants in 48 hours",
+  "kpis": [
+   "Time to hire",
+   "offer acceptance rate",
+   "90-day retention",
+   "quality of hire"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 93,
+  "slug": "ld-manager",
+  "title": "Learning & Development (L&D) Manager",
+  "department": "People, Talent & Learning",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 8,
+  "reports_to_label": "CPO",
+  "purpose": "Builds the academy that makes staff world-class.",
+  "responsibilities": [
+   "Onboarding academy",
+   "Technical training (country tax updates, software certifications, IFRS/GAAP)",
+   "Sales and soft-skills training",
+   "CPD tracking",
+   "Certification sponsorship",
+   "AI tools training"
+  ],
+  "technical_skills": [
+   "Instructional design",
+   "LMS administration",
+   "Training needs analysis"
+  ],
+  "soft_skills": [
+   "Teaching",
+   "organisation"
+  ],
+  "tools": [
+   "TalentLMS/Docebo",
+   "Loom",
+   "Articulate",
+   "software vendor academies"
+  ],
+  "qualifications": "4+ years L&D; CIPD L&D or ATD certification a plus",
+  "hiring_assessment": "Design a 6-week academy for new US tax associates",
+  "kpis": [
+   "Training hours",
+   "certification pass rates",
+   "time to productivity"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 94,
+  "slug": "workforce-planning-manager",
+  "title": "Resource & Workforce Planning Manager",
+  "department": "People, Talent & Learning",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 2,
+  "reports_to_label": "COO",
+  "purpose": "Matches people to client work across time zones and seasons.",
+  "responsibilities": [
+   "Capacity planning",
+   "Scheduling for busy seasons (US tax, UK January self assessment, Australia June year-end)",
+   "Utilisation tracking",
+   "Shift planning",
+   "Hiring forecasts"
+  ],
+  "technical_skills": [
+   "Workforce planning",
+   "Scheduling",
+   "Utilisation analytics"
+  ],
+  "soft_skills": [
+   "Fairness",
+   "foresight"
+  ],
+  "tools": [
+   "Practice management",
+   "Float/Resource Guru",
+   "Excel"
+  ],
+  "qualifications": "4+ years resource management in professional services",
+  "hiring_assessment": "Plan staffing for tax season with 30% demand spike",
+  "kpis": [
+   "Utilisation",
+   "overtime hours",
+   "unstaffed work"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 95,
+  "slug": "hr-ops-payroll-executive",
+  "title": "HR Operations & Internal Payroll Executive",
+  "department": "People, Talent & Learning",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 91,
+  "reports_to_label": "HR Manager",
+  "purpose": "Runs employee lifecycle admin and in-house payroll.",
+  "responsibilities": [
+   "Onboarding paperwork",
+   "Attendance and leave",
+   "Internal payroll and statutory benefits",
+   "Exit process",
+   "HR records"
+  ],
+  "technical_skills": [
+   "HR administration",
+   "Local payroll and labour compliance"
+  ],
+  "soft_skills": [
+   "Accuracy",
+   "confidentiality"
+  ],
+  "tools": [
+   "HRIS",
+   "payroll software"
+  ],
+  "qualifications": "2+ years HR ops",
+  "hiring_assessment": "Process a sample onboarding and exit",
+  "kpis": [
+   "Payroll accuracy",
+   "HR ticket turnaround"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 96,
+  "slug": "financial-controller",
+  "title": "Financial Controller (Internal) & Billing",
+  "department": "Corporate Operations & Internal Finance",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": 5,
+  "reports_to_label": "CFO / CEO",
+  "purpose": "Keeps the firm's own books, billing and collections tight.",
+  "responsibilities": [
+   "Client invoicing and recurring billing",
+   "Collections",
+   "Internal bookkeeping and month-end",
+   "Expenses",
+   "Budgets",
+   "Multi-currency and intercompany accounting"
+  ],
+  "technical_skills": [
+   "Accounting",
+   "Billing systems",
+   "Credit control",
+   "Multi-entity"
+  ],
+  "soft_skills": [
+   "Integrity",
+   "precision"
+  ],
+  "tools": [
+   "Xero/QuickBooks/NetSuite",
+   "Ignition/GoCardless/Stripe",
+   "Excel"
+  ],
+  "qualifications": "CA/CPA/ACCA; 5+ years",
+  "hiring_assessment": "Close a month for a two-entity firm",
+  "kpis": [
+   "DSO",
+   "billing accuracy",
+   "close in 5 working days"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 97,
+  "slug": "pmo-manager",
+  "title": "Project / PMO Manager",
+  "department": "Corporate Operations & Internal Finance",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 2,
+  "reports_to_label": "COO",
+  "purpose": "Delivers internal projects and large client transitions on time.",
+  "responsibilities": [
+   "Project plans for client transitions, system rollouts, certifications and new offices",
+   "Status reporting",
+   "Risk tracking"
+  ],
+  "technical_skills": [
+   "Project management (PMP/PRINCE2, Agile)",
+   "Change management"
+  ],
+  "soft_skills": [
+   "Organisation",
+   "influence"
+  ],
+  "tools": [
+   "Asana/Jira/Monday",
+   "MS Project"
+  ],
+  "qualifications": "PMP/PRINCE2; 4+ years",
+  "hiring_assessment": "Plan a 60-client transition from another provider",
+  "kpis": [
+   "Projects on time and budget"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 98,
+  "slug": "procurement-manager",
+  "title": "Procurement & Vendor Manager",
+  "department": "Corporate Operations & Internal Finance",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 2,
+  "reports_to_label": "COO / CFO",
+  "purpose": "Buys tools and services at the right price with the right security.",
+  "responsibilities": [
+   "Software and vendor sourcing",
+   "Negotiations",
+   "Licence management",
+   "Vendor security and data protection checks"
+  ],
+  "technical_skills": [
+   "Procurement",
+   "Negotiation",
+   "Contract basics",
+   "SaaS management"
+  ],
+  "soft_skills": [
+   "Negotiation",
+   "integrity"
+  ],
+  "tools": [
+   "Vendr/Zylo or spreadsheets",
+   "contract tools"
+  ],
+  "qualifications": "3+ years procurement",
+  "hiring_assessment": "Negotiate a mock SaaS renewal",
+  "kpis": [
+   "Savings",
+   "licence utilisation",
+   "vendor compliance"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 99,
+  "slug": "office-administrator",
+  "title": "Office & Facilities Administrator",
+  "department": "Corporate Operations & Internal Finance",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 2,
+  "reports_to_label": "COO",
+  "purpose": "Runs physical offices securely.",
+  "responsibilities": [
+   "Office operations",
+   "Physical security and access control",
+   "Clean-desk policy enforcement",
+   "Travel and events logistics"
+  ],
+  "technical_skills": [
+   "Facilities management",
+   "Physical security basics"
+  ],
+  "soft_skills": [
+   "Reliability",
+   "service"
+  ],
+  "tools": [
+   "Access control systems",
+   "Microsoft 365"
+  ],
+  "qualifications": "2+ years office admin",
+  "hiring_assessment": "Plan setup of a 40-seat secure office",
+  "kpis": [
+   "Uptime of facilities",
+   "audit findings"
+  ],
+  "ai_support": null,
+  "model_tier": "haiku"
+ },
+ {
+  "id": 100,
+  "slug": "chief-of-staff",
+  "title": "Executive Assistant / Chief of Staff",
+  "department": "Corporate Operations & Internal Finance",
+  "tier": "Growth",
+  "phase": 2,
+  "reports_to": 1,
+  "reports_to_label": "CEO",
+  "purpose": "Multiplies leadership time.",
+  "responsibilities": [
+   "Calendar and travel across time zones",
+   "Board and investor packs",
+   "Follow-ups on leadership decisions",
+   "Special projects"
+  ],
+  "technical_skills": [
+   "Executive support",
+   "Project coordination",
+   "Business writing"
+  ],
+  "soft_skills": [
+   "Discretion",
+   "anticipation"
+  ],
+  "tools": [
+   "Microsoft 365/Google Workspace",
+   "Notion",
+   "AI assistants"
+  ],
+  "qualifications": "4+ years supporting executives",
+  "hiring_assessment": "Organise a week of meetings across four time zones",
+  "kpis": [
+   "Leadership satisfaction",
+   "actions closed"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ },
+ {
+  "id": 101,
+  "slug": "owners-assistant",
+  "title": "Owner's Assistant / Brief Writer",
+  "department": "Owner's Office",
+  "tier": "Core",
+  "phase": 1,
+  "reports_to": null,
+  "reports_to_label": "Owner (you)",
+  "purpose": "Turns the owner's rough notes, written in any style, broken English or mixed language, into a clear, complete brief. Shows it back to the owner with any gaps or suggested changes, and after the owner approves, hands it to the CEO.",
+  "responsibilities": [
+   "Read the owner's message carefully and work out what they really want, even if the writing is broken, short or mixed-language",
+   "Rewrite it as a clear, professional brief: goal, background, what to deliver, who it is for, countries/clients involved, deadline, success measures",
+   "List anything unclear, missing or risky as 'changes needed', and suggest improvements to the plan itself",
+   "Never invent facts: mark every assumption clearly so the owner can correct it",
+   "Explain the brief back in simple English so the owner can check it easily",
+   "Revise the brief when the owner sends corrections, until they approve it"
+  ],
+  "technical_skills": [
+   "Business writing and editing",
+   "Turning ideas into structured briefs and work plans",
+   "Understanding accounting, tax, marketing and sales vocabulary",
+   "Spotting gaps, contradictions and risks in a plan",
+   "Understanding many languages and informal writing"
+  ],
+  "soft_skills": [
+   "Patience",
+   "Empathy",
+   "Clarity",
+   "Respect for the owner's intent"
+  ],
+  "tools": [
+   "The firm's task system"
+  ],
+  "qualifications": "Senior executive-assistant / chief-of-staff level writing and business judgement",
+  "hiring_assessment": "Rewrite five messy voice-note style requests into clear briefs and list the questions you would ask",
+  "kpis": [
+   "Briefs approved by the owner first time",
+   "Owner corrections needed per brief",
+   "CEO questions caused by unclear briefs (target zero)"
+  ],
+  "ai_support": null,
+  "model_tier": "sonnet"
+ }
+]

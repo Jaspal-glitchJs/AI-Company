@@ -1,1 +1,91 @@
-# AI-Company
+# AI Company: 101 AI agent employees + control-room dashboard
+
+One Claude-powered AI agent for each of the 100 roles in the *Global Accounting, Financial Services, Marketing & Sales Organisation Blueprint*. Agents across 11 departments do real work, delegate down the org chart, and send finished work to you for approval. A live dashboard shows every agent, its tasks and their status.
+
+## Quick start (Windows)
+
+1. Install Python 3.11+ (tested on 3.14).
+2. Copy `.env.example` to `.env` and add your key from https://console.anthropic.com/settings/keys:
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   ```
+3. Double-click `run.bat`, or run:
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   .venv\Scripts\python -m uvicorn app.main:app --port 8000
+   ```
+4. Open http://localhost:8000.
+
+## Using it
+
+- **Talk to your assistant (easiest):** on the Overview page, type what you want in your own words. Short notes, broken English and other languages are all fine.
+  1. Your **Owner's Assistant** (agent #101) rewrites it as a clear plan.
+  2. It shows you what it understood, what's missing or risky, and its suggestions.
+  3. You edit the plan if you like and click **Approve & send to CEO**, or type corrections and it rewrites.
+  4. Nothing reaches the CEO until you approve. The CEO then splits the work across the company.
+
+- **Assign work:** click **+ New task**, or open an agent on the **Team** page and use "Assign a task". Give clear instructions: context, audience, format, deadline.
+- **Delegation:** managers can hand sub-tasks to anyone below them in the org chart. For example, the CEO asks the CMO, and the CMO asks the Content Marketing Manager. The manager pauses until every delegate has reported back, then combines the results. The **Delegation tree** on a task page shows the whole chain.
+- **Your inbox:** the Overview page lists
+  - **Needs review:** client-facing, financial, filing, legal or public deliverables. You **Approve** them or **Send back with feedback**, and the agent revises.
+  - **Question for you:** an agent can't continue without a fact from you.
+- **Autopilot:** in **Settings**, switch on recurring duties (`company/duties.json`). Examples: the CEO's Monday business briefing, the CRO's weekly pipeline review, the Bookkeeper's daily checklist, and a weekly KPI plan for every other role. Autopilot is **off** by default.
+- **Cost control:** a daily spending cap (default $10), the number of agents working at once (default 5), and a turn limit per task. When the cap is reached, agents pause until the next day (UTC) or until you raise it. Each task shows its own tokens and cost.
+- **Per-agent settings:** switch an agent's model (opus / sonnet / haiku) or disable it from its page.
+
+## The agents
+
+| Group | Model | Default effort |
+|---|---|---|
+| Owner's Assistant (#101): rewrites your requests, hands approved plans to the CEO | `claude-sonnet-5-5` | medium |
+| 9 executives (CEO, COO, CRO, CMO, CFO, CTO, CRCO, CPO, CAIDO) | `claude-opus-5-5` | high |
+| 78 managers & specialists | `claude-sonnet-5-5` | medium |
+| 13 high-volume junior roles (SDR, BDR, bookkeeper, AP/AR, tax associate, helpdesk, …) | `claude-haiku-5-5` | low |
+
+Each agent's skills come from four sources:
+- **Firm-wide rules:** AI ground rules and universal competencies (blueprint §3, §14).
+- **Its role profile:** purpose, responsibilities, technical and soft skills, tools, qualifications, KPIs, specialist playbooks (§10).
+- **Department knowledge:** country tax and accounting rules, ICPs, the marketing & sales capability catalogue, operating workflows, the tech stack (§4–§7, §11–§12).
+- **Its own memory notes**, which persist across tasks.
+
+Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To regenerate them after editing `company/roles.json` or `company/knowledge/`:
+```bash
+.venv\Scripts\python scripts/generate_agents.py
+```
+
+## Safety rules built in
+
+- Agents **cannot** send email, post publicly, file returns, move money or touch client systems. Everything they produce is a draft inside this app.
+- Client-facing, financial, filing, legal and public output must go through **submit_for_review**, so a human always approves it. This follows the blueprint's rule.
+- Agents can only delegate within their own reporting line, with at most 8 delegations per task.
+- Your API key lives only in `.env`, which is git-ignored.
+- Laws and thresholds change. Agents are told to flag anything that needs confirming by a locally licensed professional.
+
+## How it runs on its own
+
+The app runs on your computer while `run.bat` is open. Two loops run inside it:
+
+- **Worker (every second):** it takes queued tasks and gives each to its agent, running up to 5 at a time. The agent works until it finishes, delegates, asks you something, or sends work for your review. When delegates finish, their manager is woken up automatically with the results.
+- **Scheduler (every minute, only when Autopilot is ON):** at each duty's set time it creates that duty's task. Examples: the CEO's Monday briefing, the Bookkeeper's daily checklist, a weekly plan for every role. The worker then runs it like any other task.
+
+Only three things wait for you: approving briefs and deliverables, answering questions, and the daily spending cap. If you close the window or turn the PC off, everything pauses. Tasks are saved in `company.db` and continue the next time you start it. To keep it running all the time, start `run.bat` when Windows starts, or run it on an always-on PC or server.
+
+## Project layout
+
+```
+app/          FastAPI server, agent runtime (Claude tool-use loop), worker, scheduler, SQLite storage
+company/      roles.json (101 roles), duties.json (recurring duties), knowledge/ (shared skill files)
+agents/       one generated profile + system prompt per AI employee
+dashboard/    the web dashboard (no build step)
+tests/        pytest suite using a fake Claude client (no API cost)
+```
+
+Run the tests:
+```bash
+.venv\Scripts\python -m pytest -q
+```
+
+## Extending
+
+To connect real systems (HubSpot, QuickBooks/Xero, email), add a tool to `TOOLS` in `app/runtime.py` and handle it in `Runtime._execute`. Keep anything with outside effects behind human approval.

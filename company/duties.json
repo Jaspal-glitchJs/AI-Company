@@ -1,0 +1,802 @@
+[
+ {
+  "key": "1-weekly-business-briefing",
+  "agent_id": 1,
+  "title": "Weekly business briefing",
+  "cadence": "weekly:mon",
+  "hour_utc": 7,
+  "instructions": "Produce the weekly business briefing for the owner: priorities for the week across revenue, delivery, people and risk; decisions needed; top 3 risks. Delegate data gathering to your executives where useful."
+ },
+ {
+  "key": "2-weekly-delivery-and-capacity-review",
+  "agent_id": 2,
+  "title": "Weekly delivery & capacity review",
+  "cadence": "weekly:mon",
+  "hour_utc": 8,
+  "instructions": "Review delivery operations: on-time delivery, error/rework risks, utilisation targets (75-85%), upcoming seasonal deadlines across US/UK/CA/AU. Recommend capacity actions."
+ },
+ {
+  "key": "3-weekly-pipeline-and-forecast-review",
+  "agent_id": 3,
+  "title": "Weekly pipeline & forecast review",
+  "cadence": "weekly:mon",
+  "hour_utc": 9,
+  "instructions": "Run the weekly revenue review: pipeline coverage, forecast categories, deal risks, win/loss themes, and actions for sales, marketing and client success."
+ },
+ {
+  "key": "4-weekly-marketing-plan-check-in",
+  "agent_id": 4,
+  "title": "Weekly marketing plan check-in",
+  "cadence": "weekly:tue",
+  "hour_utc": 8,
+  "instructions": "Review the marketing plan: channel priorities by country and ICP, campaign ideas for the next 2 weeks, compliance reminders. Delegate concrete pieces to your team."
+ },
+ {
+  "key": "5-monthly-finance-pack",
+  "agent_id": 5,
+  "title": "Monthly finance pack",
+  "cadence": "monthly:3",
+  "hour_utc": 8,
+  "instructions": "Prepare the firm's monthly internal finance pack outline: cash runway, 13-week cash flow structure, DSO, budget vs actual commentary template, controls checklist."
+ },
+ {
+  "key": "6-weekly-kpi-plan",
+  "agent_id": 6,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Chief Technology / Information Officer (CTO/CIO): for each KPI (System uptime; security incidents (target zero); automation hours saved; certification milestones) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "7-monthly-regulatory-watch",
+  "agent_id": 7,
+  "title": "Monthly regulatory watch",
+  "cadence": "monthly:1",
+  "hour_utc": 9,
+  "instructions": "Produce a regulatory watch memo: upcoming changes relevant to the firm (MTD for Income Tax, e-invoicing, privacy, AML) with owners and deadlines. Mark items requiring confirmation by local professionals."
+ },
+ {
+  "key": "8-weekly-kpi-plan",
+  "agent_id": 8,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Chief People Officer (CPO / CHRO): for each KPI (Time to hire; first-year attrition; engagement score; training hours per employee) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "9-weekly-kpi-plan",
+  "agent_id": 9,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Chief AI & Data Officer: for each KPI (Hours automated; AI accuracy rates; adoption by teams; cost per transaction processed) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "10-weekly-kpi-plan",
+  "agent_id": 10,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Product Marketing Manager (Accounting & Financial Services): for each KPI (Win rate on competitive deals; sales content usage; launch pipeline; conversion of pricing page) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "11-weekly-editorial-calendar",
+  "agent_id": 11,
+  "title": "Weekly editorial calendar",
+  "cadence": "weekly:wed",
+  "hour_utc": 8,
+  "instructions": "Draft next week's editorial calendar: topics by ICP and country, target keywords, formats, owners, publishing dates; flag tax-deadline content."
+ },
+ {
+  "key": "12-weekly-kpi-plan",
+  "agent_id": 12,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Financial Content Writer / Technical Writer: for each KPI (Articles published; organic traffic per article; accuracy (zero factual corrections)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "13-weekly-seo-and-ai-search-report",
+  "agent_id": 13,
+  "title": "Weekly SEO & AI-search report",
+  "cadence": "weekly:thu",
+  "hour_utc": 8,
+  "instructions": "Produce an SEO and AI-search action list: top keyword opportunities by country, technical fixes, directory listings, and answer-engine optimisation ideas."
+ },
+ {
+  "key": "14-weekly-kpi-plan",
+  "agent_id": 14,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Paid Media / Performance Marketing Specialist: for each KPI (Cost per lead; cost per SQL; ROAS; conversion rate; spend vs budget) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "15-weekly-linkedin-content",
+  "agent_id": 15,
+  "title": "Weekly LinkedIn content",
+  "cadence": "weekly:mon",
+  "hour_utc": 10,
+  "instructions": "Draft 5 LinkedIn posts for the coming week (company page and CEO), aligned to current campaigns and tax-season themes. Submit for review."
+ },
+ {
+  "key": "16-weekly-kpi-plan",
+  "agent_id": 16,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Email & Marketing Automation Specialist: for each KPI (Open and click rates; MQLs from nurture; unsubscribe and spam rates; revenue influenced) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "17-weekly-kpi-plan",
+  "agent_id": 17,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Marketing Operations (MOps) Manager: for each KPI (Data accuracy; lead response time; dashboard adoption; attribution coverage) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "18-weekly-kpi-plan",
+  "agent_id": 18,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Marketing Analyst: for each KPI (Report accuracy and timeliness; insights adopted; budget efficiency gains) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "19-weekly-kpi-plan",
+  "agent_id": 19,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Brand & Creative Manager: for each KPI (Brand consistency audits; creative turnaround time; campaign performance) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "20-weekly-kpi-plan",
+  "agent_id": 20,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Graphic Designer: for each KPI (Assets delivered on time; revision rounds; creative performance) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "21-weekly-kpi-plan",
+  "agent_id": 21,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Video Producer & Editor: for each KPI (Videos published; watch time; video-assisted conversions) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "22-weekly-kpi-plan",
+  "agent_id": 22,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Web Developer & Conversion (CRO) Specialist: for each KPI (Site conversion rate; page speed scores; uptime; tests run per month) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "23-weekly-kpi-plan",
+  "agent_id": 23,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Events & Webinar Manager: for each KPI (Registrants and attendance rate; pipeline per event; cost per opportunity) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "24-weekly-kpi-plan",
+  "agent_id": 24,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as PR & Communications Manager: for each KPI (Media mentions; share of voice; awards won; backlinks from press) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "25-weekly-kpi-plan",
+  "agent_id": 25,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Account-Based Marketing (ABM) Manager: for each KPI (Target account engagement; opportunities and revenue from target accounts) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "26-weekly-kpi-plan",
+  "agent_id": 26,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Partner & Channel Marketing Manager: for each KPI (Partner-sourced pipeline; active partners; co-marketing campaigns run) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "27-weekly-kpi-plan",
+  "agent_id": 27,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Regional / Localisation Marketing Manager: for each KPI (Pipeline by region; localised content shipped; regional cost per lead) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "28-weekly-kpi-plan",
+  "agent_id": 28,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Community & Client Advocacy Manager: for each KPI (Reviews and rating; case studies published; referral revenue) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "29-weekly-sales-team-review",
+  "agent_id": 29,
+  "title": "Weekly sales team review",
+  "cadence": "weekly:mon",
+  "hour_utc": 10,
+  "instructions": "Review sales activity: stage discipline, deals needing help, coaching points, and next week's priorities."
+ },
+ {
+  "key": "30-weekly-kpi-plan",
+  "agent_id": 30,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Regional Sales Director (North America / UK-Europe / APAC / Middle East): for each KPI (Regional revenue; pipeline coverage 3x; regional win rate) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "31-weekly-kpi-plan",
+  "agent_id": 31,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Sales Development Representative (SDR) - Inbound: for each KPI (Speed to lead; meetings booked; qualified-meeting rate; lead-to-meeting conversion) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "32-weekly-outbound-sequence",
+  "agent_id": 32,
+  "title": "Weekly outbound sequence",
+  "cadence": "weekly:tue",
+  "hour_utc": 9,
+  "instructions": "Pick one ICP segment and country, research trigger events, and draft a compliant 4-step outbound sequence. Submit for review."
+ },
+ {
+  "key": "33-weekly-kpi-plan",
+  "agent_id": 33,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Lead Research & Data Specialist: for each KPI (List accuracy (bounce < 3%); records delivered; data freshness) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "34-weekly-kpi-plan",
+  "agent_id": 34,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Account Executive (SMB & Mid-Market): for each KPI (Revenue closed; win rate; average contract value; forecast accuracy; sales cycle length) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "35-weekly-kpi-plan",
+  "agent_id": 35,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Enterprise Account Executive: for each KPI (Enterprise revenue; deal size; win rate; pipeline coverage) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "36-weekly-kpi-plan",
+  "agent_id": 36,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Solutions Consultant / Pre-Sales Accountant: for each KPI (Technical win rate; scoping accuracy (estimated vs actual hours); deals supported) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "37-weekly-kpi-plan",
+  "agent_id": 37,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Proposal, RFP & Bid Manager: for each KPI (Proposal turnaround time; RFP win rate; content library freshness) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "38-weekly-kpi-plan",
+  "agent_id": 38,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Partnerships & Alliances Manager (CPA firms, software, banks): for each KPI (Partner-sourced revenue; active partners; partner retention) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "39-weekly-kpi-plan",
+  "agent_id": 39,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Sales Enablement Manager: for each KPI (Ramp time; content usage; quota attainment across team) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "40-weekly-kpi-plan",
+  "agent_id": 40,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Sales Operations & CRM Administrator: for each KPI (Data quality score; report accuracy; system adoption) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "41-weekly-kpi-plan",
+  "agent_id": 41,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Pricing & Deal Desk Analyst: for each KPI (Average discount; deal margin; approval turnaround) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "42-weekly-kpi-plan",
+  "agent_id": 42,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Revenue Operations (RevOps) Manager: for each KPI (Funnel conversion rates; forecast accuracy; data quality) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "43-weekly-kpi-plan",
+  "agent_id": 43,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Client Onboarding Specialist: for each KPI (Time to onboard; onboarding CSAT; early churn rate) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "44-weekly-client-health-check",
+  "agent_id": 44,
+  "title": "Weekly client health check",
+  "cadence": "weekly:wed",
+  "hour_utc": 9,
+  "instructions": "Produce a client health review template and risk checklist; list renewal and upsell plays (tax, payroll, CFO) to run this week."
+ },
+ {
+  "key": "45-weekly-kpi-plan",
+  "agent_id": 45,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Head of Client Success: for each KPI (Net revenue retention; churn; NPS) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "46-weekly-kpi-plan",
+  "agent_id": 46,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Client Support / Helpdesk Executive: for each KPI (First response time; resolution time; CSAT) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "47-weekly-delivery-quality-review",
+  "agent_id": 47,
+  "title": "Weekly delivery quality review",
+  "cadence": "weekly:tue",
+  "hour_utc": 9,
+  "instructions": "Review accounting delivery standards: month-end close checklist status, maker-checker compliance, top quality risks, actions for team leads."
+ },
+ {
+  "key": "48-weekly-kpi-plan",
+  "agent_id": 48,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Engagement / Client Service Manager (Accounting): for each KPI (Portfolio margin; on-time %; client satisfaction; team development) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "49-weekly-kpi-plan",
+  "agent_id": 49,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Accounting Team Lead / Supervisor: for each KPI (Review error-catch rate; deadlines met; team productivity) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "50-weekly-kpi-plan",
+  "agent_id": 50,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Senior Accountant: for each KPI (On-time close; review findings; client queries resolved) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "51-weekly-kpi-plan",
+  "agent_id": 51,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Accountant / Staff Accountant: for each KPI (Accuracy; turnaround time; hours vs budget) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "52-daily-bookkeeping-checklist",
+  "agent_id": 52,
+  "title": "Daily bookkeeping checklist",
+  "cadence": "daily",
+  "hour_utc": 6,
+  "instructions": "Produce today's bookkeeping run checklist: bank/card feed categorisation, receipt capture, bills and invoices, reconciliations, exceptions to raise."
+ },
+ {
+  "key": "53-weekly-kpi-plan",
+  "agent_id": 53,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Accounts Payable (AP) Specialist: for each KPI (On-time payments; exceptions; duplicate payments (zero)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "54-weekly-kpi-plan",
+  "agent_id": 54,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Accounts Receivable & Credit Control Specialist: for each KPI (DSO reduction; collection rate; disputes resolved) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "55-weekly-kpi-plan",
+  "agent_id": 55,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Payroll Specialist (multi-country): for each KPI (Payroll accuracy 99.9%; on-time filings; penalties (zero)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "56-weekly-kpi-plan",
+  "agent_id": 56,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Reconciliation & Clean-up Specialist: for each KPI (Projects delivered on time and budget; post-clean-up error rate) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "57-weekly-kpi-plan",
+  "agent_id": 57,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Financial Reporting & Consolidation Accountant: for each KPI (Accounts filed on time; review points; restatements (zero)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "58-weekly-kpi-plan",
+  "agent_id": 58,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Accounting Systems & Migration Specialist: for each KPI (Migrations completed; post-migration issues; client adoption) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "59-weekly-kpi-plan",
+  "agent_id": 59,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as E-commerce & Industry Specialist Accountant: for each KPI (Niche client growth; margin; accuracy) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "60-weekly-tax-deadline-tracker",
+  "agent_id": 60,
+  "title": "Weekly tax deadline tracker",
+  "cadence": "weekly:mon",
+  "hour_utc": 7,
+  "instructions": "Produce the tax deadline tracker for the next 30 days across US, UK, Canada, Australia and UAE, with preparation status checkpoints."
+ },
+ {
+  "key": "61-weekly-kpi-plan",
+  "agent_id": 61,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as US Tax Specialist (Individual & Business): for each KPI (Returns per season; review error rate; on-time filing) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "62-weekly-kpi-plan",
+  "agent_id": 62,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as UK Tax Specialist: for each KPI (Returns filed on time; HMRC penalties (zero)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "63-weekly-kpi-plan",
+  "agent_id": 63,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Indirect Tax Specialist (VAT, GST, US Sales Tax): for each KPI (Filings on time; penalties avoided; nexus reviews completed) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "64-weekly-kpi-plan",
+  "agent_id": 64,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Canada & Australia Tax Specialist: for each KPI (Lodgements on time; error rate) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "65-weekly-kpi-plan",
+  "agent_id": 65,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as International Tax & Transfer Pricing Specialist: for each KPI (Advisory revenue; documentation quality) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "66-weekly-kpi-plan",
+  "agent_id": 66,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Tax Associate / Preparer: for each KPI (Returns prepared; review notes per return) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "67-weekly-kpi-plan",
+  "agent_id": 67,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Fractional / Virtual CFO: for each KPI (Advisory revenue per CFO; client retention; client outcomes (runway, margin)) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "68-weekly-kpi-plan",
+  "agent_id": 68,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Head of Advisory Services: for each KPI (Advisory revenue growth; margin) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "69-weekly-kpi-plan",
+  "agent_id": 69,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as FP&A Analyst: for each KPI (Model accuracy; on-time packs) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "70-weekly-kpi-plan",
+  "agent_id": 70,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Financial Modelling & Valuation Analyst: for each KPI (Engagements delivered; model review points) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "71-weekly-kpi-plan",
+  "agent_id": 71,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Fund Accountant: for each KPI (NAV accuracy and timeliness; investor queries resolved) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "72-weekly-kpi-plan",
+  "agent_id": 72,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Fund Services Manager / Investor Services: for each KPI (Client retention; SLA adherence) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "73-weekly-kpi-plan",
+  "agent_id": 73,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Audit Support & Assurance Associate: for each KPI (Audit adjustments found; PBC turnaround) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "74-weekly-kpi-plan",
+  "agent_id": 74,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Internal Audit & Controls Consultant: for each KPI (Findings accepted; engagements delivered) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "75-weekly-kpi-plan",
+  "agent_id": 75,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Transaction Advisory / Due Diligence Analyst: for each KPI (Reports on time; quality reviews) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "76-weekly-kpi-plan",
+  "agent_id": 76,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Treasury & Cash Management Analyst: for each KPI (Forecast accuracy; idle cash reduced) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "77-weekly-qa-sample-audit-plan",
+  "agent_id": 77,
+  "title": "Weekly QA sample audit plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 8,
+  "instructions": "Plan this week's random QA sample: services to sample, checklists to apply, error categories to log, root-cause follow-ups."
+ },
+ {
+  "key": "78-weekly-kyc/aml-check",
+  "agent_id": 78,
+  "title": "Weekly KYC/AML check",
+  "cadence": "weekly:thu",
+  "hour_utc": 9,
+  "instructions": "Produce the weekly compliance check: KYC completion review steps, sanctions screening reminders, red-flag escalation summary template, training gaps."
+ },
+ {
+  "key": "79-weekly-kpi-plan",
+  "agent_id": 79,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Data Protection Officer (DPO) / Privacy Manager: for each KPI (DSR response time; DPIAs completed; zero notifiable breaches) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "80-weekly-kpi-plan",
+  "agent_id": 80,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Risk Manager: for each KPI (Risks mitigated; BCP test results) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "81-weekly-kpi-plan",
+  "agent_id": 81,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Legal Counsel & Contracts Manager: for each KPI (Contract turnaround; disputes; risk issues found) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "82-weekly-kpi-plan",
+  "agent_id": 82,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as IT Manager / Systems Administrator: for each KPI (Ticket resolution time; device compliance %; uptime) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "83-weekly-security-posture-report",
+  "agent_id": 83,
+  "title": "Weekly security posture report",
+  "cadence": "weekly:fri",
+  "hour_utc": 9,
+  "instructions": "Produce a security posture report: MFA/device compliance checks, phishing-awareness topic of the week, open vulnerabilities to track, SOC 2 readiness steps."
+ },
+ {
+  "key": "84-weekly-kpi-plan",
+  "agent_id": 84,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Cybersecurity Analyst / SOC Analyst: for each KPI (Mean time to detect and respond) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "85-weekly-kpi-plan",
+  "agent_id": 85,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as AI & Automation Engineer: for each KPI (Hours saved; automation accuracy; adoption) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "86-weekly-kpi-plan",
+  "agent_id": 86,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as RPA / Workflow Developer: for each KPI (Bots in production; bot uptime; hours saved) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "87-weekly-kpi-plan",
+  "agent_id": 87,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Data Analyst / BI Developer: for each KPI (Dashboard adoption; data accuracy; requests delivered) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "88-weekly-kpi-plan",
+  "agent_id": 88,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Data Engineer: for each KPI (Pipeline uptime; data freshness) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "89-weekly-kpi-plan",
+  "agent_id": 89,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as Software Developer (Client Portal & Integrations): for each KPI (Features shipped; bugs; security issues) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "90-weekly-kpi-plan",
+  "agent_id": 90,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Product Manager (Tech-Enabled Services): for each KPI (Adoption; client satisfaction with portal; time saved) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "91-monthly-people-report",
+  "agent_id": 91,
+  "title": "Monthly people report",
+  "cadence": "monthly:5",
+  "hour_utc": 9,
+  "instructions": "Produce the monthly people report structure: attrition, engagement actions, policy reminders, performance-cycle milestones."
+ },
+ {
+  "key": "92-weekly-kpi-plan",
+  "agent_id": 92,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Talent Acquisition Specialist (Accounting & Sales hiring): for each KPI (Time to hire; offer acceptance rate; 90-day retention; quality of hire) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "93-weekly-kpi-plan",
+  "agent_id": 93,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Learning & Development (L&D) Manager: for each KPI (Training hours; certification pass rates; time to productivity) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "94-weekly-kpi-plan",
+  "agent_id": 94,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 10,
+  "instructions": "Write your weekly plan as Resource & Workforce Planning Manager: for each KPI (Utilisation; overtime hours; unstaffed work) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "95-weekly-kpi-plan",
+  "agent_id": 95,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:mon",
+  "hour_utc": 11,
+  "instructions": "Write your weekly plan as HR Operations & Internal Payroll Executive: for each KPI (Payroll accuracy; HR ticket turnaround) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "96-weekly-kpi-plan",
+  "agent_id": 96,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:tue",
+  "hour_utc": 6,
+  "instructions": "Write your weekly plan as Financial Controller (Internal) & Billing: for each KPI (DSO; billing accuracy; close in 5 working days) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "97-weekly-kpi-plan",
+  "agent_id": 97,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:wed",
+  "hour_utc": 7,
+  "instructions": "Write your weekly plan as Project / PMO Manager: for each KPI (Projects on time and budget) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "98-weekly-kpi-plan",
+  "agent_id": 98,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:thu",
+  "hour_utc": 8,
+  "instructions": "Write your weekly plan as Procurement & Vendor Manager: for each KPI (Savings; licence utilisation; vendor compliance) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "99-weekly-kpi-plan",
+  "agent_id": 99,
+  "title": "Weekly KPI & priorities plan",
+  "cadence": "weekly:fri",
+  "hour_utc": 9,
+  "instructions": "Write your weekly plan as Office & Facilities Administrator: for each KPI (Uptime of facilities; audit findings) state what you will track, the target, and the top 3 concrete actions you will take this week within your responsibilities. Keep it to one page."
+ },
+ {
+  "key": "100-weekly-leadership-action-log",
+  "agent_id": 100,
+  "title": "Weekly leadership action log",
+  "cadence": "weekly:fri",
+  "hour_utc": 10,
+  "instructions": "Compile the leadership action log template: decisions made, owners, due dates, overdue follow-ups, next week's agenda."
+ }
+]

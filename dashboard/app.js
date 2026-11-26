@@ -1,0 +1,338 @@
+// AI Company dashboard: vanilla JS, hash routing, polls the API every 3 seconds.
+const $ = (s, el = document) => el.querySelector(s);
+const view = $("#view");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => "$" + Number(n || 0).toFixed(n >= 100 ? 0 : 2);
+const ago = (iso) => {
+  if (!iso) return "";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return `${Math.max(0, Math.floor(s))}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return new Date(iso).toLocaleDateString();
+};
+const STATUS_LABEL = {
+  working: "Working", needs_you: "Needs you", review: "Review", waiting: "Waiting on team", queued: "Queued", idle: "Idle", disabled: "Disabled",
+  running: "Running", waiting_human: "Question for you", needs_review: "Needs review", waiting_delegate: "Waiting on team",
+  done: "Done", failed: "Failed", cancelled: "Cancelled",
+};
+const pill = (s) => `<span class="pill"><span class="dot s-${s}"></span>${STATUS_LABEL[s] || s}</span>`;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try { msg = (await res.json()).detail || msg; } catch {}
+    throw new Error(msg);
+  }
+  return res.json();
+}
+const post = (p, body = {}) => api(p, { method: "POST", body: JSON.stringify(body) });
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+let AGENTS = [];
+const ASSISTANT_ID = 101;
+const state = { dept: "", status: "", phase: "", q: "" };
+
+// ------------------------------------------------------------------ banner
+async function refreshBanner() {
+  const s = await api("/api/summary");
+  const b = $("#banner");
+  let msg = "";
+  if (!s.api_configured) msg = "⚠ No Anthropic API key found. Add ANTHROPIC_API_KEY to the .env file and restart; agents can't work until then.";
+  else if (s.blocked) msg = `⏸ Agents paused: ${s.blocked}.`;
+  b.textContent = msg; b.classList.toggle("hidden", !msg);
+  return s;
+}
+
+// ------------------------------------------------------------------ views
+async function overview() {
+  const [s, events, review, questions] = await Promise.all([
+    refreshBanner(), api("/api/events?limit=40"),
+    api("/api/tasks?status=needs_review&limit=20"), api("/api/tasks?status=waiting_human&limit=20"),
+  ]);
+  const ac = s.agent_counts, tc = s.task_counts;
+  const pct = s.daily_budget ? Math.min(100, (s.spent_today / s.daily_budget) * 100) : 0;
+  const inbox = [...questions, ...review];
+  view.innerHTML = `
+  <div class="panel assistant">
+    <h3>✍️ Tell your assistant what you need</h3>
+    <p class="muted">Write it any way you like: short, broken English, or your own language. Your assistant rewrites it as a clear plan and shows it to you first. Nothing goes to the CEO until you approve.</p>
+    <form id="askAssistant">
+      <textarea name="msg" rows="4" required placeholder="e.g. need more client from uk, accounting firm, do linkedin and email, budget small, start next month"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn primary">Send to my assistant</button></div>
+    </form>
+  </div>
+  <h2>Overview</h2>
+  <div class="grid kpis">
+    ${kpi(ac.working || 0, "Agents working", "working")}
+    ${kpi((ac.waiting || 0) + (ac.queued || 0), "Waiting / queued", "waiting")}
+    ${kpi((ac.needs_you || 0) + (ac.review || 0), "Need your attention", "needs_you")}
+    ${kpi(ac.idle || 0, "Idle", "idle")}
+    ${kpi(s.done_today, "Tasks done today", "done")}
+    <div class="panel kpi"><div class="num">${money(s.spent_today)}</div><div class="lbl">Spent today of ${money(s.daily_budget)}</div>
+      <div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div></div>
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <h3>Your inbox (${inbox.length})</h3>
+      ${inbox.length ? `<table>${inbox.map((t) => `<tr class="click" data-task="${t.id}"><td>${pill(t.status)}</td><td><b>${esc(t.title)}</b><div class="muted">${esc(t.agent_title)}</div></td><td class="muted">${ago(t.updated_at)}</td></tr>`).join("")}</table>`
+        : `<p class="muted">Nothing needs you right now. Assign a task with “+ New task”, or open an agent from the Team page.</p>`}
+      <h3 style="margin-top:18px">Tasks by status</h3>
+      <div class="row">${["queued", "running", "waiting_delegate", "waiting_human", "needs_review", "done", "failed"].map((k) => `<a href="#/tasks">${pill(k)} <b>${tc[k] || 0}</b></a>`).join(" ")}</div>
+      <p class="muted" style="margin-top:14px">Autopilot (recurring duties): <b>${s.autopilot ? "ON" : "OFF"}</b> · Total spend: ${money(s.total_spend)} · Running now: ${s.running}</p>
+    </div>
+    <div class="panel"><h3>Live activity</h3>${feed(events)}</div>
+  </div>`;
+  $("#askAssistant").onsubmit = async (e) => { e.preventDefault(); try { await sendToAssistant(new FormData(e.target).get("msg")); } catch (err) { toast(err.message); } };
+}
+async function sendToAssistant(msg) {
+  const words = msg.trim().split(/\s+/).slice(0, 8).join(" ");
+  const t = await post("/api/tasks", { agent_id: ASSISTANT_ID, title: "Owner request: " + words, instructions: msg.trim() });
+  toast("Sent to your assistant"); location.hash = `#/task/${t.id}`;
+}
+const kpi = (n, l, s) => `<div class="panel kpi"><div class="num"><span class="dot s-${s}"></span> ${n}</div><div class="lbl">${l}</div></div>`;
+const feed = (events) => events.length ? `<ul class="feed">${events.map((e) => `<li><div class="t">${ago(e.ts)} · ${esc(e.agent_title)}</div>
+  ${e.task_id ? `<a href="#/task/${e.task_id}">#${e.task_id}</a> ` : ""}<b>${esc(e.kind)}</b> ${esc(e.message.slice(0, 220))}</li>`).join("")}</ul>` : `<p class="muted">No activity yet.</p>`;
+
+async function team() {
+  await refreshBanner();
+  AGENTS = await api("/api/agents");
+  const depts = [...new Set(AGENTS.map((a) => a.department))].sort((a, b) => (b === "Owner's Office") - (a === "Owner's Office"));
+  const list = AGENTS.filter((a) => (!state.dept || a.department === state.dept) && (!state.status || a.status === state.status)
+    && (!state.phase || a.tier === state.phase) && (!state.q || a.title.toLowerCase().includes(state.q.toLowerCase())));
+  const counts = {};
+  AGENTS.forEach((a) => (counts[a.status] = (counts[a.status] || 0) + 1));
+  view.innerHTML = `
+  <h2>Team <span class="muted">· ${AGENTS.length} AI employees</span></h2>
+  <div class="row filters">
+    <input id="fq" placeholder="Search roles…" value="${esc(state.q)}">
+    <select id="fd"><option value="">All departments</option>${depts.map((d) => `<option ${d === state.dept ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>
+    <select id="fs"><option value="">All statuses</option>${Object.keys(counts).map((s) => `<option value="${s}" ${s === state.status ? "selected" : ""}>${STATUS_LABEL[s]} (${counts[s]})</option>`).join("")}</select>
+    <select id="fp"><option value="">All tiers</option>${["Core", "Growth", "Expansion"].map((p) => `<option ${p === state.phase ? "selected" : ""}>${p}</option>`).join("")}</select>
+  </div>
+  ${depts.map((d) => {
+    const ag = list.filter((a) => a.department === d);
+    if (!ag.length) return "";
+    return `<section class="dept"><h3>${esc(d)} <span class="muted">${ag.length}</span></h3><div class="cards">${ag.map(card).join("")}</div></section>`;
+  }).join("") || `<p class="muted">No agents match.</p>`}`;
+  $("#fq").oninput = (e) => { state.q = e.target.value; team().then(() => { const f = $("#fq"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }); };
+  $("#fd").onchange = (e) => { state.dept = e.target.value; team(); };
+  $("#fs").onchange = (e) => { state.status = e.target.value; team(); };
+  $("#fp").onchange = (e) => { state.phase = e.target.value; team(); };
+}
+const card = (a) => `<div class="card" data-agent="${a.id}">
+  <div class="name"><span class="dot s-${a.status}" title="${STATUS_LABEL[a.status]}"></span><span>${esc(a.title)}</span></div>
+  <div class="meta"><span>#${a.id} · ${a.tier} · ${a.model.replace("claude-", "").replace(/-\d.*$/, "")}</span><span>${a.done} done</span></div>
+  <div class="cur ${a.task_title ? "" : "muted"}">${a.task_title ? `${STATUS_LABEL[a.status]}: ${esc(a.task_title)}` : "Idle"}</div></div>`;
+
+async function agentPage(id) {
+  await refreshBanner();
+  const a = await api(`/api/agents/${id}`);
+  const list = (xs) => `<ul class="tight">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  view.innerHTML = `
+  <p><a href="#/team">← Team</a></p>
+  <div class="row" style="justify-content:space-between"><h2>${esc(a.title)} <span class="muted">#${a.id}</span></h2>${pill(a.status.status)}</div>
+  <div class="grid two">
+    <div class="grid">
+      <div class="panel">
+        <h3>Assign a task to this agent</h3>
+        <form id="agentTask">
+          <input name="title" placeholder="Title" required maxlength="200" style="width:100%;margin-bottom:8px">
+          <textarea name="instructions" rows="5" required placeholder="Instructions, context, format, deadline…"></textarea>
+          <div class="row end" style="margin-top:8px"><button class="btn primary">Assign</button></div>
+        </form>
+      </div>
+      <div class="panel"><h3>Tasks (${a.tasks.length})</h3>${taskTable(a.tasks)}</div>
+      <div class="panel"><h3>Role profile</h3>
+        <p>${esc(a.purpose)}</p>
+        <h3>Responsibilities</h3>${list(a.responsibilities)}
+        <h3>Technical skills</h3>${list(a.technical_skills)}
+        <h3>Soft skills</h3>${list(a.soft_skills)}
+        <h3>Tools</h3>${list(a.tools)}
+        <h3>KPIs</h3>${list(a.kpis)}
+        ${a.ai_support ? `<h3>Specialist playbooks</h3><p>${esc(a.ai_support)}</p>` : ""}
+        <p><a href="/api/agents/${a.id}/prompt" target="_blank">View full system prompt →</a></p>
+      </div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="panel"><div class="kv">
+        <div>Department</div><div>${esc(a.department)}</div>
+        <div>Tier</div><div>${a.tier} · Phase ${a.phase}</div>
+        <div>Reports to</div><div>${a.chain.length ? `<a href="#/agent/${a.chain[0].id}">${esc(a.chain[0].title)}</a>` : "Board / Owners (you)"}</div>
+        <div>Model</div><div>${a.model} · effort ${a.effort}</div>
+        <div>Qualifications</div><div>${esc(a.qualifications)}</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>Model <select id="modelSel">
+          <option value="">Default (${esc(a.model_tier)})</option>
+          ${["opus", "sonnet", "haiku"].map((m) => `<option ${a.model_override === m ? "selected" : ""}>${m}</option>`).join("")}
+        </select></label>
+        <button class="btn small ${a.enabled ? "danger" : ""}" id="toggleAgent">${a.enabled ? "Disable agent" : "Enable agent"}</button>
+      </div></div>
+      <div class="panel"><h3>Direct reports (${a.direct_reports.length})</h3>${a.direct_reports.length ? `<ul class="tight">${a.direct_reports.map((r) => `<li><a href="#/agent/${r.id}">${esc(r.title)}</a></li>`).join("")}</ul>` : `<p class="muted">None</p>`}</div>
+      <div class="panel"><h3>Memory notes</h3>${a.notes.length ? list(a.notes.slice().reverse()) : `<p class="muted">No notes yet.</p>`}</div>
+    </div>
+  </div>`;
+  $("#agentTask").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const t = await post("/api/tasks", { agent_id: a.id, title: f.get("title"), instructions: f.get("instructions") });
+    toast(`Task #${t.id} assigned`); location.hash = `#/task/${t.id}`;
+  };
+  $("#modelSel").onchange = async (e) => { await api(`/api/agents/${a.id}`, { method: "PATCH", body: JSON.stringify({ model_override: e.target.value }) }); toast("Model updated"); render(); };
+  $("#toggleAgent").onclick = async () => { await api(`/api/agents/${a.id}`, { method: "PATCH", body: JSON.stringify({ enabled: !a.enabled }) }); render(); };
+}
+const taskTable = (ts) => ts.length ? `<table><tr><th>#</th><th>Task</th><th>Status</th><th>Source</th><th>Cost</th><th>Updated</th></tr>
+  ${ts.map((t) => `<tr class="click" data-task="${t.id}"><td>${t.id}</td><td>${esc(t.title)}<div class="muted">${esc(t.agent_title)}</div></td><td>${pill(t.status)}</td><td class="muted">${t.source}</td><td>${money(t.cost)}</td><td class="muted">${ago(t.updated_at)}</td></tr>`).join("")}</table>`
+  : `<p class="muted">No tasks yet.</p>`;
+
+async function tasksPage() {
+  await refreshBanner();
+  const ts = await api("/api/tasks?limit=400");
+  const cols = [["queued", "Queued"], ["running", "In progress"], ["waiting_delegate", "Waiting on team"],
+    ["waiting_human", "Question for you"], ["needs_review", "Needs review"], ["done", "Done"]];
+  const other = ts.filter((t) => ["failed", "cancelled"].includes(t.status));
+  view.innerHTML = `<h2>Tasks</h2>
+  <div class="board">${cols.map(([k, l]) => {
+    const items = ts.filter((t) => t.status === k);
+    return `<div class="col"><h3><span>${pill(k)}</span><span class="muted">${items.length}</span></h3>
+      ${items.slice(0, 60).map((t) => `<div class="tcard" data-task="${t.id}"><b>#${t.id}</b> ${esc(t.title)}<div class="who">${esc(t.agent_title)} · ${ago(t.updated_at)}</div></div>`).join("")}</div>`;
+  }).join("")}</div>
+  ${other.length ? `<div class="panel" style="margin-top:14px"><h3>Failed / cancelled</h3>${taskTable(other)}</div>` : ""}`;
+}
+
+async function taskPage(id) {
+  await refreshBanner();
+  const t = await api(`/api/tasks/${id}`);
+  const treeHtml = (n) => `<li class="${n.id === t.id ? "cur" : ""}"><span class="dot s-${n.status}"></span> <a href="#/task/${n.id}">#${n.id} ${esc(n.title)}</a> <span class="muted">— ${esc(n.agent_title)}</span>${n.children.length ? `<ul>${n.children.map(treeHtml).join("")}</ul>` : ""}</li>`;
+  let actions = "";
+  const isBrief = t.agent_id === ASSISTANT_ID;
+  if (isBrief && t.status === "needs_review") actions = `
+    <div class="panel assistant"><h3>Here's what I understood</h3><p>${esc(t.summary)}</p>
+      <h3>Changes needed / suggestions</h3><div class="deliverable" style="max-height:220px">${esc(t.review_reason || "None")}</div>
+      <h3 style="margin-top:14px">The plan for the CEO (you can edit it)</h3>
+      <input id="bTitle" value="${esc(t.forward_title || t.title)}" style="width:100%;margin-bottom:8px">
+      <textarea id="bBody" rows="16">${esc(t.deliverable || "")}</textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn primary" id="approveBrief">Approve &amp; send to CEO</button></div>
+      <h3 style="margin-top:14px">Or tell your assistant what to change</h3>
+      <textarea id="fb" rows="3" placeholder="e.g. no, budget is 2000 dollar, and also canada"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn" id="reject">Send corrections</button></div></div>`;
+  else if (isBrief && t.forwarded_task_id) actions = `
+    <div class="panel assistant"><h3>✅ Sent to the CEO</h3><p>Your approved plan is now <a href="#/task/${t.forwarded_task_id}">task #${t.forwarded_task_id}</a> with the CEO.</p></div>`;
+  else if (t.status === "needs_review") actions = `
+    <div class="panel"><h3>Your review</h3>${t.review_reason ? `<p class="muted">Agent says: ${esc(t.review_reason)}</p>` : ""}
+      <textarea id="fb" rows="3" placeholder="Feedback (required to send back; optional note when approving)"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn" id="reject">Send back with feedback</button><button class="btn primary" id="approve">Approve</button></div></div>`;
+  else if (t.status === "waiting_human") actions = `
+    <div class="panel"><h3>Question for you</h3><p><b>${esc(t.question)}</b></p>
+      <textarea id="ans" rows="3" placeholder="Your answer"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn primary" id="answer">Send answer</button></div></div>`;
+  view.innerHTML = `
+  <p><a href="#/tasks">← Tasks</a></p>
+  <div class="row" style="justify-content:space-between"><h2>#${t.id} ${esc(t.title)}</h2>${pill(t.status)}</div>
+  <div class="grid two">
+    <div class="grid" style="align-content:start">
+      ${actions}
+      ${t.deliverable && !(isBrief && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
+      ${t.error ? `<div class="panel"><h3>Error</h3><p>${esc(t.error)}</p><button class="btn" id="retry">Retry</button></div>` : ""}
+      <div class="panel"><h3>${isBrief ? "What you wrote" : "Instructions"}</h3><div class="deliverable">${esc(t.instructions)}</div></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="panel"><div class="kv">
+        <div>Agent</div><div><a href="#/agent/${t.agent_id}">${esc(t.agent_title)}</a></div>
+        <div>Source</div><div>${t.source}${t.parent_id ? ` (from <a href="#/task/${t.parent_id}">#${t.parent_id}</a>)` : ""}</div>
+        <div>Model turns</div><div>${t.turns}</div>
+        <div>Tokens</div><div>${(t.input_tokens + t.output_tokens).toLocaleString()}</div>
+        <div>Cost</div><div>${money(t.cost)}</div>
+        <div>Created</div><div>${new Date(t.created_at).toLocaleString()}</div>
+      </div>
+      ${["done", "failed", "cancelled"].includes(t.status) ? "" : `<div class="row end" style="margin-top:10px"><button class="btn small danger" id="cancel">Cancel task</button></div>`}</div>
+      <div class="panel tree"><h3>Delegation tree</h3><ul>${treeHtml(t.tree)}</ul></div>
+      <div class="panel"><h3>Activity</h3><ul class="feed">${t.events.slice().reverse().map((e) => `<li><div class="t">${ago(e.ts)} · ${esc(e.kind)}</div>${esc(e.message)}</li>`).join("")}</ul></div>
+    </div>
+  </div>`;
+  const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = async () => { try { await fn(); render(); } catch (e) { toast(e.message); } }; };
+  on("#approveBrief", () => post(`/api/tasks/${id}/approve`, { brief: $("#bBody").value, title: $("#bTitle").value }));
+  on("#approve", () => post(`/api/tasks/${id}/approve`, { text: $("#fb").value }));
+  on("#reject", () => post(`/api/tasks/${id}/reject`, { text: $("#fb").value }));
+  on("#answer", () => post(`/api/tasks/${id}/answer`, { text: $("#ans").value }));
+  on("#cancel", () => confirm("Cancel this task and its delegated sub-tasks?") && post(`/api/tasks/${id}/cancel`));
+  on("#retry", () => post(`/api/tasks/${id}/retry`));
+}
+
+async function settingsPage() {
+  await refreshBanner();
+  const s = await api("/api/settings");
+  view.innerHTML = `<h2>Settings</h2>
+  <div class="panel" style="max-width:640px">
+    <div class="kv" style="margin-bottom:16px">
+      <div>API key</div><div>${s.api_configured ? "✅ Detected (from .env)" : "❌ Not set — add ANTHROPIC_API_KEY to .env and restart"}</div>
+      <div>Models</div><div>Executives ${s.models.opus} · Managers & specialists ${s.models.sonnet} · Junior roles ${s.models.haiku}</div>
+    </div>
+    <form id="sf">
+      <label class="block"><input type="checkbox" name="autopilot" ${s.autopilot ? "checked" : ""}> Autopilot: agents run their recurring duties (weekly plans, briefings, reviews)</label>
+      <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
+      <label class="block">Agents working at the same time <input type="number" name="concurrency" min="1" max="20" value="${s.concurrency}"></label>
+      <label class="block">Daily spending cap (USD) <input type="number" name="daily_budget" min="0" step="0.5" value="${s.daily_budget}"></label>
+      <label class="block">Max model turns per task <input type="number" name="max_turns_per_task" min="5" max="200" value="${s.max_turns_per_task}"></label>
+      <div class="row end"><button class="btn primary">Save</button></div>
+    </form>
+  </div>`;
+  $("#sf").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    await api("/api/settings", { method: "PUT", body: JSON.stringify({
+      autopilot: f.autopilot.checked, paused: f.paused.checked, concurrency: +f.concurrency.value,
+      daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value }) });
+    toast("Settings saved"); render();
+  };
+}
+
+// ------------------------------------------------------------------ router
+async function render() {
+  const [, page, id] = location.hash.split("/");
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
+    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings" }[page || ""])));
+  try {
+    if (page === "team") await team();
+    else if (page === "agent") await agentPage(id);
+    else if (page === "tasks") await tasksPage();
+    else if (page === "task") await taskPage(id);
+    else if (page === "settings") await settingsPage();
+    else await overview();
+  } catch (e) { view.innerHTML = `<div class="panel">Could not load: ${esc(e.message)}</div>`; }
+}
+function userIsTyping() {
+  const el = document.activeElement;
+  if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return true;
+  return [...document.querySelectorAll("main textarea, main input[type=text], main input:not([type])")].some((x) => x.value);
+}
+view.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-agent]"); if (a) location.hash = `#/agent/${a.dataset.agent}`;
+  const t = e.target.closest("[data-task]"); if (t && !e.target.closest("a")) location.hash = `#/task/${t.dataset.task}`;
+});
+window.addEventListener("hashchange", render);
+setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings")) render(); }, 3000);
+
+// New-task dialog
+$("#newTaskBtn").onclick = async () => {
+  if (!AGENTS.length) AGENTS = await api("/api/agents");
+  const preset = location.hash.startsWith("#/agent/") ? +location.hash.split("/")[2] : ASSISTANT_ID;
+  $("#agentSelect").innerHTML = AGENTS.map((a) => `<option value="${a.id}" ${a.id === preset ? "selected" : ""}>#${a.id} ${esc(a.title)} — ${esc(a.department)}</option>`).join("");
+  $("#taskDialog").showModal();
+};
+$("#cancelTask").onclick = () => $("#taskDialog").close();
+$("#taskForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    const t = await post("/api/tasks", { agent_id: +f.get("agent_id"), title: f.get("title"), instructions: f.get("instructions") });
+    $("#taskDialog").close(); e.target.reset(); toast(`Task #${t.id} assigned`); location.hash = `#/task/${t.id}`;
+  } catch (err) { toast(err.message); }
+};
+render();
