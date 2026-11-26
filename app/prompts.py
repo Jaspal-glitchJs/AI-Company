@@ -11,11 +11,7 @@ from .db import DATA_DIR, ROOT
 from .roster import direct_reports, role, roles, subordinates
 
 KNOWLEDGE = ROOT / "company" / "knowledge"
-UPDATES_FILE = (DATA_DIR / "updates.md") if DATA_DIR else (KNOWLEDGE / "updates.md")
-MAX_UPDATES = 40
-UPDATES_HEADER = ("# Latest approved updates\n"
-                  "These were checked against sources and approved by the owner. They are newer than anything "
-                  "above and win if they conflict.\n")
+UPDATES_FILE = (DATA_DIR / "updates.md") if DATA_DIR else (KNOWLEDGE / "updates.md")   # legacy, imported into the DB once
 
 DEPT_KNOWLEDGE = {
     "Executive Leadership": ["icps", "marketing_sales", "operations", "countries", "tech_stack"],
@@ -78,24 +74,6 @@ HOW_TO_WORK = """\
   read_notes shows what you saved before.
 - Your deliverable is markdown. Lead with the answer, keep it tight, no filler.
 """
-
-
-def latest_updates() -> str:
-    """Approved knowledge updates (read fresh every time so new approvals reach every agent)."""
-    if not UPDATES_FILE.exists():
-        return ""
-    body = UPDATES_FILE.read_text(encoding="utf-8").strip()
-    return body if body.count("\n## ") or body.startswith("## ") else ""
-
-
-def append_knowledge_update(topic: str, text: str, author: str) -> None:
-    from datetime import date
-    entries = []
-    if UPDATES_FILE.exists():
-        raw = UPDATES_FILE.read_text(encoding="utf-8")
-        entries = ["## " + e.strip() for e in raw.split("\n## ")[1:] if e.strip()]
-    entries.insert(0, f"## {date.today().isoformat()} · {topic}\n_Proposed by {author}_\n\n{text.strip()}")
-    UPDATES_FILE.write_text(UPDATES_HEADER + "\n" + "\n\n".join(entries[:MAX_UPDATES]) + "\n", encoding="utf-8")
 
 
 WEB_RULE = ("# Checking current facts\n"
@@ -164,7 +142,7 @@ def role_profile(agent_id: int) -> str:
     return "\n".join(lines)
 
 
-def system_prompt(agent_id: int) -> str:
+def system_prompt(agent_id: int, updates: str = "") -> str:
     r = role(agent_id)
     parts = [FIRM, _k("ai_ground_rules"), _k("universal"), role_profile(agent_id)]
     for name in DEPT_KNOWLEDGE.get(r["department"], []):
@@ -172,7 +150,7 @@ def system_prompt(agent_id: int) -> str:
     parts.append(skills_text(agent_id))
     parts.append(WEB_RULE)
     parts.append(ASSISTANT_HOW_TO_WORK if agent_id == ASSISTANT_ID else HOW_TO_WORK)
-    updates = latest_updates()   # last, so a new approval only changes the end of the prompt (keeps the cache)
+    # Approved knowledge updates go last, so a new approval only changes the end of the prompt (keeps the cache).
     if updates:
         parts.append(updates)
     return "\n\n".join(p for p in parts if p)

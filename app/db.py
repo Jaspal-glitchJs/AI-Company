@@ -1,13 +1,19 @@
-"""SQLite storage for agents, tasks, events, settings and spend."""
+"""Storage for agents, tasks, events, settings and spend.
+
+Uses a local SQLite file by default. When DATABASE_URL is set (e.g. a Supabase Postgres connection string),
+it uses Postgres instead, so the data survives restarts on hosts without a lasting disk (Render free).
+"""
 from __future__ import annotations
 
 import json
+import os
+import re
 import sqlite3
+import ssl
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-
-import os
+from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 # On a server, point DATA_DIR at the persistent disk so the database survives restarts and redeploys.
@@ -73,7 +79,49 @@ CREATE INDEX IF NOT EXISTS idx_events_task ON events(task_id);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (day TEXT PRIMARY KEY, cost REAL NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS duty_runs (duty_key TEXT PRIMARY KEY, last_run TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS knowledge_updates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    body TEXT NOT NULL,
+    author TEXT NOT NULL
+);
 """
+MIGRATIONS = (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
+              ("searches", "INTEGER NOT NULL DEFAULT 0"))
+MAX_UPDATES = 40
+UPDATES_HEADER = ("# Latest approved updates\n"
+                  "These were checked against sources and approved by the owner. They are newer than anything "
+                  "above and win if they conflict.")
+
+
+def pg_schema(sql: str) -> str:
+    """Translate the SQLite schema to Postgres."""
+    sql = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+    return sql.replace(" REAL ", " DOUBLE PRECISION ")
+
+
+def pg_sql(sql: str) -> str:
+    """Our queries use SQLite '?' placeholders; Postgres drivers want '%s'."""
+    return sql.replace("%", "%%").replace("?", "%s")
+
+
+def pg_connect_args(url: str) -> dict:
+    u = urlparse(url)
+    if u.scheme not in ("postgres", "postgresql"):
+        raise ValueError("DATABASE_URL must start with postgresql://")
+    q = parse_qs(u.query)
+    mode = q.get("sslmode", ["require"])[0]
+    args = dict(user=unquote(u.username or ""), password=unquote(u.password or ""), host=u.hostname,
+                port=u.port or 5432, database=(u.path or "/postgres").lstrip("/") or "postgres", timeout=30)
+    if mode != "disable":
+        ctx = ssl.create_default_context()
+        if mode in ("require", "prefer", "allow"):   # encrypted, like libpq's "require" (no CA pinning)
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+        args["ssl_context"] = ctx
+    return args
+
 
 DEFAULT_SETTINGS = {
     "autopilot": "false",
@@ -99,37 +147,100 @@ def today() -> str:
 
 
 class DB:
-    def __init__(self, path: Path | str = DEFAULT_DB):
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.path = str(path)
-        self.conn = sqlite3.connect(self.path, check_same_thread=False)
-        self.conn.row_factory = sqlite3.Row
+    def __init__(self, path: Path | str = DEFAULT_DB, url: str | None = None):
         self.lock = threading.RLock()
-        with self.lock:
-            self.conn.executescript(SCHEMA)
-            cols = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
-            for col, typ in (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
-                             ("searches", "INTEGER NOT NULL DEFAULT 0")):
-                if col not in cols:
-                    self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col} {typ}")
-            for k, v in DEFAULT_SETTINGS.items():
-                self.conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (k, v))
-            self.conn.commit()
+        self.url = url
+        self.pg = bool(url)
+        if self.pg:
+            self._pg_open()
+            with self.lock:
+                for stmt in pg_schema(SCHEMA).split(";"):
+                    if stmt.strip():
+                        self._run(stmt)
+                for col, typ in MIGRATIONS:
+                    self._run(f"ALTER TABLE tasks ADD COLUMN IF NOT EXISTS {col} {typ.replace('INTEGER', 'BIGINT')}")
+        else:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            self.path = str(path)
+            self.conn = sqlite3.connect(self.path, check_same_thread=False)
+            self.conn.row_factory = sqlite3.Row
+            with self.lock:
+                self.conn.executescript(SCHEMA)
+                cols = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
+                for col, typ in MIGRATIONS:
+                    if col not in cols:
+                        self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col} {typ}")
+                self.conn.commit()
+        for k, v in DEFAULT_SETTINGS.items():
+            self.x("INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING", (k, v))
+
+    @classmethod
+    def from_env(cls, path: Path | str = DEFAULT_DB) -> "DB":
+        return cls(path, url=os.environ.get("DATABASE_URL") or None)
+
+    # ---- Postgres plumbing ------------------------------------------------
+    def _pg_open(self) -> None:
+        import pg8000.dbapi
+        self.conn = pg8000.dbapi.connect(**pg_connect_args(self.url))
+        self.conn.autocommit = True
+
+    def _run(self, sql: str, args: tuple = (), fetch: bool = False):
+        """Execute on Postgres, reconnecting once if the pooler dropped the connection."""
+        import pg8000.dbapi
+        for attempt in (1, 2):
+            try:
+                cur = self.conn.cursor()
+                cur.execute(pg_sql(sql), args or None)
+                if not fetch:
+                    return cur
+                cols = [d[0] for d in cur.description] if cur.description else []
+                return [dict(zip(cols, row)) for row in cur.fetchall()]
+            except (pg8000.dbapi.InterfaceError, ConnectionError, OSError):
+                if attempt == 2:
+                    raise
+                self._pg_open()
 
     # ---- generic helpers -------------------------------------------------
     def q(self, sql: str, args: tuple = ()) -> list[dict]:
         with self.lock:
+            if self.pg:
+                return self._run(sql, args, fetch=True)
             return [dict(r) for r in self.conn.execute(sql, args).fetchall()]
 
     def one(self, sql: str, args: tuple = ()) -> dict | None:
         rows = self.q(sql, args)
         return rows[0] if rows else None
 
-    def x(self, sql: str, args: tuple = ()) -> int:
+    def x(self, sql: str, args: tuple = ()) -> None:
         with self.lock:
+            if self.pg:
+                self._run(sql, args)
+                return
+            self.conn.execute(sql, args)
+            self.conn.commit()
+
+    def insert(self, sql: str, args: tuple = ()) -> int:
+        """INSERT and return the new row id on either database."""
+        with self.lock:
+            if self.pg:
+                return self._run(sql + " RETURNING id", args, fetch=True)[0]["id"]
             cur = self.conn.execute(sql, args)
             self.conn.commit()
             return cur.lastrowid
+
+    def many(self, sql: str, rows: list[tuple]) -> None:
+        with self.lock:
+            if self.pg:
+                for attempt in (1, 2):
+                    try:
+                        self.conn.cursor().executemany(pg_sql(sql), rows)
+                        return
+                    except (ConnectionError, OSError):
+                        if attempt == 2:
+                            raise
+                        self._pg_open()
+            self.conn.executemany(sql, rows)
+            self.conn.commit()
 
     # ---- settings --------------------------------------------------------
     def setting(self, key: str) -> str:
@@ -159,7 +270,7 @@ class DB:
     def create_task(self, agent_id: int, title: str, instructions: str, source: str = "user",
                     parent_id: int | None = None) -> int:
         ts = now()
-        tid = self.x(
+        tid = self.insert(
             "INSERT INTO tasks(agent_id, parent_id, title, instructions, source, status, created_at, updated_at)"
             " VALUES (?, ?, ?, ?, ?, 'queued', ?, ?)",
             (agent_id, parent_id, title, instructions, source, ts, ts))
@@ -187,7 +298,7 @@ class DB:
 
     # ---- spend -----------------------------------------------------------
     def add_spend(self, cost: float) -> None:
-        self.x("INSERT INTO spend(day, cost) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET cost=cost+excluded.cost",
+        self.x("INSERT INTO spend(day, cost) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET cost=spend.cost+excluded.cost",
                (today(), cost))
 
     def spent_today(self) -> float:
@@ -196,3 +307,33 @@ class DB:
 
     def over_budget(self) -> bool:
         return self.spent_today() >= float(self.setting("daily_budget") or 0)
+
+    # ---- knowledge updates (approved by the owner, read by every agent) ---
+    def add_knowledge_update(self, topic: str, body: str, author: str, created_at: str | None = None) -> None:
+        self.x("INSERT INTO knowledge_updates(created_at, topic, body, author) VALUES (?, ?, ?, ?)",
+               (created_at or now(), topic, body, author))
+
+    def latest_updates_text(self) -> str:
+        rows = self.q("SELECT * FROM knowledge_updates ORDER BY id DESC LIMIT ?", (MAX_UPDATES,))
+        if not rows:
+            return ""
+        entries = [f"## {r['created_at'][:10]} · {r['topic']}\n_Proposed by {r['author']}_\n\n{r['body'].strip()}"
+                   for r in rows]
+        return UPDATES_HEADER + "\n\n" + "\n\n".join(entries)
+
+    def import_updates_file(self, path: Path) -> int:
+        """One-time import of a pre-database updates.md, if the table is still empty."""
+        if not path.exists() or self.one("SELECT id FROM knowledge_updates LIMIT 1"):
+            return 0
+        raw = path.read_text(encoding="utf-8")
+        n = 0
+        for chunk in reversed(raw.split("\n## ")[1:]):
+            head, _, rest = chunk.partition("\n")
+            m = re.match(r"(\S+) · (.*)", head.strip())
+            topic = m.group(2) if m else head.strip()
+            author = re.search(r"_Proposed by (.*?)_", rest)
+            body = re.sub(r"^_Proposed by .*?_\s*", "", rest.strip())
+            self.add_knowledge_update(topic, body, author.group(1) if author else "unknown",
+                                      created_at=m.group(1) if m else None)
+            n += 1
+        return n

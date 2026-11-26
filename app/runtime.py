@@ -13,7 +13,7 @@ import anthropic
 
 from .db import DB, TERMINAL
 from .llm import Reply
-from .prompts import ASSISTANT_ID, append_knowledge_update, system_prompt
+from .prompts import ASSISTANT_ID, system_prompt
 from .roster import model_for, role, roles, subordinates
 
 log = logging.getLogger("company.runtime")
@@ -133,7 +133,7 @@ class Runtime:
             messages = [{"role": "user", "content": _task_message(db, task)}]
         db.update_task(task_id, status="running")
         db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({model})")
-        system = system_prompt(agent["id"])
+        system = system_prompt(agent["id"], db.latest_updates_text())
         max_turns = int(db.setting("max_turns_per_task") or 40)
 
         for _ in range(MAX_CALLS_PER_RUN):
@@ -367,7 +367,7 @@ class Runtime:
         if t["kind"] == "knowledge_update":
             text = (brief or t["deliverable"] or "").strip()
             topic = (title or t["forward_title"] or t["summary"] or "Update").strip()
-            append_knowledge_update(topic, text, role(t["agent_id"])["title"])
+            self.db.add_knowledge_update(topic, text, role(t["agent_id"])["title"])
             self.db.update_task(task_id, status="done", pending=None, deliverable=text)
             self.db.event(task_id, t["agent_id"], "approved", f"Knowledge updated for all agents: {topic}")
             return

@@ -299,9 +299,8 @@ def test_pause_turn_resumes_without_nudge(tmp_path):
     assert t["status"] == "done" and t["nudges"] == 0 and t["turns"] == 2
 
 
-def test_daily_knowledge_check_updates_everyone(tmp_path, monkeypatch):
+def test_daily_knowledge_check_updates_everyone(tmp_path):
     import app.prompts as prompts
-    monkeypatch.setattr(prompts, "UPDATES_FILE", tmp_path / "updates.md")
 
     def script(agent, messages):
         return [tu("propose_knowledge_update", topic="UK VAT threshold",
@@ -314,11 +313,11 @@ def test_daily_knowledge_check_updates_everyone(tmp_path, monkeypatch):
     asyncio.run(worker.drain())
     t = db.task(tid)
     assert t["status"] == "needs_review" and t["kind"] == "knowledge_update"
-    assert "UK VAT threshold" not in prompts.system_prompt(52)       # not applied before approval
+    assert "UK VAT threshold" not in prompts.system_prompt(52, db.latest_updates_text())   # not before approval
     rt.approve(tid, title="UK VAT threshold", brief=t["deliverable"] + " (edited)")
     assert db.task(tid)["status"] == "done"
     for agent in (1, 52, 101):                                         # every agent now sees it
-        p = prompts.system_prompt(agent)
+        p = prompts.system_prompt(agent, db.latest_updates_text())
         assert "UK VAT threshold" in p and "(edited)" in p and p.rstrip().endswith("(edited)")
 
 
@@ -364,3 +363,59 @@ def test_tampered_token_rejected(monkeypatch):
     raw = base64.urlsafe_b64decode(good).decode().replace("owner|", "admin|")
     assert not auth.valid_token(base64.urlsafe_b64encode(raw.encode()).decode())
     assert not auth.valid_token(auth.make_token("owner", now=0))   # expired
+
+
+def test_postgres_sql_translation_and_url_parsing():
+    from app.db import pg_connect_args, pg_schema, pg_sql
+    assert pg_sql("SELECT * FROM t WHERE a=? AND b LIKE '5%'") == "SELECT * FROM t WHERE a=%s AND b LIKE '5%%'"
+    assert "BIGSERIAL PRIMARY KEY" in pg_schema("id INTEGER PRIMARY KEY AUTOINCREMENT,")
+    assert "DOUBLE PRECISION" in pg_schema("cost REAL NOT NULL")
+    a = pg_connect_args("postgresql://postgres.abc:p%40ss@aws-0-eu-central-1.pooler.supabase.com:5432/postgres")
+    assert (a["user"], a["password"], a["port"], a["database"]) == ("postgres.abc", "p@ss", 5432, "postgres")
+    assert "ssl_context" in a
+    with pytest.raises(ValueError):
+        pg_connect_args("mysql://x")
+
+
+def test_insert_returns_id_and_updates_import(tmp_path):
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    assert db.create_task(52, "a", "b") == 1 and db.create_task(52, "c", "d") == 2
+    f = tmp_path / "updates.md"
+    f.write_text(chr(10).join(["# Latest approved updates", "intro", "", "## 2026-11-25 · New topic",
+                             "_Proposed by Compliance Manager_", "", "New body", "", "## 2026-11-20 · Old topic",
+                             "_Proposed by Head of Tax_", "", "Old body", ""]), encoding="utf-8")
+    assert db.import_updates_file(f) == 2
+    assert db.import_updates_file(f) == 0                       # only once
+    text = db.latest_updates_text()
+    assert text.index("Old topic") > text.index("New topic") and "_Proposed by Head of Tax_" in text
+    assert "2026-11-20 · Old topic" in text                     # original date kept
+    seed(db)                                                    # re-seeding keeps owner changes
+    db.x("UPDATE agents SET model_override='opus', enabled=0 WHERE id=5")
+    seed(db)
+    assert db.agent(5)["model_override"] == "opus" and db.agent(5)["enabled"] == 0
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("TEST_DATABASE_URL"), reason="set TEST_DATABASE_URL to run")
+def test_postgres_end_to_end():
+    import os
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    url = os.environ["TEST_DATABASE_URL"]
+    fake = FakeLLM(lambda a, m: [tu("complete_task", summary="s", deliverable="d")])
+    app = create_app(llm=fake, can_run=lambda: True, background=False, db_url=url)
+    db = app.state.db
+    assert db.pg and len(db.agents()) == 101
+    with TestClient(app) as c:
+        t = c.post("/api/tasks", json={"agent_id": 52, "title": "pg smoke", "instructions": "x"}).json()
+        asyncio.run(app.state.worker.drain())
+        assert c.get(f"/api/tasks/{t['id']}").json()["status"] == "done"
+        assert c.get("/api/summary").json()["spent_today"] > 0
+        assert c.put("/api/settings", json={"daily_budget": 10}).json()["daily_budget"] == 10
+        assert len(c.get("/api/agents").json()) == 101
+    db.add_knowledge_update("pg test topic", "body", "tester")
+    assert "pg test topic" in db.latest_updates_text()
+    # clean up only what this test created
+    db.x("DELETE FROM knowledge_updates WHERE topic='pg test topic'")
+    db.x("DELETE FROM events WHERE task_id=?", (t["id"],))
+    db.x("DELETE FROM tasks WHERE id=?", (t["id"],))

@@ -28,16 +28,15 @@ def role(agent_id: int) -> dict:
 
 
 def seed(db: DB) -> None:
-    """Insert any missing agents; never overwrites user overrides or notes."""
-    for r in roles().values():
-        db.x(
-            "INSERT INTO agents(id, slug, title, department, tier, phase, reports_to, model_tier)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-            " ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title=excluded.title,"
-            " department=excluded.department, tier=excluded.tier, phase=excluded.phase,"
-            " reports_to=excluded.reports_to, model_tier=excluded.model_tier",
-            (r["id"], r["slug"], r["title"], r["department"], r["tier"], r["phase"], r["reports_to"],
-             r["model_tier"]))
+    """Insert or refresh all agents in one statement; never touches user overrides, notes or enabled flags."""
+    rows = [(r["id"], r["slug"], r["title"], r["department"], r["tier"], r["phase"], r["reports_to"], r["model_tier"])
+            for r in roles().values()]
+    values = ", ".join(["(?, ?, ?, ?, ?, ?, ?, ?)"] * len(rows))
+    db.x("INSERT INTO agents(id, slug, title, department, tier, phase, reports_to, model_tier) VALUES " + values +
+         " ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title=excluded.title,"
+         " department=excluded.department, tier=excluded.tier, phase=excluded.phase,"
+         " reports_to=excluded.reports_to, model_tier=excluded.model_tier",
+         tuple(v for row in rows for v in row))
 
 
 def direct_reports(agent_id: int) -> list[int]:

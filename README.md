@@ -4,7 +4,9 @@ One Claude-powered AI agent for each of the 100 roles in the *Global Accounting,
 
 ## Put it online (free)
 
-See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions to run it 24/7 on a free Oracle Cloud server. You get your own HTTPS link and an owner password, and agents keep working when your PC is off.
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions to run it 24/7 for free on **Render + Supabase** (with a cron-job.org keep-awake ping). No card is needed. You get your own HTTPS link and an owner password, and agents keep working when your PC is off. An Oracle Cloud alternative is included.
+
+The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres connection string (e.g. Supabase) to store everything there instead.
 
 ## Quick start on your own PC (Windows)
 

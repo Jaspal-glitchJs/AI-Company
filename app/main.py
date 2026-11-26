@@ -65,16 +65,19 @@ class _LazyLLM:
         return await self._llm.respond(**kw)
 
 
-def build(db_path=None, llm=None, can_run=None):
-    db = DB(db_path) if db_path else DB()
+def build(db_path=None, llm=None, can_run=None, db_url=None):
+    db = DB(url=db_url) if db_url else (DB(db_path) if db_path else DB.from_env())
+    from .prompts import UPDATES_FILE
+    if db.import_updates_file(UPDATES_FILE):
+        logging.getLogger("company").info("Imported approved knowledge updates from %s", UPDATES_FILE)
     seed(db)
     runtime = Runtime(db, llm or _LazyLLM())
     worker = Worker(db, runtime, can_run or api_configured)
     return db, runtime, worker, Scheduler(db)
 
 
-def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI:
-    db, runtime, worker, scheduler = build(db_path, llm, can_run)
+def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=None) -> FastAPI:
+    db, runtime, worker, scheduler = build(db_path, llm, can_run, db_url)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -135,7 +138,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
         return {
             "task_counts": counts, "agent_counts": agent_counts, "done_today": done_today,
             "spent_today": round(db.spent_today(), 4), "daily_budget": float(db.setting("daily_budget")),
-            "total_spend": round(db.one("SELECT COALESCE(SUM(cost),0) c FROM spend")["c"], 4),
+            "total_spend": round(float(db.one("SELECT COALESCE(SUM(cost),0) c FROM spend")["c"]), 4),
             "blocked": worker.blocked_reason(), "api_configured": api_configured(),
             "autopilot": db.setting("autopilot") == "true", "running": len([t for t in worker.running.values()
                                                                              if not t.done()]),
@@ -146,7 +149,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
     def agents():
         st = agent_status(open_tasks())
         stats = {r["agent_id"]: r for r in db.q(
-            "SELECT agent_id, SUM(status='done') done, COUNT(*) total, ROUND(SUM(cost),4) cost "
+            "SELECT agent_id, SUM(CASE WHEN status='done' THEN 1 ELSE 0 END) done, COUNT(*) total, SUM(cost) cost "
             "FROM tasks GROUP BY agent_id")}
         out = []
         for a in db.agents():
@@ -156,7 +159,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
                         "reports_to": a["reports_to"], "model": model, "enabled": bool(a["enabled"]),
                         "status": s["status"] if a["enabled"] else "disabled", "task_id": s["task_id"],
                         "task_title": s["task_title"], "done": (stats.get(a["id"]) or {}).get("done") or 0,
-                        "cost": (stats.get(a["id"]) or {}).get("cost") or 0})
+                        "cost": round(float((stats.get(a["id"]) or {}).get("cost") or 0), 4)})
         return out
 
     @app.get("/api/agents/{agent_id}")
@@ -176,7 +179,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
 
     @app.get("/api/agents/{agent_id}/prompt")
     def agent_prompt(agent_id: int):
-        return {"prompt": system_prompt(agent_id)}
+        return {"prompt": system_prompt(agent_id, db.latest_updates_text())}
 
 
     @app.patch("/api/agents/{agent_id}")
