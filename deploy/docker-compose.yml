@@ -1,0 +1,26 @@
+# Runs the app plus Caddy (automatic free HTTPS certificate) on one server.
+services:
+  app:
+    build: ..
+    env_file: ../.env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ../data:/data
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    env_file: ../.env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

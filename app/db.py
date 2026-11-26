@@ -7,8 +7,12 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
+import os
+
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DB = ROOT / "company.db"
+# On a server, point DATA_DIR at the persistent disk so the database survives restarts and redeploys.
+DATA_DIR = Path(os.environ["DATA_DIR"]) if os.environ.get("DATA_DIR") else None
+DEFAULT_DB = (DATA_DIR or ROOT) / "company.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS agents (
@@ -96,6 +100,7 @@ def today() -> str:
 
 class DB:
     def __init__(self, path: Path | str = DEFAULT_DB):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.path = str(path)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row

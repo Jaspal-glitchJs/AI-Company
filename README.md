@@ -2,7 +2,11 @@
 
 One Claude-powered AI agent for each of the 100 roles in the *Global Accounting, Financial Services, Marketing & Sales Organisation Blueprint*. Agents across 11 departments do real work, delegate down the org chart, and send finished work to you for approval. A live dashboard shows every agent, its tasks and their status.
 
-## Quick start (Windows)
+## Put it online (free)
+
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions to run it 24/7 on a free Oracle Cloud server. You get your own HTTPS link and an owner password, and agents keep working when your PC is off.
+
+## Quick start on your own PC (Windows)
 
 1. Install Python 3.11+ (tested on 3.14).
 2. Copy `.env.example` to `.env` and add your key from https://console.anthropic.com/settings/keys:
@@ -89,6 +93,8 @@ git clone --depth 1 https://github.com/<owner>/<repo>.git .vendor/<owner>_<repo>
 ```
 
 ## Safety rules built in
+
+- **Login:** when `OWNER_PASSWORD` is set (always set it online), every page and API call requires signing in. Sessions last 14 days, and 5 wrong passwords lock sign-in for 5 minutes.
 
 - Agents **cannot** send email, post publicly, file returns, move money or touch client systems. Everything they produce is a draft inside this app.
 - Client-facing, financial, filing, legal and public output must go through **submit_for_review**, so a human always approves it. This follows the blueprint's rule.

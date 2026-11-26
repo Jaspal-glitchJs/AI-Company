@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from .db import ROOT
+from .db import DATA_DIR, ROOT
 from .roster import direct_reports, role, roles, subordinates
 
 KNOWLEDGE = ROOT / "company" / "knowledge"
-UPDATES_FILE = KNOWLEDGE / "updates.md"
+UPDATES_FILE = (DATA_DIR / "updates.md") if DATA_DIR else (KNOWLEDGE / "updates.md")
 MAX_UPDATES = 40
 UPDATES_HEADER = ("# Latest approved updates\n"
                   "These were checked against sources and approved by the owner. They are newer than anything "

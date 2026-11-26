@@ -1,3 +1,4 @@
+import base64
 import asyncio
 import re
 from datetime import datetime, timezone
@@ -326,3 +327,40 @@ def test_four_daily_knowledge_duties():
     from app.worker import DUTIES_FILE
     daily = [d for d in json.loads(DUTIES_FILE.read_text(encoding="utf-8")) if d["cadence"] == "daily"]
     assert sorted(d["agent_id"] for d in daily) == [7, 11, 52, 60, 78]
+
+
+def test_login_protects_everything_when_password_set(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPANY_NO_AUTOAPP", "1")
+    monkeypatch.setenv("OWNER_USERNAME", "jaspal")
+    monkeypatch.setenv("OWNER_PASSWORD", "s3cret-pass")
+    import app.auth as auth
+    auth._fails.clear()
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    app = create_app(tmp_path / "a.db", llm=FakeLLM(lambda a, m: []), can_run=lambda: True, background=False)
+    with TestClient(app) as c:
+        assert c.get("/api/agents").status_code == 401
+        r = c.get("/", follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/login"
+        assert c.get("/healthz").status_code == 200
+        assert c.post("/login", data={"username": "jaspal", "password": "wrong"}).status_code == 401
+        r = c.post("/login", data={"username": "jaspal", "password": "s3cret-pass"}, follow_redirects=False)
+        assert r.status_code == 303 and auth.COOKIE in r.cookies
+        assert len(c.get("/api/agents").json()) == 101
+        c.get("/logout")
+        c.cookies.clear()
+        assert c.get("/api/agents").status_code == 401
+        for _ in range(5):
+            c.post("/login", data={"username": "jaspal", "password": "nope"})
+        r = c.post("/login", data={"username": "jaspal", "password": "s3cret-pass"})
+        assert "Too many attempts" in r.text   # brute-force lockout
+
+
+def test_tampered_token_rejected(monkeypatch):
+    monkeypatch.setenv("OWNER_PASSWORD", "pw")
+    import app.auth as auth
+    good = auth.make_token("owner")
+    assert auth.valid_token(good)
+    raw = base64.urlsafe_b64decode(good).decode().replace("owner|", "admin|")
+    assert not auth.valid_token(base64.urlsafe_b64encode(raw.encode()).decode())
+    assert not auth.valid_token(auth.make_token("owner", now=0))   # expired

@@ -8,11 +8,14 @@ import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from urllib.parse import parse_qs
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import auth
 from .db import DB, ROOT, today
 from .llm import ClaudeLLM, api_configured
 from .prompts import system_prompt
@@ -84,7 +87,10 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
         for t in tasks:
             t.cancel()
 
-    app = FastAPI(title="AI Company", lifespan=lifespan)
+    app = FastAPI(title="AI Company", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.middleware("http")(auth.require_login)
+    if not auth.login_enabled():
+        logging.getLogger("company").warning("OWNER_PASSWORD is not set: login is OFF. Only do this on your own PC.")
     app.state.db, app.state.runtime, app.state.worker, app.state.scheduler = db, runtime, worker, scheduler
 
     # ------------------------------------------------------------------ helpers
@@ -301,6 +307,41 @@ def create_app(db_path=None, llm=None, can_run=None, background=True) -> FastAPI
             if v is not None:
                 db.set_setting(k, v)
         return get_settings()
+
+    # ------------------------------------------------------------------ login
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    @app.get("/login")
+    def login_form():
+        if not auth.login_enabled():
+            return RedirectResponse("/", status_code=303)
+        return auth.login_page()
+
+    @app.post("/login")
+    async def login(request: Request):
+        ip = request.client.host if request.client else "?"
+        if auth.locked_out(ip):
+            return auth.login_page("Too many attempts. Wait 5 minutes and try again.")
+        form = parse_qs((await request.body()).decode())
+        user, pw = form.get("username", [""])[0], form.get("password", [""])[0]
+        if not auth.check_credentials(user, pw):
+            auth.record_failure(ip)
+            return auth.login_page("Wrong username or password.")
+        resp = RedirectResponse("/", status_code=303)
+        auth.set_session(resp, request)
+        return resp
+
+    @app.get("/logout")
+    def logout():
+        resp = RedirectResponse("/login", status_code=303)
+        resp.delete_cookie(auth.COOKIE)
+        return resp
+
+    @app.get("/api/me")
+    def me():
+        return {"login_enabled": auth.login_enabled(), "username": auth.owner_username()}
 
     # ------------------------------------------------------------------ dashboard
     dash = ROOT / "dashboard"

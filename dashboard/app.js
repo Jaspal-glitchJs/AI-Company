@@ -20,6 +20,7 @@ const pill = (s) => `<span class="pill"><span class="dot s-${s}"></span>${STATUS
 
 async function api(path, opts = {}) {
   const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (res.status === 401) { location.href = "/login"; throw new Error("Please sign in"); }
   if (!res.ok) {
     let msg = res.statusText;
     try { msg = (await res.json()).detail || msg; } catch {}
@@ -307,6 +308,7 @@ async function settingsPage() {
       daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
       cost_mode: f.cost_mode.value, web_search: f.web_search.checked }) });
     toast("Settings saved"); render();
+api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
   };
 }
 
@@ -353,3 +355,4 @@ $("#taskForm").onsubmit = async (e) => {
   } catch (err) { toast(err.message); }
 };
 render();
+api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
