@@ -71,7 +71,7 @@ class ClaudeLLM:
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             tools=tools,
             tool_choice={"type": "auto"},
-            messages=messages,
+            messages=strip_private(messages),
             thinking={"type": "adaptive"},
             output_config={"effort": effort},
             cache_control={"type": "ephemeral"},
@@ -132,7 +132,9 @@ def to_openai_messages(system: str, messages: list[dict]) -> list[dict]:
         if m["role"] == "assistant":
             text = "\n\n".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
             calls = [{"id": _safe_id(b["id"]), "type": "function",
-                      "function": {"name": b["name"], "arguments": _json.dumps(b.get("input", {}))}}
+                      "function": {"name": b["name"], "arguments": _json.dumps(b.get("input", {}))},
+                      # Gemini needs its thought signature handed back with each tool call.
+                      **({"extra_content": b["_extra"]} if b.get("_extra") else {})}
                      for b in content if b.get("type") == "tool_use"]
             msg = {"role": "assistant", "content": text or None}
             if calls:
@@ -164,9 +166,23 @@ def from_openai_message(msg: dict) -> list[dict]:
             args = _json.loads(fn.get("arguments") or "{}")
         except _json.JSONDecodeError:
             args = {}
-        blocks.append({"type": "tool_use", "id": _safe_id(c.get("id")), "name": fn.get("name", ""),
-                       "input": args if isinstance(args, dict) else {}})
+        block = {"type": "tool_use", "id": _safe_id(c.get("id")), "name": fn.get("name", ""),
+                 "input": args if isinstance(args, dict) else {}}
+        if c.get("extra_content"):
+            block["_extra"] = c["extra_content"]      # provider-private data, stripped before Claude sees it
+        blocks.append(block)
     return blocks
+
+
+def strip_private(messages: list[dict]) -> list[dict]:
+    """Remove provider-private keys (starting with '_') so a conversation can move to Claude."""
+    out = []
+    for m in messages:
+        c = m["content"]
+        if isinstance(c, list):
+            c = [{k: v for k, v in b.items() if not k.startswith("_")} if isinstance(b, dict) else b for b in c]
+        out.append({**m, "content": c})
+    return out
 
 
 class ProviderError(Exception):

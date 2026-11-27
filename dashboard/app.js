@@ -127,7 +127,7 @@ async function team() {
   $("#fp").onchange = (e) => { state.phase = e.target.value; team(); };
 }
 const card = (a) => `<div class="card" data-agent="${a.id}">
-  <div class="name"><span class="dot s-${a.status}" title="${STATUS_LABEL[a.status]}"></span><span>${esc(a.title)}</span></div>
+  <div class="name"><span class="dot s-${a.status}" title="${STATUS_LABEL[a.status]}"></span><span>${esc(personName(a.id))} · ${esc(a.title)}</span></div>
   <div class="meta"><span>#${a.id} · ${a.tier} · ${a.model.replace("claude-", "").replace(/-\d.*$/, "")}</span><span>${a.done} done</span></div>
   <div class="cur ${a.task_title ? "" : "muted"}">${a.task_title ? `${STATUS_LABEL[a.status]}: ${esc(a.task_title)}` : "Idle"}</div></div>`;
 
@@ -137,7 +137,7 @@ async function agentPage(id) {
   const list = (xs) => `<ul class="tight">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   view.innerHTML = `
   <p><a href="#/team">← Team</a></p>
-  <div class="row" style="justify-content:space-between"><h2>${esc(a.title)} <span class="muted">#${a.id}</span></h2>${pill(a.status.status)}</div>
+  <div class="row" style="justify-content:space-between"><h2><img class="face" style="width:44px;height:44px;vertical-align:middle;margin-right:8px" data-id="${a.id}" src="${faceUrl(a.id)}" alt="" onerror="fallbackFace(this)">${esc(personName(a.id))} <span class="muted">· ${esc(a.title)} #${a.id}</span></h2>${pill(a.status.status)}</div>
   <div class="grid two">
     <div class="grid">
       <div class="panel">
@@ -508,7 +508,7 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 async function render() {
   const [, page, id] = location.hash.split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
-    a.dataset.nav === ({ "": "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
+    a.dataset.nav === ({ "": "office", office: "office", overview: "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
   try {
     if (page === "team") await team();
     else if (page === "agent") await agentPage(id);
@@ -517,7 +517,8 @@ async function render() {
     else if (page === "settings") await settingsPage();
     else if (page === "models") await modelsPage();
     else if (page === "apps") await appsPage();
-    else await overview();
+    else if (page === "overview") await overview();
+    else await officePage();
   } catch (e) { view.innerHTML = `<div class="panel">Could not load: ${esc(e.message)}</div>`; }
 }
 function userIsTyping() {

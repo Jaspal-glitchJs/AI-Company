@@ -724,3 +724,30 @@ def test_connections_api_masks_secrets(tmp_path, monkeypatch):
         bad = c.post("/api/connections", json={"url": "https://hub.test/mcp", "api_key": "wrong"}).json()
         assert bad["ok"] is False and "refused the key" in bad["message"]
         assert c.delete(f"/api/connections/{cid}").json() == {"ok": True}
+
+
+def test_mismatched_provider_model_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPANY_NO_AUTOAPP", "1")
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    from fastapi.testclient import TestClient
+    from app.llm import Router
+    from app.main import create_app
+    app = create_app(tmp_path / "m.db", background=False)
+    app.state.runtime.llm = Router(app.state.db, transport=openai_transport([], []))
+    app.state.db.save_api_key("groq", "good-key")
+    with TestClient(app) as c:
+        r = c.put("/api/settings", json={"cost_mode": "single", "default_model": "groq:qwen3:4b-instruct"})
+        assert r.status_code == 400 and "no model called 'qwen3:4b-instruct'" in r.json()["detail"]
+        assert c.put("/api/settings", json={"cost_mode": "single", "default_model": "groq:model-a"}).status_code == 200
+        assert c.patch("/api/agents/5", json={"model_override": "groq:nope"}).status_code == 400
+        assert c.patch("/api/agents/5", json={"model_override": "groq:model-b"}).status_code == 200
+
+
+def test_gemini_thought_signature_round_trip():
+    from app.llm import from_openai_message, strip_private, to_openai_messages
+    msg = {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "type": "function",
+           "function": {"name": "x", "arguments": "{}"}, "extra_content": {"google": {"thought_signature": "SIG"}}}]}
+    blocks = from_openai_message(msg)
+    back = to_openai_messages("s", [{"role": "user", "content": "hi"}, {"role": "assistant", "content": blocks}])
+    assert back[2]["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "SIG"}}
+    assert "_extra" not in strip_private([{"role": "assistant", "content": blocks}])[0]["content"][0]

@@ -213,13 +213,32 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         return {"prompt": system_prompt(agent_id, db.latest_updates_text())}
 
 
+    async def check_model(ref: str) -> None:
+        """Refuse a provider:model pair the provider doesn't offer (e.g. an Ollama model under Gemini)."""
+        pr = parse_model_ref(ref)
+        if not pr or pr[0] == "anthropic" and pr[1] in ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"):
+            return
+        if not isinstance(runtime.llm, Router):
+            return
+        try:
+            models = await runtime.llm.list_models(pr[0])
+        except Exception:
+            return          # can't check right now (offline, no key yet): allow it
+        if models and pr[1] not in models:
+            close = [m for m in models if pr[1].split(":")[0].split("-")[0].lower() in m.lower()][:5]
+            raise HTTPException(400, f"{BY_ID[pr[0]]['name']} has no model called '{pr[1]}'. "
+                                     + (f"Similar: {', '.join(close)}. " if close else "")
+                                     + "Click 'Load models' and pick one from the list.")
+
     @app.patch("/api/agents/{agent_id}")
-    def patch_agent(agent_id: int, body: AgentPatch):
+    async def patch_agent(agent_id: int, body: AgentPatch):
         if not db.agent(agent_id):
             raise HTTPException(404, "No such agent")
         if body.model_override is not None:
             if body.model_override and not parse_model_ref(body.model_override):
                 raise HTTPException(400, "Model must be opus, sonnet, haiku or 'provider:model'")
+            if body.model_override:
+                await check_model(body.model_override)
             db.x("UPDATE agents SET model_override=? WHERE id=?", (body.model_override or None, agent_id))
         if body.enabled is not None:
             db.x("UPDATE agents SET enabled=? WHERE id=?", (int(body.enabled), agent_id))
@@ -322,7 +341,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 "models": MODELS}
 
     @app.put("/api/settings")
-    def put_settings(body: Settings):
+    async def put_settings(body: Settings):
         from .db import now
         if body.autopilot is not None:
             if body.autopilot and db.setting("autopilot") != "true":
@@ -336,6 +355,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         if body.default_model is not None:
             if body.default_model and not parse_model_ref(body.default_model):
                 raise HTTPException(400, "Default model must look like 'provider:model'")
+            if body.default_model:
+                await check_model(body.default_model)
             db.set_setting("default_model", body.default_model)
         if body.web_search is not None:
             db.set_setting("web_search", "true" if body.web_search else "false")
