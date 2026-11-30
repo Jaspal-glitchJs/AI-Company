@@ -65,6 +65,18 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 .venv\Scripts\python scripts/generate_agents.py
 ```
 
+## Free tools (Tools page)
+
+| Tool | What agents use it for | Free plan | Who gets it |
+|---|---|---|---|
+| Tavily | web search (works with any model) | 1,000 searches/month | all departments |
+| Jina Reader | read any web page as text | no key needed | all departments |
+| UK Companies House | official UK company data, officers, filings | free key | sales, finance, compliance, marketing, execs |
+| US SEC EDGAR | US public-company filings and financial facts | free, needs a contact email | same as above |
+| Cloudflare Workers AI | image generation (FLUX) | ~100+ images/day | marketing, sales, execs |
+
+Sign up, paste the key on the **Tools** page and click **Save**. The app tests the key straight away. Generated images are saved as files on the task.
+
 ## Clients & files (bank statements → Excel)
 
 - **Clients tab:** add each client with country, industry, services and notes (year end, software, special rules). Agents read these on every task for that client.

@@ -15,6 +15,7 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections
+from .services import Services, TOOL_DEFS as SERVICE_TOOLS
 from .files import FileStore, build_file, read_for_agent, safe_filename, summarize, table_rows
 from .llm import ProviderError, Reply
 from .mcp_client import MCPClient, MCPError
@@ -186,6 +187,7 @@ class Runtime:
         self.conns = Connections(db)
         self.mcp_transport = mcp_transport
         self.files = FileStore(db, files_dir)
+        self.services = Services(db, mcp_transport)
         self._images_ok = False
 
     def external_tools(self, agent: dict) -> dict[str, dict]:
@@ -226,7 +228,9 @@ class Runtime:
         if apps:
             system += "\n\n" + APPS_RULES + "\n".join(
                 f"- {n}: {a} tools run directly, {w} need approval" for n, a, w in apps)
-        tool_defs = tools_for(agent["id"]) + [
+        svc_tools = [] if agent["id"] == ASSISTANT_ID else self.services.tools_for_department(agent["department"])
+        svc_names = {t["name"] for t in svc_tools}
+        tool_defs = tools_for(agent["id"]) + svc_tools + [
             {"name": t["name"], "description": t["description"], "input_schema": _clean_schema(t["input_schema"])}
             for t in ext.values()]
         max_turns = int(db.setting("max_turns_per_task") or 40)
@@ -295,6 +299,17 @@ class Runtime:
 
             results, terminal, delegated, approval = [], None, False, None
             for tu in tool_uses:
+                if tu["name"] in svc_names:
+                    def _save(name, data, _t=task_id, _a=agent["id"]):
+                        t_ = db.task(_t)
+                        f = self.files.save(name, data, source="agent", client_id=t_.get("client_id"), task_id=_t,
+                                            agent_id=_a)
+                        db.event(_t, _a, "file", f"Created {f['name']}")
+                        return f"Created image file #{f['id']} '{f['name']}'. The owner can download it from the task."
+                    out = await self.services.call(tu["name"], tu.get("input") or {}, save_file=_save)
+                    db.event(task_id, agent["id"], "tool", f"{tu['name']}: {json.dumps(tu.get('input') or {})[:120]}")
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out})
+                    continue
                 if tu["name"] in ext:
                     t = ext[tu["name"]]
                     args = tu.get("input") or {}

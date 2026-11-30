@@ -596,6 +596,40 @@ async function clientPage(id) {
   };
 }
 
+
+async function toolsPage() {
+  await refreshBanner();
+  const svcs = await api("/api/services");
+  view.innerHTML = `<h2>Free tools</h2>
+  <p class="muted">Free online services your agents can use. Sign up (free), paste the key, click Save. It tests itself. Keys stay on this PC and only the last 4 characters are shown.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">
+  ${svcs.map((s) => `<div class="panel">
+    <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3>${s.ready ? '<span class="pill"><span class="dot s-done"></span>ready</span>' : '<span class="pill"><span class="dot"></span>not set up</span>'}</div>
+    <p>${esc(s.about)}</p>
+    <p class="muted">Free: ${esc(s.free)} · <a href="${s.key_url}" target="_blank" rel="noopener">Sign up / get key →</a></p>
+    <p class="muted">Used by: ${s.departments.length >= 11 ? "all departments" : esc(s.departments.join(", "))}</p>
+    ${s.id === "jina" || s.needs.includes("key") ? `<input data-keep type="password" autocomplete="off" id="k-${s.id}" placeholder="${s.key_hint ? "saved " + s.key_hint + " (paste to replace)" : (s.needs.includes("key") ? "API key" : "optional free key")}" style="width:100%;margin-bottom:6px">` : ""}
+    ${s.needs.includes("account") ? `<input data-keep id="a-${s.id}" placeholder="Cloudflare Account ID (dashboard right sidebar)" value="${esc(s.account)}" style="width:100%;margin-bottom:6px">` : ""}
+    ${s.needs.includes("contact") ? `<input data-keep id="c-${s.id}" placeholder="Contact email the SEC asks for (sent only to sec.gov)" value="${esc(s.contact)}" style="width:100%;margin-bottom:6px">` : ""}
+    <div class="row end"><button class="btn small" data-svtest="${s.id}">Test</button><button class="btn small primary" data-svsave="${s.id}">Save</button></div>
+    <p id="r-${s.id}" class="muted"></p>
+  </div>`).join("")}</div>`;
+  view.querySelectorAll("[data-svsave]").forEach((b) => b.onclick = async () => {
+    const id = b.dataset.svsave, body = {};
+    const k = $(`#k-${id}`), a = $(`#a-${id}`), c = $(`#c-${id}`);
+    if (k && k.value.trim()) body.key = k.value.trim();
+    if (a) body.account = a.value.trim();
+    if (c) body.contact = c.value.trim();
+    $(`#r-${id}`).textContent = "Saving and testing…";
+    try { const r = await api(`/api/services/${id}`, { method: "PUT", body: JSON.stringify(body) }); await toolsPage(); $(`#r-${id}`).textContent = (r.ok ? "✅ " : "❌ ") + r.message; }
+    catch (e) { $(`#r-${id}`).textContent = "❌ " + e.message; }
+  });
+  view.querySelectorAll("[data-svtest]").forEach((b) => b.onclick = async () => {
+    const id = b.dataset.svtest; $(`#r-${id}`).textContent = "Testing…";
+    const r = await post(`/api/services/${id}/test`); $(`#r-${id}`).textContent = (r.ok ? "✅ " : "❌ ") + r.message;
+  });
+}
+
 async function settingsPage() {
   await refreshBanner();
   const s = await api("/api/settings");
@@ -632,7 +666,7 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 async function render() {
   const [, page, id] = location.hash.split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
-    a.dataset.nav === ({ "": "office", office: "office", overview: "overview", clients: "clients", client: "clients", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
+    a.dataset.nav === ({ "": "office", office: "office", overview: "overview", clients: "clients", client: "clients", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps", tools: "tools" }[page || ""])));
   try {
     if (page === "team") await team();
     else if (page === "agent") await agentPage(id);
@@ -641,6 +675,7 @@ async function render() {
     else if (page === "settings") await settingsPage();
     else if (page === "models") await modelsPage();
     else if (page === "apps") await appsPage();
+    else if (page === "tools") await toolsPage();
     else if (page === "overview") await overview();
     else if (page === "clients") await clientsPage();
     else if (page === "client") await clientPage(id);
@@ -658,7 +693,7 @@ view.addEventListener("click", (e) => {
   const t = e.target.closest("[data-task]"); if (t && !e.target.closest("a")) location.hash = `#/task/${t.dataset.task}`;
 });
 window.addEventListener("hashchange", render);
-setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models") && !location.hash.startsWith("#/apps") && !location.hash.startsWith("#/client") && !$("#approveAction")) render(); }, 3000);
+setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models") && !location.hash.startsWith("#/apps") && !location.hash.startsWith("#/tools") && !location.hash.startsWith("#/client") && !$("#approveAction")) render(); }, 3000);
 
 // New-task dialog
 $("#newTaskBtn").onclick = async () => {

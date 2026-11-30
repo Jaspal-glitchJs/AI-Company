@@ -909,3 +909,87 @@ def test_busy_provider_retries_later_not_immediately(tmp_path):
     db.x("UPDATE tasks SET not_before=NULL WHERE id=?", (tid,))
     asyncio.run(w.drain())
     assert db.task(tid)["attempts"] == 2
+
+
+# ---------------------------------------------------------------- free online tools
+def services_transport(seen):
+    import base64 as b64
+
+    def handler(request: httpx.Request):
+        u = str(request.url)
+        seen.append((request.method, u, dict(request.headers)))
+        if "api.tavily.com" in u:
+            return httpx.Response(200, json={"answer": "Threshold is £90,000.", "results": [
+                {"title": "VAT registration", "url": "https://www.gov.uk/vat-registration", "content": "You must register..."}]})
+        if u.startswith("https://r.jina.ai/"):
+            return httpx.Response(200, text="Example Domain\nThis domain is for examples.")
+        if "company-information.service.gov.uk/search" in u:
+            return httpx.Response(200, json={"items": [{"title": "TESCO PLC", "company_number": "00445790",
+                                                        "company_status": "active", "address_snippet": "Welwyn",
+                                                        "date_of_creation": "1947-11-27"}]})
+        if "company-information.service.gov.uk/company/00445790/officers" in u:
+            return httpx.Response(200, json={"items": [{"name": "SMITH, Jane", "officer_role": "director",
+                                                        "appointed_on": "2020-01-01"}]})
+        if "company_tickers.json" in u:
+            return httpx.Response(200, json={"0": {"cik_str": 320193, "ticker": "AAPL", "title": "Apple Inc."}})
+        if "companyfacts/CIK0000320193" in u:
+            return httpx.Response(200, json={"entityName": "Apple Inc.", "facts": {"us-gaap": {"NetIncomeLoss": {"units": {"USD": [
+                {"val": 1000, "form": "10-K", "fp": "FY", "end": "2025-09-27", "filed": "2025-11-01"}]}}}}})
+        if "ai/run/@cf/black-forest-labs/flux-1-schnell" in u:
+            return httpx.Response(200, json={"result": {"image": b64.b64encode(b"\x89PNG fake").decode()}, "success": True})
+        return httpx.Response(404, text="not mocked")
+    return httpx.MockTransport(handler)
+
+
+def test_free_online_tools(tmp_path):
+    from app.services import Services
+    db = DB(tmp_path / "t.db")
+    seen = []
+    sv = Services(db, services_transport(seen))
+    assert [t["name"] for t in sv.tools_for_department("Marketing")] == ["read_webpage"]   # Jina needs no key
+    sv.save("tavily", "tvly-key")
+    sv.save("companies_house", "ch-key")
+    sv.save("sec_edgar", contact="ops@example.com")
+    sv.save("cloudflare", "cf-token", account="acc123")
+    names = {t["name"] for t in sv.tools_for_department("Marketing")}
+    assert names == {"search_web", "read_webpage", "uk_company_lookup", "us_company_filings", "generate_image"}
+    assert "generate_image" not in {t["name"] for t in sv.tools_for_department("Tax Services")}
+    run = lambda tool, inp, **kw: asyncio.run(sv.call(tool, inp, **kw))
+    assert "£90,000" in run("search_web", {"query": "vat", "max_results": 3})
+    assert seen[-1][2]["authorization"] == "Bearer tvly-key"
+    assert "Example Domain" in run("read_webpage", {"url": "https://example.com"})
+    assert "TESCO PLC | No. 00445790" in run("uk_company_lookup", {"action": "search", "query": "Tesco"})
+    assert seen[-1][2]["authorization"].startswith("Basic ")
+    assert "SMITH, Jane | director" in run("uk_company_lookup", {"action": "officers", "query": "00445790"})
+    assert "Apple Inc. | ticker AAPL | CIK 320193" in run("us_company_filings", {"action": "find", "query": "aapl"})
+    assert "ops@example.com" in seen[-1][2]["user-agent"]
+    assert "NetIncomeLoss: 1,000" in run("us_company_filings", {"action": "facts", "query": "320193"})
+    saved = {}
+    out = run("generate_image", {"prompt": "office", "file_name": "post"}, save_file=lambda n, d: saved.update({n: d}) or "ok")
+    assert out == "ok" and saved == {"post.png": b"\x89PNG fake"}
+    sv.remove("tavily")
+    assert "search_web" not in {t["name"] for t in sv.tools_for_department("Marketing")}
+
+
+def test_agent_uses_search_and_makes_image(tmp_path):
+    from app.services import Services
+
+    def script(agent, messages):
+        n = len(messages)
+        if n == 1:
+            return [tu("search_web", query="UK VAT threshold 2026", max_results=2)]
+        if n == 3:
+            assert "£90,000" in last_text(messages)
+            return [tu("generate_image", 1, prompt="VAT reminder graphic", file_name="VAT post")]
+        return [tu("complete_task", 2, summary="s", deliverable="see VAT post.png")]
+
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    seen = []
+    rt = Runtime(db, FakeLLM(script), mcp_transport=services_transport(seen), files_dir=tmp_path / "files")
+    rt.services.save("tavily", "k")
+    rt.services.save("cloudflare", "t", account="a")
+    tid = db.create_task(15, "VAT post", "make it")          # Social media manager (Marketing)
+    asyncio.run(Worker(db, rt).drain())
+    assert db.task(tid)["status"] == "done"
+    assert [f["name"] for f in rt.files.for_task(tid)] == ["VAT post.png"]

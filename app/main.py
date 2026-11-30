@@ -43,6 +43,12 @@ class NewTask(BaseModel):
     file_ids: list[int] = []
 
 
+class ServiceIn(BaseModel):
+    key: str | None = Field(default=None, max_length=500)
+    account: str | None = Field(default=None, max_length=100)
+    contact: str | None = Field(default=None, max_length=200)
+
+
 class ClientIn(BaseModel):
     name: str | None = Field(default=None, max_length=120)
     country: str | None = Field(default=None, max_length=60)
@@ -445,6 +451,43 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         except HTTPException as e:
             return {"ok": False, "message": e.detail}
         return {"ok": True, "message": f"Works. {len(models)} models available.", "models": models[:500]}
+
+    # ------------------------------------------------------------------ free online tools
+    from .services import BY_ID as SVC_BY_ID, DEPTS as SVC_DEPTS, SERVICES as SVC_LIST
+
+    def service_out(sv: dict) -> dict:
+        cfg = runtime.services.config(sv["id"])
+        return {**{k: sv[k] for k in ("id", "name", "tool", "needs", "key_url", "free", "about")},
+                "ready": runtime.services.ready(sv["id"]), "key_hint": mask(cfg.get("key", "")),
+                "account": cfg.get("account", ""), "contact": cfg.get("contact", ""),
+                "departments": SVC_DEPTS[sv["tool"]]}
+
+    @app.get("/api/services")
+    def services():
+        return [service_out(sv) for sv in SVC_LIST]
+
+    @app.put("/api/services/{sid}")
+    async def save_service(sid: str, body: ServiceIn):
+        if sid not in SVC_BY_ID:
+            raise HTTPException(404, "Unknown tool")
+        runtime.services.save(sid, body.key or None, body.account, body.contact)
+        db.event(None, None, "system", f"Tool settings saved: {SVC_BY_ID[sid]['name']}")
+        ok, msg = await runtime.services.test(sid)
+        return {"ok": ok, "message": msg, "service": service_out(SVC_BY_ID[sid])}
+
+    @app.post("/api/services/{sid}/test")
+    async def test_service(sid: str):
+        if sid not in SVC_BY_ID:
+            raise HTTPException(404, "Unknown tool")
+        ok, msg = await runtime.services.test(sid)
+        return {"ok": ok, "message": msg}
+
+    @app.delete("/api/services/{sid}")
+    def remove_service(sid: str):
+        if sid not in SVC_BY_ID:
+            raise HTTPException(404, "Unknown tool")
+        runtime.services.remove(sid)
+        return service_out(SVC_BY_ID[sid])
 
     # ------------------------------------------------------------------ clients & files
     store = runtime.files
