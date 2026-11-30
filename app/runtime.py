@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import anthropic
 
@@ -15,6 +15,7 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections
+from .files import FileStore, build_file, read_for_agent, safe_filename, summarize, table_rows
 from .llm import ProviderError, Reply
 from .mcp_client import MCPClient, MCPError
 from .prompts import ASSISTANT_ID, system_prompt
@@ -24,7 +25,8 @@ log = logging.getLogger("company.runtime")
 
 MAX_CALLS_PER_RUN = 15      # model calls before the task yields its slot
 MAX_CHILDREN_PER_TASK = 8   # delegation fan-out cap per task
-MAX_ATTEMPTS = 3            # API errors before a task fails
+MAX_ATTEMPTS = 5            # temporary API errors before a task fails
+RETRY_DELAYS = (30, 120, 300, 600)   # seconds to wait before each retry (provider overloaded, rate limits...)
 DELIVERABLE_LIMIT = 6000    # chars of a delegate's deliverable passed back to the manager
 
 
@@ -63,6 +65,25 @@ TOOLS = [
     _tool("ask_for_info",
           "Pause and ask the human owner a question you cannot reasonably assume an answer to.",
           {"question": S}),
+    _tool("list_files", "List the files you can use on this task: the owner's uploads (bank statements, invoices, "
+          "PDFs, Excel...), the client's files, and files your team created.", {}),
+    _tool("read_file", "Read a file's contents (PDF, Excel, CSV, Word, text; images on Claude). Long files come in "
+          "pages: call again with the offset it tells you.",
+          {"file_id": {"type": "integer"}, "offset": {"type": "integer", "description": "Start at 0"},
+           "sheet": {**S, "description": "Excel sheet name, or empty for all"}}),
+    _tool("table_totals", "Exact totals from a CSV/Excel table, grouped by a column (e.g. sum Amount by Category). "
+          "Use this instead of adding numbers yourself.",
+          {"file_id": {"type": "integer"}, "group_by": {**S, "description": "Column to group by, or empty for one total"},
+           "sum_columns": {"type": "array", "items": S, "description": "Columns to add up, e.g. ['Debit','Credit']"},
+           "filter_column": {**S, "description": "Optional column to filter on, or empty"},
+           "filter_contains": {**S, "description": "Keep rows whose filter column contains this text, or empty"}}),
+    _tool("write_file", "Create a real file for the owner to download (it is saved on this task and the client). "
+          "xlsx: content is JSON {\"sheets\":[{\"name\":\"P&L\",\"rows\":[[\"Item\",\"Amount\"],[\"Sales\",1200],"
+          "[\"Total\",\"=SUM(B2:B2)\"]]}]} and cells starting with = are Excel formulas. docx: content is markdown "
+          "(# headings, - bullets, **bold**, | tables |). csv/md/txt/json: the text itself.",
+          {"file_name": {**S, "description": "e.g. 'ACME Ltd - P&L Oct 2026'"},
+           "format": {"type": "string", "enum": ["xlsx", "docx", "csv", "md", "txt", "json"]},
+           "content": S}),
     _tool("save_note", "Save a durable note to your memory for future tasks.", {"note": S}),
     _tool("read_notes", "Read the notes you saved on earlier tasks.", {}),
 ]
@@ -73,7 +94,7 @@ ASSISTANT_TOOLS = [
            "brief": {**S, "description": "The full rewritten brief for the CEO, in markdown with the required headings"},
            "plain_summary": {**S, "description": "2-4 very simple sentences: what you understood"},
            "changes_needed": {**S, "description": "What is unclear, missing or risky, and suggestions. 'None' if complete."}}),
-    *[t for t in TOOLS if t["name"] in ("ask_for_info", "save_note", "read_notes")],
+    *[t for t in TOOLS if t["name"] in ("ask_for_info", "save_note", "read_notes", "list_files", "read_file")],
 ]
 # Agents that run the daily knowledge check and may propose updates to the shared knowledge.
 KNOWLEDGE_WATCHERS = {7: "regulation, privacy and AML", 11: "the accounting market, competitors and marketing",
@@ -110,8 +131,20 @@ def _task_message(db: DB, task: dict) -> str:
         who = "your recurring duty schedule"
     else:
         who = "the human owner"
+    extra = ""
+    if task.get("client_id"):
+        c = db.one("SELECT * FROM clients WHERE id=?", (task["client_id"],))
+        if c:
+            extra += (f"\n\n## Client: {c['name']}\nCountry: {c['country'] or 'not set'} | Industry: "
+                      f"{c['industry'] or 'not set'} | Services: {c['services'] or 'not set'}"
+                      + (f"\nNotes: {c['notes']}" if c["notes"] else ""))
+    files = FileStore(db).for_task(task["id"]) if task.get("id") else []
+    if files:
+        extra += "\n\n## Files you can use\n" + "\n".join(
+            f"- #{f['id']} {f['name']} ({f['size'] // 1024 + 1} KB, {'from the owner' if f['source'] == 'owner' else 'made by the team'})"
+            for f in files[:40]) + "\nRead them with read_file before answering."
     return (f"Today is {_today()}. New task #{task['id']} from {who}.\n\n"
-            f"## {task['title']}\n\n{task['instructions']}")
+            f"## {task['title']}\n\n{task['instructions']}{extra}")
 
 
 def _text_of(content: list[dict]) -> str:
@@ -136,12 +169,24 @@ def _clean_schema(schema: dict) -> dict:
     return schema
 
 
+FILES_RULES = """# Working with files
+- The owner can attach files (bank statements, invoices, receipts, Excel, PDFs) to tasks and clients. Use
+  list_files and read_file. Never guess what a file says.
+- For numbers, never add up long lists yourself: write the rows to a CSV/Excel file (write_file), then use
+  table_totals for exact totals, or use Excel formulas (=SUM(...)) in the xlsx you deliver.
+- Deliver real files when useful: Excel (.xlsx) for ledgers, categorised transactions, P&L, balance sheet, cash
+  flow, VAT/GST workings; Word (.docx) for letters, reports, proposals. Mention the file name in your deliverable.
+- Mark every assumption (e.g. a category you were unsure about) so a qualified person can review it."""
+
+
 class Runtime:
-    def __init__(self, db: DB, llm, mcp_transport=None):
+    def __init__(self, db: DB, llm, mcp_transport=None, files_dir=None):
         self.db = db
         self.llm = llm
         self.conns = Connections(db)
         self.mcp_transport = mcp_transport
+        self.files = FileStore(db, files_dir)
+        self._images_ok = False
 
     def external_tools(self, agent: dict) -> dict[str, dict]:
         if agent["id"] == ASSISTANT_ID:
@@ -174,7 +219,8 @@ class Runtime:
             messages = [{"role": "user", "content": _task_message(db, task)}]
         db.update_task(task_id, status="running")
         db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({prov}: {model})")
-        system = system_prompt(agent["id"], db.latest_updates_text())
+        system = system_prompt(agent["id"], db.latest_updates_text()) + "\n\n" + FILES_RULES
+        self._images_ok = prov == "anthropic"
         ext = self.external_tools(agent)
         apps = self.conns.apps_summary(agent["department"]) if ext else []
         if apps:
@@ -367,6 +413,8 @@ class Runtime:
                                    source="delegation", parent_id=task_id)
             db.event(task_id, agent_id, "delegated", f"Delegated task #{child} to #{target} {roles()[target]['title']}")
             return f"Delegated as task #{child} to {roles()[target]['title']}. You will be resumed with the result.", True
+        if name in ("list_files", "read_file", "table_totals", "write_file"):
+            return self._file_tool(task_id, agent_id, name, inp), False
         if name == "save_note":
             db.add_note(agent_id, inp.get("note", ""))
             return "Saved.", False
@@ -374,6 +422,41 @@ class Runtime:
             notes = db.notes(agent_id)
             return "\n".join(notes) if notes else "No notes saved yet.", False
         return f"Unknown tool {name}", False
+
+    def _file_tool(self, task_id: int, agent_id: int, name: str, inp: dict):
+        store, db = self.files, self.db
+        allowed = {f["id"]: f for f in store.for_task(task_id)}
+        if name == "list_files":
+            if not allowed:
+                return "No files on this task or client yet. If you need documents, use ask_for_info."
+            return "\n".join(f"#{f['id']} {f['name']} | {f['size'] // 1024 + 1} KB | "
+                             f"{'owner upload' if f['source'] == 'owner' else 'made by the team'} | {f['created_at'][:10]}"
+                             for f in allowed.values())
+        if name in ("read_file", "table_totals"):
+            f = allowed.get(inp.get("file_id"))
+            if not f:
+                return f"No file #{inp.get('file_id')} on this task. Use list_files."
+            if name == "read_file":
+                return read_for_agent(store, f, int(inp.get("offset") or 0), inp.get("sheet") or None,
+                                      images_ok=self._images_ok)
+            try:
+                rows = table_rows(f, store.data(f), None)
+                return summarize(rows, inp.get("group_by") or "", list(inp.get("sum_columns") or []),
+                                 inp.get("filter_column") or "", inp.get("filter_contains") or "")
+            except ValueError as e:
+                return f"Could not total: {e}"
+        # write_file
+        try:
+            data, ext = build_file(inp.get("format", "md"), inp.get("content", ""))
+        except (ValueError, KeyError, TypeError) as e:
+            return f"Could not create the file: {e}"
+        fname = safe_filename(inp.get("file_name") or "output")
+        if not fname.lower().endswith(ext):
+            fname += ext
+        t = db.task(task_id)
+        f = store.save(fname, data, source="agent", client_id=t.get("client_id"), task_id=task_id, agent_id=agent_id)
+        db.event(task_id, agent_id, "file", f"Created {f['name']}")
+        return f"Created file #{f['id']} '{f['name']}' ({len(data) // 1024 + 1} KB). The owner can download it from the task."
 
     # ------------------------------------------------------------------ state transitions
     def _complete(self, task_id: int, summary: str, deliverable: str, messages: list | None = None) -> None:
@@ -399,8 +482,13 @@ class Runtime:
         if t["attempts"] + 1 >= MAX_ATTEMPTS:
             self._fail(task_id, error, messages)
             return
-        self.db.update_task(task_id, status="queued", attempts=t["attempts"] + 1, messages=json.dumps(messages))
-        self.db.event(task_id, t["agent_id"], "retry", f"Temporary API problem, will retry: {error[:300]}")
+        delay = RETRY_DELAYS[min(t["attempts"], len(RETRY_DELAYS) - 1)]
+        not_before = (datetime.now(timezone.utc) + timedelta(seconds=delay)).isoformat(timespec="seconds")
+        self.db.update_task(task_id, status="queued", attempts=t["attempts"] + 1, messages=json.dumps(messages),
+                            not_before=not_before)
+        short = error.splitlines()[0][:160] if error else ""
+        self.db.event(task_id, t["agent_id"], "retry", f"Temporary problem ({short}). Retrying in {delay // 60 or delay}"
+                                                       f"{' min' if delay >= 60 else ' s'}.")
 
     def _notify_parent(self, task_id: int) -> None:
         t = self.db.task(task_id)

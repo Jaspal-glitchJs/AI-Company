@@ -85,6 +85,29 @@ CREATE TABLE IF NOT EXISTS api_keys (
     base_url TEXT,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS clients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    country TEXT NOT NULL DEFAULT '',
+    industry TEXT NOT NULL DEFAULT '',
+    services TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER,
+    task_id INTEGER,
+    agent_id INTEGER,                  -- set when an agent created it
+    name TEXT NOT NULL,
+    mime TEXT NOT NULL DEFAULT '',
+    size INTEGER NOT NULL DEFAULT 0,
+    stored_name TEXT NOT NULL,
+    source TEXT NOT NULL,              -- owner | agent
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_files_task ON files(task_id);
+CREATE INDEX IF NOT EXISTS idx_files_client ON files(client_id);
 CREATE TABLE IF NOT EXISTS connections (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -118,7 +141,8 @@ CREATE TABLE IF NOT EXISTS knowledge_updates (
 );
 """
 MIGRATIONS = (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
-              ("searches", "INTEGER NOT NULL DEFAULT 0"))
+              ("searches", "INTEGER NOT NULL DEFAULT 0"), ("client_id", "INTEGER"),
+              ("not_before", "TEXT"))
 MAX_UPDATES = 40
 UPDATES_HEADER = ("# Latest approved updates\n"
                   "These were checked against sources and approved by the owner. They are newer than anything "
@@ -300,12 +324,15 @@ class DB:
 
     # ---- tasks -----------------------------------------------------------
     def create_task(self, agent_id: int, title: str, instructions: str, source: str = "user",
-                    parent_id: int | None = None) -> int:
+                    parent_id: int | None = None, client_id: int | None = None) -> int:
         ts = now()
+        if client_id is None and parent_id:           # delegated work stays with the same client
+            parent = self.task(parent_id)
+            client_id = parent.get("client_id") if parent else None
         tid = self.insert(
-            "INSERT INTO tasks(agent_id, parent_id, title, instructions, source, status, created_at, updated_at)"
-            " VALUES (?, ?, ?, ?, ?, 'queued', ?, ?)",
-            (agent_id, parent_id, title, instructions, source, ts, ts))
+            "INSERT INTO tasks(agent_id, parent_id, title, instructions, source, status, created_at, updated_at,"
+            " client_id) VALUES (?, ?, ?, ?, ?, 'queued', ?, ?, ?)",
+            (agent_id, parent_id, title, instructions, source, ts, ts, client_id))
         self.event(tid, agent_id, "created", f"{source} task: {title}")
         return tid
 

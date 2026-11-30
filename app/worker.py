@@ -49,7 +49,8 @@ class Worker:
         busy_agents = {r["agent_id"] for r in self.db.q("SELECT agent_id FROM tasks WHERE status='running'")}
         started = []
         for t in self.db.q("SELECT t.id, t.agent_id FROM tasks t JOIN agents a ON a.id=t.agent_id "
-                           "WHERE t.status='queued' AND a.enabled=1 ORDER BY t.id"):
+                           "WHERE t.status='queued' AND a.enabled=1 AND (t.not_before IS NULL OR t.not_before <= ?) "
+                           "ORDER BY t.id", (datetime.now(timezone.utc).isoformat(timespec="seconds"),)):
             if capacity <= 0:
                 break
             if t["agent_id"] in busy_agents or t["id"] in self.running:

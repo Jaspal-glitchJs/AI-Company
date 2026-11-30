@@ -262,7 +262,7 @@ def test_assistant_rephrases_then_owner_approves_and_ceo_gets_it(tmp_path):
 def test_assistant_only_has_brief_tools():
     from app.runtime import tools_for
     names = {t["name"] for t in tools_for(101)}
-    assert names == {"propose_brief", "ask_for_info", "save_note", "read_notes"}
+    assert names == {"propose_brief", "ask_for_info", "save_note", "read_notes", "list_files", "read_file"}
     assert "propose_brief" not in {t["name"] for t in tools_for(1)}
 
 
@@ -751,3 +751,161 @@ def test_gemini_thought_signature_round_trip():
     back = to_openai_messages("s", [{"role": "user", "content": "hi"}, {"role": "assistant", "content": blocks}])
     assert back[2]["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "SIG"}}
     assert "_extra" not in strip_private([{"role": "assistant", "content": blocks}])[0]["content"][0]
+
+
+# ---------------------------------------------------------------- files & finance
+STATEMENT_CSV = ("Date,Description,Amount\n2026-10-01,Adobe Creative Cloud,-54.99\n2026-10-03,Client payment ACME Ltd,2400.00\n"
+                 "2026-10-05,Uber,-18.40\n2026-10-09,HMRC VAT,\"-1,120.00\"\n2026-10-12,Pret A Manger,(9.85)\n")
+
+
+def tiny_pdf(text: str) -> bytes:
+    """A minimal one-page PDF with real text (no extra libraries)."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+            b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offs = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out))
+        out += f"{i} 0 obj\n".encode() + o + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    out += b"".join(f"{o:010d} 00000 n \n".encode() for o in offs)
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF".encode()
+    return out
+
+
+def test_readers_and_writers(tmp_path):
+    from app.files import FileStore, make_docx, make_xlsx, parse_amount, read_for_agent, summarize, table_rows
+    db = DB(tmp_path / "t.db")
+    store = FileStore(db, tmp_path / "files")
+    pdf = store.save("statement.pdf", tiny_pdf("Opening balance 1000.00"), source="owner")
+    assert "Opening balance 1000.00" in read_for_agent(store, pdf)
+    csvf = store.save("statement.csv", STATEMENT_CSV.encode(), source="owner")
+    assert "Adobe Creative Cloud" in read_for_agent(store, csvf)
+    rows = table_rows(csvf, store.data(csvf))
+    out = summarize(rows, "", ["Amount"])
+    assert "TOTAL | 5 | 1,196.76" in out                      # 2400 - 54.99 - 18.40 - 1120 - 9.85, exact
+    assert parse_amount("(9.85)") == -__import__("decimal").Decimal("9.85")
+    assert parse_amount("1.234,56") == __import__("decimal").Decimal("1234.56")
+    x = store.save("pl.xlsx", make_xlsx('{"sheets":[{"name":"P&L","rows":[["Item","Amount"],["Sales","2400"],'
+                                        '["Costs",-1203.24],["Profit","=B2+B3"]]}]}'), source="agent")
+    from openpyxl import load_workbook
+    ws = load_workbook(tmp_path / "files" / x["stored_name"]).active
+    assert ws.title == "P&L" and ws["B2"].value == 2400 and ws["B4"].value == "=B2+B3"
+    assert "Sales" in read_for_agent(store, x)
+    d = store.save("letter.docx", make_docx("# Report\n\nHello **client**\n- point one\n| A | B |\n|---|---|\n| 1 | 2 |"),
+                   source="agent")
+    text = read_for_agent(store, d)
+    assert "Report" in text and "Hello client" in text and "point one" in text
+    img = store.save("receipt.png", b"\x89PNG\r\n\x1a\nfake", source="owner")
+    assert "needs a Claude model" in read_for_agent(store, img, images_ok=False)
+    assert read_for_agent(store, img, images_ok=True)[1]["type"] == "image"
+    import pytest as _p
+    with _p.raises(ValueError):
+        store.save("virus.exe", b"MZ", source="owner")
+
+
+def test_bookkeeper_turns_statement_into_excel(tmp_path):
+    seen = {}
+
+    def script(agent, messages):
+        n = len(messages)
+        if n == 1:
+            seen["prompt"] = messages[0]["content"]
+            return [tu("read_file", file_id=1, offset=0, sheet="")]
+        if n == 3:
+            seen["read"] = last_text(messages)
+            cat = ("Date,Description,Amount,Category\n2026-10-01,Adobe,-54.99,Software\n2026-10-03,ACME,2400,Sales\n"
+                   "2026-10-05,Uber,-18.40,Travel\n2026-10-09,HMRC VAT,-1120,VAT\n2026-10-12,Pret,-9.85,Meals\n")
+            return [tu("write_file", 1, file_name="ACME categorised", format="csv", content=cat)]
+        if n == 5:
+            return [tu("table_totals", 2, file_id=2, group_by="Category", sum_columns=["Amount"],
+                       filter_column="", filter_contains="")]
+        if n == 7:
+            seen["totals"] = last_text(messages)
+            return [tu("write_file", 3, file_name="ACME P&L", format="xlsx",
+                       content='{"sheets":[{"name":"P&L","rows":[["Line","Amount"],["Sales",2400],["Total","=SUM(B2:B2)"]]}]}')]
+        return [tu("complete_task", 4, summary="done", deliverable="See ACME P&L.xlsx")]
+
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    from app.files import FileStore
+    rt = Runtime(db, FakeLLM(script), files_dir=tmp_path / "files")
+    cid = db.insert("INSERT INTO clients(name, country, industry, services, notes, created_at) "
+                    "VALUES ('ACME Ltd','UK','Consulting','Bookkeeping','Year end 31 March','x')")
+    rt.files.save("statement.csv", STATEMENT_CSV.encode(), source="owner", client_id=cid)
+    tid = db.create_task(52, "Categorise October", "Do it", client_id=cid)
+    import app.runtime as R
+    orig = R.FileStore
+    R.FileStore = lambda db_, folder=None: orig(db_, tmp_path / "files")   # task message uses the test folder
+    try:
+        asyncio.run(Worker(db, rt).drain())
+    finally:
+        R.FileStore = orig
+    assert db.task(tid)["status"] == "done"
+    assert "Client: ACME Ltd" in seen["prompt"] and "#1 statement.csv" in seen["prompt"]
+    assert "Adobe Creative Cloud" in seen["read"]
+    assert "Sales | 1 | 2,400.00" in seen["totals"] and "TOTAL | 5 | 1,196.76" in seen["totals"]
+    outs = db.q("SELECT name, source, client_id, task_id FROM files WHERE source='agent' ORDER BY id")
+    assert [o["name"] for o in outs] == ["ACME categorised.csv", "ACME P&L.xlsx"]
+    assert all(o["client_id"] == cid and o["task_id"] == tid for o in outs)
+
+
+def test_delegated_task_sees_manager_files(tmp_path):
+    from app.files import FileStore
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    store = FileStore(db, tmp_path / "f")
+    parent = db.create_task(47, "p", "i")
+    store.save("bank.csv", b"a,b\n1,2", source="owner", task_id=parent)
+    child = db.create_task(52, "c", "i", source="delegation", parent_id=parent)
+    assert [f["name"] for f in store.for_task(child)] == ["bank.csv"]
+    other = db.create_task(52, "x", "i")
+    assert store.for_task(other) == []                     # no access to unrelated files
+
+
+def test_upload_download_and_clients_api(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPANY_NO_AUTOAPP", "1")
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    app = create_app(tmp_path / "f.db", llm=FakeLLM(lambda a, m: []), can_run=lambda: True, background=False)
+    from app.files import FileStore
+    app.state.runtime.files = FileStore(app.state.db, tmp_path / "files")
+    with TestClient(app) as c:
+        cl = c.post("/api/clients", json={"name": "ACME Ltd", "country": "UK"}).json()
+        up = c.post("/api/files", files={"file": ("Oct statement.csv", STATEMENT_CSV.encode(), "text/csv")},
+                    data={"client_id": str(cl["id"])}).json()
+        assert up["name"] == "Oct statement.csv" and up["client_id"] == cl["id"]
+        assert c.get(up["url"]).content == STATEMENT_CSV.encode()
+        assert c.post("/api/files", files={"file": ("x.exe", b"MZ", "application/octet-stream")}).status_code == 400
+        t = c.post("/api/tasks", json={"agent_id": 52, "title": "Cat", "instructions": "go", "client_id": cl["id"],
+                                       "file_ids": [up["id"]]}).json()
+        detail = c.get(f"/api/tasks/{t['id']}").json()
+        assert detail["client"]["name"] == "ACME Ltd" and [f["name"] for f in detail["files"]] == ["Oct statement.csv"]
+        assert c.get("/api/clients").json()[0]["files"] == 1
+        assert c.get(f"/api/clients/{cl['id']}").json()["tasks"][0]["id"] == t["id"]
+        assert c.delete(f"/api/files/{up['id']}").json() == {"ok": True}
+
+
+def test_busy_provider_retries_later_not_immediately(tmp_path):
+    from app.llm import ProviderError
+
+    class Busy(FakeLLM):
+        async def respond(self, **kw):
+            self.calls.append(1)
+            raise ProviderError("HTTP 503: high demand", 503)
+
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    llm = Busy(lambda a, m: [])
+    w = Worker(db, Runtime(db, llm))
+    tid = db.create_task(52, "t", "i")
+    asyncio.run(w.drain())
+    t = db.task(tid)
+    assert t["status"] == "queued" and t["attempts"] == 1 and t["not_before"] and len(llm.calls) == 1   # waits
+    db.x("UPDATE tasks SET not_before=NULL WHERE id=?", (tid,))
+    asyncio.run(w.drain())
+    assert db.task(tid)["attempts"] == 2

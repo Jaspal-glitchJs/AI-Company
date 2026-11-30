@@ -29,6 +29,29 @@ async function api(path, opts = {}) {
   return res.json();
 }
 const post = (p, body = {}) => api(p, { method: "POST", body: JSON.stringify(body) });
+async function uploadFiles(fileList, { client_id = null, task_id = null } = {}) {
+  const ids = [];
+  for (const file of fileList || []) {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (client_id) fd.append("client_id", client_id);
+    if (task_id) fd.append("task_id", task_id);
+    const res = await fetch("/api/files", { method: "POST", body: fd });
+    if (res.status === 401) { location.href = "/login"; throw new Error("Please sign in"); }
+    const j = await res.json();
+    if (!res.ok) throw new Error(`${file.name}: ${j.detail || res.statusText}`);
+    ids.push(j.id);
+  }
+  return ids;
+}
+let CLIENTS = [];
+async function loadClients() { CLIENTS = await api("/api/clients"); return CLIENTS; }
+const clientOptions = (sel) => `<option value="">No client</option>` + CLIENTS.map((c) => `<option value="${c.id}" ${+sel === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const fileIcon = (name) => ({ pdf: "📕", xlsx: "📗", xlsm: "📗", csv: "📊", tsv: "📊", docx: "📘", png: "🖼️", jpg: "🖼️", jpeg: "🖼️", webp: "🖼️", gif: "🖼️" }[name.split(".").pop().toLowerCase()] || "📄");
+const fileList = (files, del = false) => files.length ? `<table>${files.map((f) => `<tr>
+  <td>${fileIcon(f.name)} <a href="${f.url}" download>${esc(f.name)}</a><div class="muted">${f.source === "agent" ? "Made by " + esc(f.agent_title || "the team") : "Uploaded by you"} · ${kb(f.size)} · ${new Date(f.created_at).toLocaleDateString()}</div></td>
+  <td style="text-align:right"><a class="btn small" href="${f.url}" download>Download</a>${del ? ` <button class="btn small danger" data-delfile="${f.id}">Delete</button>` : ""}</td></tr>`).join("")}</table>` : `<p class="muted">No files yet.</p>`;
 function toast(msg) {
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
@@ -52,6 +75,7 @@ async function refreshBanner() {
 
 // ------------------------------------------------------------------ views
 async function overview() {
+  await loadClients();
   const [s, events, review, questions] = await Promise.all([
     refreshBanner(), api("/api/events?limit=40"),
     api("/api/tasks?status=needs_review&limit=20"), api("/api/tasks?status=waiting_human,waiting_approval&limit=20"),
@@ -65,7 +89,10 @@ async function overview() {
     <p class="muted">Write it any way you like: short, broken English, or your own language. Your assistant rewrites it as a clear plan and shows it to you first. Nothing goes to the CEO until you approve.</p>
     <form id="askAssistant">
       <textarea name="msg" rows="4" required placeholder="e.g. need more client from uk, accounting firm, do linkedin and email, budget small, start next month"></textarea>
-      <div class="row end" style="margin-top:8px"><button class="btn primary">Send to my assistant</button></div>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <div class="row"><label class="muted">Client <select name="client_id">${clientOptions("")}</select></label>
+          <label class="muted">📎 Files <input type="file" name="files" multiple></label></div>
+        <button class="btn primary">Send to my assistant</button></div>
     </form>
   </div>
   <h2>Overview</h2>
@@ -89,11 +116,12 @@ async function overview() {
     </div>
     <div class="panel"><h3>Live activity</h3>${feed(events)}</div>
   </div>`;
-  $("#askAssistant").onsubmit = async (e) => { e.preventDefault(); try { await sendToAssistant(new FormData(e.target).get("msg")); } catch (err) { toast(err.message); } };
+  $("#askAssistant").onsubmit = async (e) => { e.preventDefault(); const f = e.target; try { await sendToAssistant(f.msg.value, +f.client_id.value || null, f.files.files); } catch (err) { toast(err.message); } };
 }
-async function sendToAssistant(msg) {
+async function sendToAssistant(msg, client_id = null, files = []) {
   const words = msg.trim().split(/\s+/).slice(0, 8).join(" ");
-  const t = await post("/api/tasks", { agent_id: ASSISTANT_ID, title: "Owner request: " + words, instructions: msg.trim() });
+  const file_ids = await uploadFiles(files, { client_id });
+  const t = await post("/api/tasks", { agent_id: ASSISTANT_ID, title: "Owner request: " + words, instructions: msg.trim(), client_id, file_ids });
   toast("Sent to your assistant"); location.hash = `#/task/${t.id}`;
 }
 const kpi = (n, l, s) => `<div class="panel kpi"><div class="num"><span class="dot s-${s}"></span> ${n}</div><div class="lbl">${l}</div></div>`;
@@ -269,11 +297,14 @@ async function taskPage(id) {
       ${actions}
       ${t.deliverable && !((isBrief || t.kind === "knowledge_update") && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
       ${t.error ? `<div class="panel"><h3>Error</h3><p>${esc(t.error)}</p><button class="btn" id="retry">Retry</button></div>` : ""}
+      <div class="panel"><h3>📎 Files (${t.files.length})</h3>${fileList(t.files)}
+        <div class="row" style="margin-top:8px"><input type="file" id="moreFiles" multiple><button class="btn small" id="addFiles">Attach to this task</button></div></div>
       <div class="panel"><h3>${isBrief ? "What you wrote" : "Instructions"}</h3><div class="deliverable">${esc(t.instructions)}</div></div>
     </div>
     <div class="grid" style="align-content:start">
       <div class="panel"><div class="kv">
         <div>Agent</div><div><a href="#/agent/${t.agent_id}">${esc(t.agent_title)}</a></div>
+        <div>Client</div><div>${t.client ? `<a href="#/client/${t.client.id}">${esc(t.client.name)}</a>` : "—"}</div>
         <div>Source</div><div>${t.source}${t.parent_id ? ` (from <a href="#/task/${t.parent_id}">#${t.parent_id}</a>)` : ""}</div>
         <div>Model turns</div><div>${t.turns}</div>
         <div>Tokens</div><div>${(t.input_tokens + t.output_tokens).toLocaleString()}</div>
@@ -287,6 +318,12 @@ async function taskPage(id) {
     </div>
   </div>`;
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = async () => { try { await fn(); render(); } catch (e) { toast(e.message); } }; };
+  on("#addFiles", async () => {
+    const n = $("#moreFiles").files.length;
+    if (!n) throw new Error("Choose a file first");
+    await uploadFiles($("#moreFiles").files, { task_id: t.id, client_id: t.client_id });
+    toast(`${n} file(s) attached. Agents see them next time they work on this task.`);
+  });
   on("#approveAction", async () => {
     let args;
     try { args = JSON.parse($("#argsJson").value || "{}"); } catch { throw new Error("The advanced details are not valid JSON"); }
@@ -472,6 +509,93 @@ async function appsPage() {
   });
 }
 
+
+async function clientsPage() {
+  await refreshBanner();
+  await loadClients();
+  view.innerHTML = `<h2>Clients</h2>
+  <div class="panel" style="margin-bottom:16px"><h3>Add a client</h3>
+    <form id="addClient" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+      <input name="name" required placeholder="Client name, e.g. ACME Ltd">
+      <input name="country" placeholder="Country, e.g. UK">
+      <input name="industry" placeholder="Industry, e.g. e-commerce">
+      <input name="services" placeholder="Services, e.g. bookkeeping, VAT, payroll">
+      <button class="btn primary">Add client</button>
+    </form></div>
+  ${CLIENTS.length ? `<div class="cards">${CLIENTS.map((c) => `<a class="card" href="#/client/${c.id}" style="color:inherit">
+      <div class="name">🏷️ <span>${esc(c.name)}</span></div>
+      <div class="meta"><span>${esc([c.country, c.industry].filter(Boolean).join(" · ") || "No details yet")}</span></div>
+      <div class="cur muted">${c.tasks} tasks · ${c.files} files${c.services ? " · " + esc(c.services) : ""}</div></a>`).join("")}</div>`
+    : `<p class="muted">No clients yet. Add one, then upload their bank statements and documents on their page.</p>`}`;
+  $("#addClient").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const c = await post("/api/clients", f);
+    toast("Client added"); location.hash = `#/client/${c.id}`;
+  };
+}
+
+async function clientPage(id) {
+  await refreshBanner();
+  if (!AGENTS.length) AGENTS = await api("/api/agents");
+  const c = await api(`/api/clients/${id}`);
+  const finance = AGENTS.filter((a) => /Accounting|Tax|Advisory/.test(a.department));
+  view.innerHTML = `<p><a href="#/clients">← Clients</a></p>
+  <h2>🏷️ ${esc(c.name)}</h2>
+  <div class="grid two">
+    <div class="grid" style="align-content:start">
+      <div class="panel"><h3>📎 Files (${c.files.length})</h3>
+        <p class="muted">Upload bank statements (PDF, CSV or Excel export), invoices, receipts, payroll reports, last year's accounts…</p>
+        <div class="row"><input type="file" id="clientFiles" multiple><button class="btn primary" id="upClient">Upload</button></div>
+        <div style="margin-top:10px">${fileList(c.files, true)}</div></div>
+      <div class="panel"><h3>Give work for this client</h3>
+        <form id="clientTask">
+          <label class="block">Who <select name="agent_id">${AGENTS.map((a) => `<option value="${a.id}" ${a.id === 52 ? "selected" : ""}>${esc(personName(a.id))} · ${esc(a.title)}</option>`).join("")}</select></label>
+          <div class="row" style="margin-bottom:8px">${[
+            ["Categorise bank statement", 52, "Read the bank statement file(s) for this client. Categorise every transaction into a sensible chart of accounts for the client's country and industry. Write the categorised transactions to an Excel file (Date, Description, Amount, Category, VAT/GST note, Confidence). Then use table_totals to get exact totals by category and add a Summary sheet. List anything unclear for review."],
+            ["Monthly P&L", 50, "Using this client's files (bank statements and any categorised transactions), prepare a monthly Profit & Loss in Excel with Excel formulas for totals, plus a short commentary in Word on the key movements. Flag assumptions."],
+            ["Cash flow forecast", 69, "Using this client's files, build a 13-week cash flow forecast in Excel (opening balance, receipts, payments, closing balance with formulas) and a one-page Word summary of risks."],
+            ["VAT / sales tax workings", 63, "Using this client's files, prepare the indirect tax (VAT/GST/sales tax) workings for the period in Excel, with output tax, input tax and the net amount, and a list of items needing a valid invoice or review."],
+          ].map(([l, ag, ins]) => `<button type="button" class="btn small" data-preset="${ag}" data-ins="${esc(ins)}" data-title="${esc(l)}">${l}</button>`).join("")}</div>
+          <input name="title" required placeholder="Title" style="width:100%;margin-bottom:8px">
+          <textarea name="instructions" rows="5" required placeholder="What should they produce?"></textarea>
+          <div class="row end" style="margin-top:8px"><button class="btn primary">Assign</button></div>
+        </form></div>
+      <div class="panel"><h3>Tasks (${c.tasks.length})</h3>${taskTable(c.tasks)}</div>
+    </div>
+    <div class="panel" style="align-content:start">
+      <h3>Client details</h3>
+      <form id="editClient">
+        ${["name", "country", "industry", "services"].map((k) => `<label class="block">${k[0].toUpperCase() + k.slice(1)}<input name="${k}" value="${esc(c[k] || "")}" style="width:100%"></label>`).join("")}
+        <label class="block">Notes (agents read these: year end, software used, contacts, special rules…)<textarea name="notes" rows="6">${esc(c.notes || "")}</textarea></label>
+        <div class="row end"><button class="btn primary">Save</button></div>
+      </form>
+    </div>
+  </div>`;
+  $("#upClient").onclick = async () => {
+    try { const n = (await uploadFiles($("#clientFiles").files, { client_id: c.id })).length; toast(`${n} file(s) uploaded`); clientPage(id); }
+    catch (err) { toast(err.message); }
+  };
+  view.querySelectorAll("[data-delfile]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Delete this file permanently?")) return;
+    await api(`/api/files/${b.dataset.delfile}`, { method: "DELETE" }); clientPage(id);
+  });
+  view.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
+    const f = $("#clientTask"); f.agent_id.value = b.dataset.preset; f.title.value = `${b.dataset.title}: ${c.name}`; f.instructions.value = b.dataset.ins;
+  });
+  $("#clientTask").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const t = await post("/api/tasks", { agent_id: +f.agent_id.value, title: f.title.value, instructions: f.instructions.value, client_id: c.id });
+    toast(`Task #${t.id} assigned`); location.hash = `#/task/${t.id}`;
+  };
+  $("#editClient").onsubmit = async (e) => {
+    e.preventDefault();
+    await api(`/api/clients/${c.id}`, { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    toast("Saved"); clientPage(id);
+  };
+}
+
 async function settingsPage() {
   await refreshBanner();
   const s = await api("/api/settings");
@@ -508,7 +632,7 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 async function render() {
   const [, page, id] = location.hash.split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
-    a.dataset.nav === ({ "": "office", office: "office", overview: "overview", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
+    a.dataset.nav === ({ "": "office", office: "office", overview: "overview", clients: "clients", client: "clients", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps" }[page || ""])));
   try {
     if (page === "team") await team();
     else if (page === "agent") await agentPage(id);
@@ -518,26 +642,31 @@ async function render() {
     else if (page === "models") await modelsPage();
     else if (page === "apps") await appsPage();
     else if (page === "overview") await overview();
+    else if (page === "clients") await clientsPage();
+    else if (page === "client") await clientPage(id);
     else await officePage();
   } catch (e) { view.innerHTML = `<div class="panel">Could not load: ${esc(e.message)}</div>`; }
 }
 function userIsTyping() {
   const el = document.activeElement;
   if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return true;
-  return [...document.querySelectorAll("main textarea, main input[type=text]:not([data-keep]), main input:not([type]):not([data-keep])")].some((x) => x.value);
+  return [...document.querySelectorAll("main textarea, main input[type=text]:not([data-keep]), main input:not([type]):not([data-keep])")].some((x) => x.value)
+    || [...document.querySelectorAll("main input[type=file]")].some((x) => x.files && x.files.length);
 }
 view.addEventListener("click", (e) => {
   const a = e.target.closest("[data-agent]"); if (a) location.hash = `#/agent/${a.dataset.agent}`;
   const t = e.target.closest("[data-task]"); if (t && !e.target.closest("a")) location.hash = `#/task/${t.dataset.task}`;
 });
 window.addEventListener("hashchange", render);
-setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models") && !location.hash.startsWith("#/apps") && !$("#approveAction")) render(); }, 3000);
+setInterval(() => { if (!userIsTyping() && !$("#taskDialog").open && !location.hash.startsWith("#/settings") && !location.hash.startsWith("#/models") && !location.hash.startsWith("#/apps") && !location.hash.startsWith("#/client") && !$("#approveAction")) render(); }, 3000);
 
 // New-task dialog
 $("#newTaskBtn").onclick = async () => {
   if (!AGENTS.length) AGENTS = await api("/api/agents");
   const preset = location.hash.startsWith("#/agent/") ? +location.hash.split("/")[2] : ASSISTANT_ID;
   $("#agentSelect").innerHTML = AGENTS.map((a) => `<option value="${a.id}" ${a.id === preset ? "selected" : ""}>#${a.id} ${esc(a.title)} — ${esc(a.department)}</option>`).join("");
+  await loadClients();
+  $("#clientSelect").innerHTML = clientOptions(location.hash.startsWith("#/client/") ? location.hash.split("/")[2] : "");
   $("#taskDialog").showModal();
 };
 $("#cancelTask").onclick = () => $("#taskDialog").close();
@@ -545,7 +674,9 @@ $("#taskForm").onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
   try {
-    const t = await post("/api/tasks", { agent_id: +f.get("agent_id"), title: f.get("title"), instructions: f.get("instructions") });
+    const client_id = +f.get("client_id") || null;
+    const file_ids = await uploadFiles(e.target.files.files, { client_id });
+    const t = await post("/api/tasks", { agent_id: +f.get("agent_id"), title: f.get("title"), instructions: f.get("instructions"), client_id, file_ids });
     $("#taskDialog").close(); e.target.reset(); toast(`Task #${t.id} assigned`); location.hash = `#/task/${t.id}`;
   } catch (err) { toast(err.message); }
 };

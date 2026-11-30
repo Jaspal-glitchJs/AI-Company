@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from urllib.parse import parse_qs
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -39,6 +39,16 @@ class NewTask(BaseModel):
     agent_id: int
     title: str = Field(min_length=1, max_length=200)
     instructions: str = Field(min_length=1, max_length=20000)
+    client_id: int | None = None
+    file_ids: list[int] = []
+
+
+class ClientIn(BaseModel):
+    name: str | None = Field(default=None, max_length=120)
+    country: str | None = Field(default=None, max_length=60)
+    industry: str | None = Field(default=None, max_length=80)
+    services: str | None = Field(default=None, max_length=300)
+    notes: str | None = Field(default=None, max_length=4000)
 
 
 class Text(BaseModel):
@@ -250,7 +260,13 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     def new_task(body: NewTask):
         if not db.agent(body.agent_id):
             raise HTTPException(404, "No such agent")
-        tid = db.create_task(body.agent_id, body.title.strip(), body.instructions.strip(), source="user")
+        if body.client_id and not db.one("SELECT id FROM clients WHERE id=?", (body.client_id,)):
+            raise HTTPException(404, "No such client")
+        tid = db.create_task(body.agent_id, body.title.strip(), body.instructions.strip(), source="user",
+                             client_id=body.client_id)
+        for fid in body.file_ids:   # attach files uploaded just before
+            db.x("UPDATE files SET task_id=?, client_id=COALESCE(client_id, ?) WHERE id=? AND task_id IS NULL",
+                 (tid, body.client_id, fid))
         return task_out(db.task(tid), full=True)
 
     @app.get("/api/tasks")
@@ -279,9 +295,11 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         root = t
         while root["parent_id"]:
             root = db.task(root["parent_id"])
+        client = db.one("SELECT id, name FROM clients WHERE id=?", (t["client_id"],)) if t.get("client_id") else None
         return {**task_out(t, full=True), "events": db.q("SELECT * FROM events WHERE task_id=? ORDER BY id",
                                                          (task_id,)),
-                "tree": tree(root["id"])}
+                "tree": tree(root["id"]), "client": client,
+                "files": [file_out(f) for f in runtime.files.for_task(task_id)]}
 
 
     def act(fn, task_id: int, *args):
@@ -318,7 +336,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         t = db.task(task_id)
         if not t or t["status"] != "failed":
             raise HTTPException(409, "Only failed tasks can be retried")
-        db.update_task(task_id, status="queued", error=None, attempts=0, nudges=0, turns=0, finished_at=None)
+        db.update_task(task_id, status="queued", error=None, attempts=0, nudges=0, turns=0, finished_at=None,
+                       not_before=None)
         db.event(task_id, t["agent_id"], "retry", "Retried by owner")
         return task(task_id)
 
@@ -426,6 +445,75 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         except HTTPException as e:
             return {"ok": False, "message": e.detail}
         return {"ok": True, "message": f"Works. {len(models)} models available.", "models": models[:500]}
+
+    # ------------------------------------------------------------------ clients & files
+    store = runtime.files
+
+    def file_out(f: dict) -> dict:
+        return {k: f[k] for k in ("id", "name", "mime", "size", "source", "task_id", "client_id", "created_at")} | {
+            "agent_title": role(f["agent_id"])["title"] if f.get("agent_id") else None,
+            "url": f"/api/files/{f['id']}/download"}
+
+    @app.get("/api/clients")
+    def clients():
+        rows = db.q("SELECT * FROM clients ORDER BY name")
+        counts = {r["client_id"]: r for r in db.q("SELECT client_id, COUNT(*) n FROM tasks WHERE client_id IS NOT NULL "
+                                                    "GROUP BY client_id")}
+        fcounts = {r["client_id"]: r["n"] for r in db.q("SELECT client_id, COUNT(*) n FROM files WHERE client_id IS NOT "
+                                                        "NULL GROUP BY client_id")}
+        return [{**c, "tasks": (counts.get(c["id"]) or {}).get("n", 0), "files": fcounts.get(c["id"], 0)} for c in rows]
+
+    @app.post("/api/clients")
+    def add_client(body: ClientIn):
+        if not (body.name or "").strip():
+            raise HTTPException(400, "Client name is required")
+        from .db import now as _now
+        cid = db.insert("INSERT INTO clients(name, country, industry, services, notes, created_at) VALUES (?,?,?,?,?,?)",
+                        (body.name.strip(), body.country or "", body.industry or "", body.services or "",
+                         body.notes or "", _now()))
+        return client_detail(cid)
+
+    @app.get("/api/clients/{cid}")
+    def client_detail(cid: int):
+        c = db.one("SELECT * FROM clients WHERE id=?", (cid,))
+        if not c:
+            raise HTTPException(404, "No such client")
+        return {**c, "files": [file_out(f) for f in db.q("SELECT * FROM files WHERE client_id=? ORDER BY id DESC",
+                                                         (cid,))],
+                "tasks": [task_out(t) for t in db.q("SELECT * FROM tasks WHERE client_id=? ORDER BY id DESC LIMIT 100",
+                                                    (cid,))]}
+
+    @app.put("/api/clients/{cid}")
+    def edit_client(cid: int, body: ClientIn):
+        client_detail(cid)
+        for k, v in body.model_dump().items():
+            if v is not None:
+                db.x(f"UPDATE clients SET {k}=? WHERE id=?", (v.strip() if isinstance(v, str) else v, cid))
+        return client_detail(cid)
+
+    @app.post("/api/files")
+    async def upload(file: UploadFile = File(...), client_id: int | None = Form(None), task_id: int | None = Form(None)):
+        data = await file.read()
+        try:
+            f = store.save(file.filename or "upload", data, source="owner", client_id=client_id, task_id=task_id)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        db.event(task_id, None, "system", f"File uploaded: {f['name']}")
+        return file_out(f)
+
+    @app.get("/api/files/{fid}/download")
+    def download(fid: int):
+        f = store.get(fid)
+        if not f:
+            raise HTTPException(404, "No such file")
+        return FileResponse(store.path(f), filename=f["name"], media_type=f["mime"] or "application/octet-stream")
+
+    @app.delete("/api/files/{fid}")
+    def delete_file(fid: int):
+        if not store.get(fid):
+            raise HTTPException(404, "No such file")
+        store.delete(fid)
+        return {"ok": True}
 
     # ------------------------------------------------------------------ app connections (MCP hubs)
     conns = runtime.conns

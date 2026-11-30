@@ -65,6 +65,22 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 .venv\Scripts\python scripts/generate_agents.py
 ```
 
+## Clients & files (bank statements → Excel)
+
+- **Clients tab:** add each client with country, industry, services and notes (year end, software, special rules). Agents read these on every task for that client.
+- **Upload files** on the client's page, in the New task dialog, in the "Tell your assistant" box, or on any task:
+  - PDF, CSV, Excel (.xlsx), Word (.docx), text, and images (receipts/invoices; images need a Claude model).
+  - Scanned-photo PDFs have no readable text, so ask the bank for a CSV/Excel export instead.
+- **Agents read the files and create real ones you download from the task:**
+  - Excel workbooks with formulas: categorised transactions, P&L, cash flow, VAT workings.
+  - Word documents: reports, letters, proposals.
+  - CSV and Markdown files.
+- **Exact maths:** agents add up numbers with the `table_totals` tool (computed by the app, never estimated) or with Excel formulas.
+- **One-click jobs on a client page:** *Categorise bank statement*, *Monthly P&L*, *Cash flow forecast*, *VAT / sales tax workings*.
+- **Access:** delegated work automatically gets the manager's files and the client's files. Agents can't see other clients' files.
+- **Storage:** files are kept in the `files/` folder on this PC (or `DATA_DIR/files` on a server). It's ignored by git, and is never uploaded to GitHub.
+- **Review:** a qualified person reviews client deliverables before they're sent.
+
 ## Connect your apps (Apps page)
 
 Agents can use your real apps (Gmail, Google Drive, QuickBooks, HubSpot, LinkedIn, Facebook, Instagram, TikTok and thousands more) through one hub. **Composio** is recommended: its free plan has about 10,000 tool calls a month. Any MCP hub works, including Zapier.
