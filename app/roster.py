@@ -64,7 +64,9 @@ def chain_of_command(agent_id: int) -> list[int]:
 
 # Agents that keep a stronger model even in economy mode: the CEO and the owner's assistant.
 ECONOMY_KEEP_SONNET = {1, 101}
-COST_MODES = ("economy", "balanced", "single")   # single = one chosen model ("default_model") for everyone
+COST_MODES = ("economy", "balanced", "single", "mix")
+# single = one chosen model ("default_model") for everyone
+# mix    = the CEO and the owner's assistant on Claude Sonnet, everyone else on "team_model" (e.g. a free local model)
 
 
 def model_for(agent: dict, mode: str = "balanced") -> tuple[str, str]:
@@ -101,6 +103,11 @@ def resolve_model(agent: dict, db) -> tuple[str, str, str]:
     if ref:
         return ref[0], ref[1], _claude_effort(ref[1]) if ref[0] == "anthropic" else "medium"
     mode = db.setting("cost_mode")
+    if mode == "mix":
+        ref = parse_model_ref(db.setting("team_model"))
+        if agent["id"] in ECONOMY_KEEP_SONNET or not ref:
+            return "anthropic", MODELS["sonnet"], EFFORT["sonnet"]
+        return ref[0], ref[1], _claude_effort(ref[1]) if ref[0] == "anthropic" else "medium"
     if mode == "single":
         ref = parse_model_ref(db.setting("default_model"))
         if ref:

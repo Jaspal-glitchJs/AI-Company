@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -24,6 +24,7 @@ from .prompts import system_prompt
 from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
 from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, resolve_model, role, seed
 from .runtime import HOLDS, Runtime
+from . import examples
 from .worker import Scheduler, Worker
 
 load_dotenv(ROOT / ".env")
@@ -72,6 +73,7 @@ class Settings(BaseModel):
     cost_mode: str | None = None
     web_search: bool | None = None
     ceo_handles: bool | None = None
+    team_model: str | None = None
     default_model: str | None = None
 
 
@@ -102,8 +104,8 @@ def any_provider_ready(db) -> bool:
     """True if at least one provider can be used (a saved/.env key, or a keyless one like Ollama chosen)."""
     if any(db.api_key(p["id"])[0] for p in PROVIDERS if needs_key(p["id"])):
         return True
-    ref = parse_model_ref(db.setting("default_model"))
-    return bool(ref and not needs_key(ref[0]))
+    refs = [parse_model_ref(db.setting(k)) for k in ("default_model", "team_model")]
+    return any(r and not needs_key(r[0]) for r in refs)
 
 
 def mask(key: str) -> str:
@@ -347,9 +349,25 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         client = db.one("SELECT id, name FROM clients WHERE id=?", (t["client_id"],)) if t.get("client_id") else None
         return {**task_out(t, full=True), "events": db.q("SELECT * FROM events WHERE task_id=? ORDER BY id",
                                                          (task_id,)),
-                "tree": tree(root["id"]), "client": client,
+                "tree": tree(root["id"]), "client": client, "example": examples.is_example(db, task_id),
                 "files": [file_out(f) for f in runtime.files.for_task(task_id)]}
 
+
+    @app.post("/api/tasks/{task_id}/example")
+    def set_example(task_id: int, body: dict):
+        if not db.task(task_id):
+            raise HTTPException(404, "No such task")
+        db.update_task(task_id, no_example=0 if body.get("use", True) else 1)
+        return {"example": examples.is_example(db, task_id)}
+
+    @app.get("/api/training")
+    def training_info():
+        return {"examples": examples.count(db)}
+
+    @app.get("/api/training/export")
+    def training_export():
+        return PlainTextResponse(examples.training_jsonl(db), media_type="application/jsonl",
+                                 headers={"Content-Disposition": 'attachment; filename="ai-company-training.jsonl"'})
 
     def act(fn, task_id: int, *args):
         if not db.task(task_id):
@@ -406,7 +424,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 "max_turns_per_task": int(db.setting("max_turns_per_task")), "api_configured": worker.can_run(),
                 "default_model": db.setting("default_model"),
                 "cost_mode": db.setting("cost_mode"), "web_search": db.setting("web_search") == "true",
-                "ceo_handles": db.setting("ceo_handles") != "false", "models": MODELS}
+                "ceo_handles": db.setting("ceo_handles") != "false",
+                "team_model": db.setting("team_model") or "", "examples": examples.count(db), "models": MODELS}
 
     @app.put("/api/settings")
     async def put_settings(body: Settings):
@@ -428,6 +447,12 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             db.set_setting("default_model", body.default_model)
         if body.web_search is not None:
             db.set_setting("web_search", "true" if body.web_search else "false")
+        if body.team_model is not None:
+            if body.team_model and not parse_model_ref(body.team_model):
+                raise HTTPException(400, "Team model must look like 'provider:model'")
+            if body.team_model:
+                await check_model(body.team_model)
+            db.set_setting("team_model", body.team_model)
         if body.ceo_handles is not None:
             db.set_setting("ceo_handles", "true" if body.ceo_handles else "false")
         if body.paused is not None:

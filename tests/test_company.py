@@ -153,11 +153,20 @@ def test_question_and_answer(tmp_path):
 
 
 def test_nudge_then_plain_text_completes(tmp_path):
-    db, rt, worker, _ = setup(tmp_path, lambda a, m: [{"type": "text", "text": "Here is my answer"}])
+    answer = ("Here is my answer. " * 10).strip()
+    db, rt, worker, _ = setup(tmp_path, lambda a, m: [{"type": "text", "text": answer}])
     tid = db.create_task(18, "t", "i")
     asyncio.run(worker.drain())
     t = db.task(tid)
-    assert t["status"] == "done" and t["deliverable"] == "Here is my answer" and t["turns"] == 2
+    assert t["status"] == "done" and t["deliverable"] == answer and t["turns"] == 2
+
+
+def test_junk_plain_text_fails_instead_of_done(tmp_path):
+    db, rt, worker, _ = setup(tmp_path, lambda a, m: [{"type": "text", "text": "ask_for_info"}])
+    tid = db.create_task(18, "t", "i")
+    asyncio.run(worker.drain())
+    t = db.task(tid)
+    assert t["status"] == "failed" and "usable answer" in t["error"]
 
 
 def test_budget_cap_stops_work(tmp_path):
@@ -1147,3 +1156,61 @@ def test_meetings_group_people_who_are_talking(tmp_path, monkeypatch):
     db.create_task(60, "Alone", "x")
     m = TestClient(app).get("/api/office").json()["meetings"]
     assert len(m) == 1 and m[0]["agents"] == [1, 2, 4, 15] and m[0]["topic"] == "Q1 plan"
+
+
+# ---------------------------------------------------------------- mix mode and learning from approved work
+def test_mix_mode_keeps_ceo_on_claude_and_team_local(tmp_path):
+    from app.roster import resolve_model
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("cost_mode", "mix")
+    assert db.setting("team_model") == "ollama:qwen3:4b-instruct"
+    assert resolve_model(db.agent(1), db)[:2] == ("anthropic", "claude-sonnet-5-5")
+    assert resolve_model(db.agent(101), db)[:2] == ("anthropic", "claude-sonnet-5-5")
+    assert resolve_model(db.agent(52), db)[:2] == ("ollama", "qwen3:4b-instruct")
+    db.set_setting("team_model", "groq:llama-3.3-70b-versatile")
+    assert resolve_model(db.agent(15), db)[:2] == ("groq", "llama-3.3-70b-versatile")
+
+
+def test_approved_work_becomes_examples_and_training_data(tmp_path, monkeypatch):
+    import json as _json
+    from app import examples
+    seen = {}
+
+    def script(agent, messages):
+        seen.setdefault(agent, []).append(messages[0]["content"])
+        return [tu("submit_for_review", summary="s", deliverable="## LinkedIn post\nGreat bookkeeping copy", reason="public")]
+
+    db, rt, worker, _ = setup(tmp_path, script)
+    t1 = db.create_task(15, "LinkedIn post about bookkeeping", "Write a LinkedIn post about outsourced bookkeeping")
+    asyncio.run(worker.drain())
+    rt.approve(t1)
+    assert examples.count(db) == 1 and examples.is_example(db, t1)
+    t2 = db.create_task(15, "LinkedIn post about payroll", "Write a LinkedIn post about payroll services")
+    asyncio.run(worker.drain())
+    assert "Approved work to learn from" in seen[15][-1] and "Great bookkeeping copy" in seen[15][-1]
+    t3 = db.create_task(60, "VAT return checklist", "Prepare a VAT return checklist")   # other department: no example
+    asyncio.run(worker.drain())
+    assert "Approved work to learn from" not in seen[60][-1]
+    rows = [_json.loads(x) for x in examples.training_jsonl(db).splitlines()]
+    assert len(rows) == 1 and rows[0]["messages"][2]["content"].startswith("## LinkedIn post")
+    db.update_task(t1, no_example=1)       # owner says "don't learn from this"
+    assert examples.count(db) == 0
+
+
+def test_training_api(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    app = main.create_app(tmp_path / "t.db", llm=FakeLLM(lambda a, m: []), can_run=lambda: True, background=False)
+    c = TestClient(app)
+    db = app.state.db
+    tid = db.create_task(15, "Post", "x")
+    db.update_task(tid, status="done", deliverable="text")
+    db.event(tid, 15, "approved", "Approved by CEO")
+    assert c.get("/api/training").json() == {"examples": 1}
+    assert c.get(f"/api/tasks/{tid}").json()["example"] is True
+    assert c.post(f"/api/tasks/{tid}/example", json={"use": False}).json() == {"example": False}
+    assert c.get("/api/training/export").text == ""
+    r = c.put("/api/settings", json={"cost_mode": "mix", "team_model": "ollama:qwen3:4b-instruct"}).json()
+    assert r["cost_mode"] == "mix" and r["team_model"] == "ollama:qwen3:4b-instruct"

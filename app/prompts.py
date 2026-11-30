@@ -142,12 +142,22 @@ def role_profile(agent_id: int) -> str:
     return "\n".join(lines)
 
 
-def system_prompt(agent_id: int, updates: str = "") -> str:
+def skill_names(agent_id: int) -> str:
+    import json
+    index = SKILLS_DIR / "index.json"
+    if not index.exists():
+        return ""
+    entries = json.loads(index.read_text(encoding="utf-8")).get("roles", {}).get(str(agent_id), [])
+    return ("# Methods you know\n" + ", ".join(e["name"] for e in entries)) if entries else ""
+
+
+def system_prompt(agent_id: int, updates: str = "", lite: bool = False) -> str:
+    """lite=True: a shorter prompt for small local models (skill playbooks listed by name, not in full)."""
     r = role(agent_id)
     parts = [FIRM, _k("ai_ground_rules"), _k("universal"), role_profile(agent_id)]
     for name in DEPT_KNOWLEDGE.get(r["department"], []):
         parts.append(_k(name))
-    parts.append(skills_text(agent_id))
+    parts.append(skill_names(agent_id) if lite else skills_text(agent_id))
     parts.append(WEB_RULE)
     parts.append(ASSISTANT_HOW_TO_WORK if agent_id == ASSISTANT_ID else HOW_TO_WORK)
     # Approved knowledge updates go last, so a new approval only changes the end of the prompt (keeps the cache).

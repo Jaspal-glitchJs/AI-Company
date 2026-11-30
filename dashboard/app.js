@@ -301,6 +301,9 @@ async function taskPage(id) {
     <div class="grid" style="align-content:start">
       ${ceoBox}${actions}
       ${t.deliverable && !((isBrief || t.kind === "knowledge_update") && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
+      ${t.status === "done" && t.deliverable && t.events.some((e) => e.kind === "approved") ? `<div class="panel row" style="justify-content:space-between">
+        <span>${t.example ? "📚 Agents learn from this approved work." : "🚫 Not used as an example."}</span>
+        <button class="btn small" id="exToggle">${t.example ? "Don't learn from this" : "Use as an example"}</button></div>` : ""}
       ${t.error ? `<div class="panel"><h3>Error</h3><p>${esc(t.error)}</p><button class="btn" id="retry">Retry</button></div>` : ""}
       <div class="panel"><h3>📎 Files (${t.files.length})</h3>${fileList(t.files)}
         <div class="row" style="margin-top:8px"><input type="file" id="moreFiles" multiple><button class="btn small" id="addFiles">Attach to this task</button></div></div>
@@ -344,6 +347,7 @@ async function taskPage(id) {
   on("#answer", () => post(`/api/tasks/${id}/answer`, { text: $("#ans").value }));
   on("#cancel", () => confirm("Cancel this task and its delegated sub-tasks?") && post(`/api/tasks/${id}/cancel`));
   on("#retry", () => post(`/api/tasks/${id}/retry`));
+  on("#exToggle", () => post(`/api/tasks/${id}/example`, { use: !t.example }));
 }
 
 
@@ -397,11 +401,20 @@ async function modelsPage() {
   view.innerHTML = `<h2>AI models &amp; API keys</h2>
   <div class="panel" style="margin-bottom:16px">
     <h3>Which model do the agents use?</h3>
+    <label class="block"><input type="radio" name="mode" value="mix" ${s.cost_mode === "mix" ? "checked" : ""}> <b>Mix (cheapest)</b>: Claude for the CEO &amp; your assistant, a free model for everyone else (e.g. Ollama on this PC)</label>
+    <div id="mix-box" class="${s.cost_mode === "mix" ? "" : "hidden"}">${pickerHtml("team", s.team_model, false)}
+      <p class="muted">Team model now: <b>${esc(s.team_model || "none chosen yet")}</b>. Local models are free but slower, and do one task at a time. The CEO checks their work.</p></div>
     <label class="block"><input type="radio" name="mode" value="economy" ${s.cost_mode === "economy" ? "checked" : ""}> <b>Claude Economy</b>: Haiku for everyone, Sonnet for the CEO &amp; your assistant (cheapest Claude)</label>
     <label class="block"><input type="radio" name="mode" value="balanced" ${s.cost_mode === "balanced" ? "checked" : ""}> <b>Claude Balanced</b>: Opus executives, Sonnet specialists, Haiku juniors (best quality)</label>
     <label class="block"><input type="radio" name="mode" value="single" ${s.cost_mode === "single" ? "checked" : ""}> <b>One model for everyone</b> (any provider below)</label>
     <div id="single-box" class="${s.cost_mode === "single" ? "" : "hidden"}">${pickerHtml("def", s.default_model, false)}
       <p class="muted">Current: <b>${esc(s.default_model || "none chosen yet")}</b></p></div>
+    <div class="panel" style="margin:12px 0;background:color-mix(in srgb,var(--done) 6%,var(--panel))">
+      <h3>📚 Learning from approved work</h3>
+      <p class="muted" style="margin:0 0 8px">Every task the CEO or you approved becomes an example. Agents get the closest examples when they start similar work, so they learn your firm's style with any model. <b>${s.examples}</b> approved example${s.examples === 1 ? "" : "s"} so far.</p>
+      <a class="btn small" href="/api/training/export" download>Download as training data (.jsonl)</a>
+      <span class="muted">Use this later to fine-tune your own open model.</span>
+    </div>
     <p class="muted">You can also give any single agent its own model on its page. Web search and accurate cost tracking (daily cap) work with Claude only. For other providers, watch spending in their own dashboard.</p>
   </div>
   <div class="panel">
@@ -422,8 +435,10 @@ async function modelsPage() {
   const saveMode = async (mode, extra = {}) => { await api("/api/settings", { method: "PUT", body: JSON.stringify({ cost_mode: mode, ...extra }) }); };
   document.querySelectorAll('input[name=mode]').forEach((r) => r.onchange = async () => {
     $("#single-box").classList.toggle("hidden", r.value !== "single");
-    if (r.value !== "single" || s.default_model) { await saveMode(r.value); toast("Saved"); }
+    $("#mix-box").classList.toggle("hidden", r.value !== "mix");
+    if ((r.value !== "single" || s.default_model) && (r.value !== "mix" || s.team_model)) { await saveMode(r.value); toast("Saved"); }
   });
+  wirePicker("team", async (ref) => { if (!ref) return toast("Choose a provider"); await saveMode("mix", { team_model: ref }); toast(`Team now uses ${ref}; CEO and assistant stay on Claude`); render(); });
   wirePicker("def", async (ref) => { if (!ref) return toast("Choose a provider"); await saveMode("single", { default_model: ref }); toast(`All agents now use ${ref}`); render(); });
   const result = (pid, ok, msg) => { const row = $(`#res-${pid}`); row.classList.remove("hidden"); row.firstElementChild.innerHTML = `${ok ? "✅" : "❌"} ${esc(msg)}`; };
   view.querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {

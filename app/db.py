@@ -143,7 +143,8 @@ CREATE TABLE IF NOT EXISTS knowledge_updates (
 MIGRATIONS = (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
               ("searches", "INTEGER NOT NULL DEFAULT 0"), ("client_id", "INTEGER"),
               ("not_before", "TEXT"), ("handler", "TEXT"), ("decides", "INTEGER"), ("ceo_note", "TEXT"),
-              ("review_rounds", "INTEGER NOT NULL DEFAULT 0"))
+              ("review_rounds", "INTEGER NOT NULL DEFAULT 0"),
+              ("no_example", "INTEGER NOT NULL DEFAULT 0"))
 MAX_UPDATES = 40
 UPDATES_HEADER = ("# Latest approved updates\n"
                   "These were checked against sources and approved by the owner. They are newer than anything "
@@ -188,6 +189,7 @@ DEFAULT_SETTINGS = {
     "cost_mode": "economy",
     "web_search": "true",
     "default_model": "",      # "provider:model" used for every agent when cost_mode == "single"
+    "team_model": "ollama:qwen3:4b-instruct",   # used by everyone except the CEO and assistant in "mix" mode
     "ceo_handles": "true",    # reviews, questions and app approvals go to the CEO first; only escalations reach the owner
 }
 

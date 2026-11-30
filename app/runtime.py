@@ -15,6 +15,7 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections, owner_only
+from .examples import examples_text
 from .media import Media
 from .services import Services, TOOL_DEFS as SERVICE_TOOLS
 from .files import FileStore, build_file, read_for_agent, safe_filename, summarize, table_rows
@@ -183,6 +184,8 @@ def _task_message(db: DB, task: dict) -> str:
         extra += "\n\n## Files you can use\n" + "\n".join(
             f"- #{f['id']} {f['name']} ({f['size'] // 1024 + 1} KB, {'from the owner' if f['source'] == 'owner' else 'made by the team'})"
             for f in files[:40]) + "\nRead them with read_file before answering."
+    if task.get("id"):
+        extra += examples_text(db, task)
     return (f"Today is {_today()}. New task #{task['id']} from {who}.\n\n"
             f"## {task['title']}\n\n{task['instructions']}{extra}")
 
@@ -261,7 +264,7 @@ class Runtime:
             messages = [{"role": "user", "content": _task_message(db, task)}]
         db.update_task(task_id, status="running")
         db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({prov}: {model})")
-        system = system_prompt(agent["id"], db.latest_updates_text()) + "\n\n" + FILES_RULES
+        system = system_prompt(agent["id"], db.latest_updates_text(), lite=prov == "ollama") + "\n\n" + FILES_RULES
         self._images_ok = prov == "anthropic"
         ext = self.external_tools(agent)
         apps = self.conns.apps_summary(agent["department"]) if ext else []
@@ -335,7 +338,12 @@ class Runtime:
 
             if not tool_uses:
                 if task["nudges"] >= 1:
-                    self._complete(task_id, "Completed (final answer given without the finish tool)", text, messages)
+                    if len(text) < 150 or text.strip() in {t["name"] for t in tool_defs}:
+                        self._fail(task_id, f"The model ({prov}: {model}) did not produce a usable answer. Small "
+                                            "local models sometimes can't use the tools; try a stronger model for "
+                                            "this agent.", messages)
+                    else:
+                        self._complete(task_id, "Completed (final answer given without the finish tool)", text, messages)
                     return
                 db.x("UPDATE tasks SET nudges=nudges+1 WHERE id=?", (task_id,))
                 finish = ("propose_brief" if agent["id"] == ASSISTANT_ID else "decide" if deciding

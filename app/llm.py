@@ -1,6 +1,8 @@
 """Thin wrapper around the Anthropic SDK so the runtime works on plain dicts (and tests can fake it)."""
 from __future__ import annotations
 
+import asyncio
+
 import os
 from dataclasses import dataclass, field
 
@@ -250,6 +252,7 @@ class OllamaLLM(OpenAICompatLLM):
     """Ollama's own /api/chat, so we can raise the context window (its OpenAI endpoint is stuck at the
     model's default, often 4096 tokens, which is smaller than an agent's instructions)."""
     NUM_CTX = 16384
+    _gate = None
 
     async def respond(self, *, model: str, effort: str, system: str, tools: list[dict], messages: list[dict],
                       web_search: bool = False) -> Reply:
@@ -269,8 +272,12 @@ class OllamaLLM(OpenAICompatLLM):
         if tools:
             payload["tools"] = to_openai_tools(tools)
         root = self.base_url.removesuffix("/v1")
-        async with self._client(timeout=900) as c:   # local models on a laptop can be slow
-            r = await c.post(f"{root}/api/chat", json=payload)
+        loop = asyncio.get_running_loop()
+        if OllamaLLM._gate is None or OllamaLLM._gate[0] is not loop:
+            OllamaLLM._gate = (loop, asyncio.Semaphore(1))
+        async with OllamaLLM._gate[1]:       # one local request at a time; the others wait their turn
+            async with self._client(timeout=900) as c:   # local models on a laptop can be slow
+                r = await c.post(f"{root}/api/chat", json=payload)
         if r.status_code >= 400:
             raise self._error(r)
         data = r.json()

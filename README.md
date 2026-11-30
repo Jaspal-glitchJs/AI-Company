@@ -44,6 +44,8 @@ The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres co
   - **Free time:** ping-pong, arcade or table football in the game lounge, reading in the library, coffee in the café, or learning at the desk (green screen). This is only animation and costs nothing. Real learning happens in the daily knowledge checks.
   - "Floor plan view" switches back to the flat view.
 - **Autopilot:** in **Settings**, switch on recurring duties (`company/duties.json`). Examples: the CEO's Monday business briefing, the CRO's weekly pipeline review, the Bookkeeper's daily checklist, and a weekly KPI plan for every other role. Autopilot is **off** by default.
+- **Mix mode (Models page):** the CEO and your assistant stay on Claude, and everyone else uses a free "team model". That can be Ollama on this PC (no key, private, but slow and weaker on a laptop without a graphics card) or a free cloud tier like Groq. The CEO checks the team's work.
+- **Learning from approved work:** every task the CEO or you approved becomes an example. When an agent starts similar work, it gets the closest one or two examples, so it learns your firm's style with any model. Use "Don't learn from this" on a task page to remove a bad one. The Models page can download all of them as `.jsonl` training data to fine-tune an open model later.
 - **Cost mode (Settings):**
   - **Economy (default):** Haiku 5.5 for everyone, with Sonnet 5.5 for the CEO and your assistant. My rough estimate is under a cent for a typical task.
   - **Balanced:** the blueprint tiers in the table below, for higher quality.
