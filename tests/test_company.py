@@ -993,3 +993,60 @@ def test_agent_uses_search_and_makes_image(tmp_path):
     asyncio.run(Worker(db, rt).drain())
     assert db.task(tid)["status"] == "done"
     assert [f["name"] for f in rt.files.for_task(tid)] == ["VAT post.png"]
+
+
+def test_media_tools_make_real_video(tmp_path):
+    from app.media import Media, find_ffmpeg, piper_ready
+    if not find_ffmpeg():
+        pytest.skip("FFmpeg not installed")
+    import subprocess
+    from app.files import FileStore
+    db = DB(tmp_path / "t.db")
+    store = FileStore(db, tmp_path / "files")
+    m = Media(db, store)
+    ff = find_ffmpeg()
+    p = tmp_path / "s.png"
+    subprocess.run([ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=blue:s=640x480:d=1", "-frames:v", "1", str(p)],
+                   check=True)
+    img = store.save("s.png", p.read_bytes(), source="agent")
+    saved = {}
+
+    def save(n, d):
+        saved[n] = store.save(n, d, source="agent")
+        return f"Created {n}"
+    allowed = lambda: {f["id"]: f for f in db.q("SELECT * FROM files")}
+    out = asyncio.run(m.call("make_video", {"image_file_ids": [img["id"]], "audio_file_id": 0, "subtitles_file_id": 0,
+                                            "caption": "Hello", "format": "square", "seconds_per_image": 2,
+                                            "file_name": "clip"}, allowed=allowed(), save=save))
+    assert out == "Created clip.mp4" and saved["clip.mp4"]["size"] > 1000
+    assert "No file #999" in asyncio.run(m.call("edit_video", {"file_id": 999, "action": "trim", "start_seconds": 0,
+                                                               "end_seconds": 1, "format": "square", "other_file_id": 0,
+                                                               "file_name": "x"}, allowed=allowed(), save=save))
+    if piper_ready():
+        assert asyncio.run(m.call("text_to_speech", {"text": "Hi", "file_name": "v"}, allowed=allowed(),
+                                  save=save)) == "Created v.mp3"
+
+
+def test_transcribe_makes_subtitles(tmp_path):
+    from app.media import Media, find_ffmpeg
+    if not find_ffmpeg():
+        pytest.skip("FFmpeg not installed")
+    import subprocess
+    from app.files import FileStore
+    db = DB(tmp_path / "t.db")
+    db.save_api_key("groq", "gk")
+    store = FileStore(db, tmp_path / "files")
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("authorization"))
+        return httpx.Response(200, json={"text": "Hello there", "segments": [{"start": 0.0, "end": 1.2, "text": " Hello there"}]})
+    m = Media(db, store, transport=httpx.MockTransport(handler))
+    w = tmp_path / "a.wav"
+    subprocess.run([find_ffmpeg(), "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=d=1", str(w)], check=True)
+    f = store.save("talk.wav", w.read_bytes(), source="owner")
+    saved = {}
+    out = asyncio.run(m.call("transcribe", {"file_id": f["id"]}, allowed={f["id"]: f},
+                             save=lambda n, d: saved.update({n: d}) or f"Created {n}"))
+    assert "Hello there" in out and seen == ["Bearer gk"]
+    assert saved["talk subtitles.srt"].decode().startswith("1\n00:00:00,000 --> 00:00:01,200\nHello there")

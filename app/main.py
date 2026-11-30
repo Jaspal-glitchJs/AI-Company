@@ -466,6 +466,13 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     def services():
         return [service_out(sv) for sv in SVC_LIST]
 
+    @app.get("/api/media")
+    def media_status():
+        from .media import find_ffmpeg, find_tesseract, piper_ready
+        a = runtime.media.available()
+        return {"ffmpeg": bool(find_ffmpeg()), "voice": piper_ready(), "tesseract": bool(find_tesseract()),
+                "captions": a["transcribe"], "tools": a}
+
     @app.put("/api/services/{sid}")
     async def save_service(sid: str, body: ServiceIn):
         if sid not in SVC_BY_ID:

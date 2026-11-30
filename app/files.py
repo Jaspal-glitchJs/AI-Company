@@ -20,9 +20,11 @@ from .db import DATA_DIR, DB, ROOT, now
 
 FILES_DIR = (DATA_DIR or ROOT) / "files"
 MAX_UPLOAD = 25 * 1024 * 1024
+MAX_MEDIA = 300 * 1024 * 1024
+MEDIA = {".mp4", ".mov", ".mp3", ".wav", ".m4a", ".webm", ".srt"}
 READ_LIMIT = 20000            # characters returned per read_file call
 ALLOWED = {".pdf", ".csv", ".xlsx", ".xlsm", ".docx", ".txt", ".md", ".json", ".png", ".jpg", ".jpeg", ".webp",
-           ".gif", ".tsv"}
+           ".gif", ".tsv"} | MEDIA
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
                ".gif": "image/gif"}
 
@@ -45,8 +47,8 @@ class FileStore:
         ext = Path(name).suffix.lower()
         if ext not in ALLOWED:
             raise ValueError(f"File type {ext or '(none)'} is not supported. Use PDF, CSV, Excel, Word, text or images.")
-        if len(data) > MAX_UPLOAD:
-            raise ValueError("File is larger than 25 MB.")
+        if len(data) > (MAX_MEDIA if ext in MEDIA else MAX_UPLOAD):
+            raise ValueError("File is too large (25 MB for documents, 300 MB for video/audio).")
         mime = IMAGE_TYPES.get(ext) or mimetypes.guess_type(name)[0] or "application/octet-stream"
         fid = self.db.insert(
             "INSERT INTO files(client_id, task_id, agent_id, name, mime, size, stored_name, source, created_at)"
@@ -177,6 +179,8 @@ def extract_text(f: dict, data: bytes, sheet: str | None = None) -> str:
         return _docx_text(data)
     if ext in IMAGE_TYPES:
         return "[image]"
+    if ext in MEDIA - {".srt"}:
+        return "[video/audio file: use transcribe to get the speech as text, or edit_video to edit it]"
     return data.decode("utf-8", errors="replace")
 
 

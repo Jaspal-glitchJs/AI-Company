@@ -8,3 +8,4 @@ __pycache__/
 .vendor/
 data/
 files/
+tools/

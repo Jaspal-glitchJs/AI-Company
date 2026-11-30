@@ -15,6 +15,7 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections
+from .media import Media
 from .services import Services, TOOL_DEFS as SERVICE_TOOLS
 from .files import FileStore, build_file, read_for_agent, safe_filename, summarize, table_rows
 from .llm import ProviderError, Reply
@@ -188,6 +189,7 @@ class Runtime:
         self.mcp_transport = mcp_transport
         self.files = FileStore(db, files_dir)
         self.services = Services(db, mcp_transport)
+        self.media = Media(db, self.files, self.services, mcp_transport)
         self._images_ok = False
 
     def external_tools(self, agent: dict) -> dict[str, dict]:
@@ -230,7 +232,9 @@ class Runtime:
                 f"- {n}: {a} tools run directly, {w} need approval" for n, a, w in apps)
         svc_tools = [] if agent["id"] == ASSISTANT_ID else self.services.tools_for_department(agent["department"])
         svc_names = {t["name"] for t in svc_tools}
-        tool_defs = tools_for(agent["id"]) + svc_tools + [
+        media_tools = [] if agent["id"] == ASSISTANT_ID else self.media.tools_for_department(agent["department"])
+        media_names = {t["name"] for t in media_tools}
+        tool_defs = tools_for(agent["id"]) + svc_tools + media_tools + [
             {"name": t["name"], "description": t["description"], "input_schema": _clean_schema(t["input_schema"])}
             for t in ext.values()]
         max_turns = int(db.setting("max_turns_per_task") or 40)
@@ -299,6 +303,18 @@ class Runtime:
 
             results, terminal, delegated, approval = [], None, False, None
             for tu in tool_uses:
+                if tu["name"] in media_names:
+                    def _msave(name, data, _t=task_id, _a=agent["id"]):
+                        t_ = db.task(_t)
+                        f = self.files.save(name, data, source="agent", client_id=t_.get("client_id"), task_id=_t,
+                                            agent_id=_a)
+                        db.event(_t, _a, "file", f"Created {f['name']}")
+                        return f"Created file #{f['id']} '{f['name']}'. The owner can download it from the task."
+                    db.event(task_id, agent["id"], "tool", f"{tu['name']} started")
+                    out = await self.media.call(tu["name"], tu.get("input") or {},
+                                                allowed={f["id"]: f for f in self.files.for_task(task_id)}, save=_msave)
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out})
+                    continue
                 if tu["name"] in svc_names:
                     def _save(name, data, _t=task_id, _a=agent["id"]):
                         t_ = db.task(_t)

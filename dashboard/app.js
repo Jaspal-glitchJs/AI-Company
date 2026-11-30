@@ -599,8 +599,16 @@ async function clientPage(id) {
 
 async function toolsPage() {
   await refreshBanner();
-  const svcs = await api("/api/services");
+  const [svcs, md] = await Promise.all([api("/api/services"), api("/api/media")]);
+  const ok = (b, yes, no) => b ? `✅ ${yes}` : `⚠️ ${no}`;
   view.innerHTML = `<h2>Free tools</h2>
+  <div class="panel" style="margin-bottom:16px"><h3>🎬 On this PC (video, voice, captions, scanned documents)</h3>
+    <ul class="tight">
+      <li>${ok(md.ffmpeg, "FFmpeg: video making & editing (marketing, sales, executives)", "FFmpeg not found")}</li>
+      <li>${ok(md.voice, "Piper voice: free English voiceovers", "Voice not installed")}</li>
+      <li>${ok(md.captions, "Captions: speech-to-text via your free Groq key", "Captions need a Groq key (Models page)")}</li>
+      <li>${ok(md.tesseract, "Tesseract: reads scanned PDFs and receipt photos (finance teams)", "Tesseract not installed yet")}</li>
+    </ul></div>
   <p class="muted">Free online services your agents can use. Sign up (free), paste the key, click Save. It tests itself. Keys stay on this PC and only the last 4 characters are shown.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">
   ${svcs.map((s) => `<div class="panel">

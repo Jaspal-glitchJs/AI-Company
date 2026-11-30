@@ -8,3 +8,4 @@ pg8000>=1.31
 python-multipart>=0.0.9
 pypdf>=5
 openpyxl>=3.1
+piper-tts>=1.8

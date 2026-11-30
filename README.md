@@ -75,6 +75,14 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 | US SEC EDGAR | US public-company filings and financial facts | free, needs a contact email | same as above |
 | Cloudflare Workers AI | image generation (FLUX) | ~100+ images/day | marketing, sales, execs |
 
+**On this PC (free):**
+- **FFmpeg:** make videos from images + voiceover + captions (Reels/TikTok/YouTube/LinkedIn formats); trim, resize, add subtitles, music or voice.
+- **Piper:** natural English voiceovers.
+- **Captions:** speech-to-text through your free Groq key (Whisper). Local whisper.cpp is blocked by this PC's security policy.
+- **Tesseract:** OCR for scanned statements and receipt photos.
+
+Install them with `winget install Gyan.FFmpeg` and `winget install UB-Mannheim.TesseractOCR`. Put the Piper voice in `tools/voices/` (`en_US-lessac-medium.onnx` + `.json` from huggingface.co/rhasspy/piper-voices).
+
 Sign up, paste the key on the **Tools** page and click **Save**. The app tests the key straight away. Generated images are saved as files on the task.
 
 ## Clients & files (bank statements → Excel)
