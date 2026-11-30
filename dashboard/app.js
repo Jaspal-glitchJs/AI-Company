@@ -12,7 +12,7 @@ const ago = (iso) => {
   return new Date(iso).toLocaleDateString();
 };
 const STATUS_LABEL = {
-  working: "Working", needs_you: "Needs you", review: "Review", waiting: "Waiting on team", queued: "Queued", idle: "Idle", disabled: "Disabled",
+  working: "Working", with_ceo: "With the CEO", needs_you: "Needs you", review: "Review", waiting: "Waiting on team", queued: "Queued", idle: "Idle", disabled: "Disabled",
   running: "Running", waiting_human: "Question for you", waiting_approval: "Approval needed", needs_review: "Needs review", waiting_delegate: "Waiting on team",
   done: "Done", failed: "Failed", cancelled: "Cancelled",
 };
@@ -78,7 +78,7 @@ async function overview() {
   await loadClients();
   const [s, events, review, questions] = await Promise.all([
     refreshBanner(), api("/api/events?limit=40"),
-    api("/api/tasks?status=needs_review&limit=20"), api("/api/tasks?status=waiting_human,waiting_approval&limit=20"),
+    api("/api/tasks?status=needs_review&limit=20&for_owner=1"), api("/api/tasks?status=waiting_human,waiting_approval&limit=20&for_owner=1"),
   ]);
   const ac = s.agent_counts, tc = s.task_counts;
   const pct = s.daily_budget ? Math.min(100, (s.spent_today / s.daily_budget) * 100) : 0;
@@ -98,7 +98,7 @@ async function overview() {
   <h2>Overview</h2>
   <div class="grid kpis">
     ${kpi(ac.working || 0, "Agents working", "working")}
-    ${kpi((ac.waiting || 0) + (ac.queued || 0), "Waiting / queued", "waiting")}
+    ${kpi((ac.waiting || 0) + (ac.queued || 0) + (ac.with_ceo || 0), "In meetings / queued", "waiting")}
     ${kpi((ac.needs_you || 0) + (ac.review || 0), "Need your attention", "needs_you")}
     ${kpi(ac.idle || 0, "Idle", "idle")}
     ${kpi(s.done_today, "Tasks done today", "done")}
@@ -108,8 +108,8 @@ async function overview() {
   <div class="grid two">
     <div class="panel">
       <h3>Your inbox (${inbox.length})</h3>
-      ${inbox.length ? `<table>${inbox.map((t) => `<tr class="click" data-task="${t.id}"><td>${pill(t.status)}</td><td><b>${esc(t.title)}</b><div class="muted">${esc(t.agent_title)}</div></td><td class="muted">${ago(t.updated_at)}</td></tr>`).join("")}</table>`
-        : `<p class="muted">Nothing needs you right now. Assign a task with “+ New task”, or open an agent from the Team page.</p>`}
+      ${inbox.length ? `<table>${inbox.map((t) => `<tr class="click" data-task="${t.id}"><td>${pill(t.status)}</td><td><b>${esc(t.title)}</b><div class="muted">${esc(t.agent_title)}</div>${t.ceo_note ? `<div class="ceo-note">👔 CEO: ${esc(t.ceo_note.slice(0, 160))}</div>` : ""}</td><td class="muted">${ago(t.updated_at)}</td></tr>`).join("")}</table>`
+        : `<p class="muted">Nothing needs you right now. The CEO handles the team's reviews and questions and only sends you what needs you.</p>`}
       <h3 style="margin-top:18px">Tasks by status</h3>
       <div class="row">${["queued", "running", "waiting_delegate", "waiting_approval", "waiting_human", "needs_review", "done", "failed"].map((k) => `<a href="#/tasks">${pill(k)} <b>${tc[k] || 0}</b></a>`).join(" ")}</div>
       <p class="muted" style="margin-top:14px">Autopilot (recurring duties): <b>${s.autopilot ? "ON" : "OFF"}</b> · Total spend: ${money(s.total_spend)} · Running now: ${s.running}</p>
@@ -247,6 +247,11 @@ async function taskPage(id) {
   if (t.status === "waiting_approval") {
     pendingAction = (await api(`/api/actions?task_id=${t.id}&status=pending`))[0] || null;
   }
+  const withCeo = t.handler === "ceo" && ["needs_review", "waiting_human", "waiting_approval"].includes(t.status);
+  const ceoBox = withCeo
+    ? `<div class="panel ceo-box"><h3>👔 The CEO is deciding this</h3><p class="muted">You don't need to do anything. If the CEO needs you, it will show up in your inbox. You can still decide yourself below.</p></div>`
+    : t.ceo_note && ["needs_review", "waiting_human", "waiting_approval"].includes(t.status)
+      ? `<div class="panel ceo-box"><h3>👔 The CEO needs you</h3><p>${esc(t.ceo_note)}</p></div>` : "";
   if (pendingAction) {
     const args = pendingAction.arguments || {};
     const fields = Object.entries(args).filter(([, v]) => typeof v === "string");
@@ -294,7 +299,7 @@ async function taskPage(id) {
   <div class="row" style="justify-content:space-between"><h2>#${t.id} ${esc(t.title)}</h2>${pill(t.status)}</div>
   <div class="grid two">
     <div class="grid" style="align-content:start">
-      ${actions}
+      ${ceoBox}${actions}
       ${t.deliverable && !((isBrief || t.kind === "knowledge_update") && t.status === "needs_review") ? `<div class="panel"><h3>${isBrief ? "Approved plan" : "Deliverable"}</h3>${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}<div class="deliverable">${esc(t.deliverable)}</div></div>` : ""}
       ${t.error ? `<div class="panel"><h3>Error</h3><p>${esc(t.error)}</p><button class="btn" id="retry">Retry</button></div>` : ""}
       <div class="panel"><h3>📎 Files (${t.files.length})</h3>${fileList(t.files)}
@@ -649,6 +654,7 @@ async function settingsPage() {
     </div>
     <form id="sf">
       <label class="block"><input type="checkbox" name="autopilot" ${s.autopilot ? "checked" : ""}> Autopilot: agents run their recurring duties (weekly plans, briefings, reviews)</label>
+      <label class="block"><input type="checkbox" name="ceo_handles" ${s.ceo_handles ? "checked" : ""}> <b>The CEO handles reviews, questions and app approvals.</b> You only get what the CEO can't decide. Payments and deletions always come to you.</label>
       <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
       <p class="muted">Model choice (Claude Economy / Balanced / any provider) is on the <a href="#/models">Models</a> page.</p>
       <label class="block"><input type="checkbox" name="web_search" ${s.web_search ? "checked" : ""}> Let agents search the web to check current laws, rates and deadlines (about $0.01 per search)</label>
@@ -664,7 +670,7 @@ async function settingsPage() {
     await api("/api/settings", { method: "PUT", body: JSON.stringify({
       autopilot: f.autopilot.checked, paused: f.paused.checked, concurrency: +f.concurrency.value,
       daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
-      web_search: f.web_search.checked }) });
+      web_search: f.web_search.checked, ceo_handles: f.ceo_handles.checked }) });
     toast("Settings saved"); render();
 api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
   };

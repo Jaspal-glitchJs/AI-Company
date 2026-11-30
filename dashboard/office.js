@@ -54,6 +54,7 @@ const ROOM_ORDER = Object.keys(ROOM_META);
 const STATE = {
   working: { prop: "⌨️", text: "Working on" },
   waiting: { prop: "👥", text: "In a meeting with the team about" },
+  with_ceo: { prop: "👔", text: "Waiting for the CEO's decision on" },
   queued: { prop: "⏳", text: "Up next" },
   needs_you: { prop: "✋", text: "Needs you" },
   review: { prop: "📄", text: "Sent you for review" },
@@ -74,7 +75,10 @@ function deskHtml(a) {
 }
 
 let officeTicker = [];
+function officeView() { try { return localStorage.getItem("office_view") || "3d"; } catch { return "3d"; } }
+function setOfficeView(v) { try { localStorage.setItem("office_view", v); } catch {} if (v === "3d") window.O3_FAILED = false; render(); }
 async function officePage() {
+  if (officeView() === "3d" && window.THREE && !window.O3_FAILED && typeof office3dPage === "function") return office3dPage();
   const [s, agents, events] = await Promise.all([refreshBanner(), api("/api/agents"), api("/api/events?limit=25")]);
   AGENTS = agents;
   const byDept = {};
@@ -99,7 +103,7 @@ async function officePage() {
   };
   view.innerHTML = `
   <div class="office-top">
-    <div><h2>${greeting} 👋</h2><p class="muted">${now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · ${agents.length} people in the office</p></div>
+    <div><h2>${greeting} 👋</h2><p class="muted">${now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · ${agents.length} people in the office · ${window.THREE ? `<a href="#" onclick="setOfficeView('3d');return false">🧊 3D office</a>` : ""}</p></div>
     <div class="office-kpis">
       <div><b>${count("working")}</b><span>⌨️ working</span></div>
       <div><b>${count("waiting") + count("queued")}</b><span>👥 in meetings / queued</span></div>
@@ -122,5 +126,6 @@ function ownerDesk() {
 function tickerVerb(kind) {
   return { started: "started:", done: "finished:", delegated: "delegated:", review: "→ review:", approval: "→ approval:",
     question: "asks:", failed: "hit a problem:", app: "used", search: "researched:", approved: "→", rejected: "→",
-    created: "got a new task:", resumed: "resumed:", waiting: "", thought: "is thinking:" }[kind] || kind + ":";
+    created: "got a new task:", resumed: "resumed:", waiting: "", thought: "is thinking:",
+    with_ceo: "→ CEO:", escalated: "→ you:", answered: "got an answer:", declined: "→" }[kind] || kind + ":";
 }

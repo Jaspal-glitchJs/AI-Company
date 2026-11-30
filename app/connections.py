@@ -59,8 +59,7 @@ def default_rule(tool: dict) -> str:
     return "approval"               # unsure -> ask the owner
 
 
-def inner_slug_rule(arguments: dict) -> str:
-    """For multi-execute meta-tools: 'allowed' only if every inner tool slug is clearly read-only."""
+def inner_slugs(arguments: dict) -> list[str]:
     items = arguments.get("tools") or arguments.get("actions") or []
     slugs = []
     for it in items if isinstance(items, list) else []:
@@ -69,6 +68,20 @@ def inner_slug_rule(arguments: dict) -> str:
     for key in ("tool_slug", "action", "action_name"):
         if arguments.get(key):
             slugs.append(str(arguments[key]))
+    return slugs
+
+
+OWNER_ONLY = re.compile(r"PAY|TRANSFER|REFUND|DELETE|REMOVE|TRASH|PAYROLL|CHARGE|WITHDRAW|VOID|PURCHASE")
+
+
+def owner_only(tool: str, arguments: dict) -> bool:
+    """Money movement and deletions are never decided by an agent, not even the CEO."""
+    return any(OWNER_ONLY.search(s.upper()) for s in [tool, *inner_slugs(arguments or {})])
+
+
+def inner_slug_rule(arguments: dict) -> str:
+    """For multi-execute meta-tools: 'allowed' only if every inner tool slug is clearly read-only."""
+    slugs = inner_slugs(arguments)
     if not slugs:
         return "approval"
     return "allowed" if all(default_rule({"name": s}) == "allowed" for s in slugs) else "approval"

@@ -173,3 +173,35 @@ dialog input, dialog select, dialog textarea, .panel textarea { width: 100%; mar
 @keyframes marquee { from { transform: translateX(10%); } to { transform: translateX(-100%); } }
 @media (max-width: 600px) { .floor { grid-template-columns: 1fr; padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .desk *, .ticker-track { animation: none !important; } }
+
+.ceo-note { margin-top: 4px; font-size: 12px; color: var(--waiting); }
+.ceo-box { border-color: color-mix(in srgb, var(--waiting) 45%, var(--line)); background: color-mix(in srgb, var(--waiting) 7%, var(--panel)); }
+.s-with_ceo { background: var(--waiting); }
+
+/* 3D office */
+.o3 { display: flex; flex-direction: column; gap: 10px; }
+.o3-stage { position: relative; height: calc(100vh - 250px); min-height: 460px; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+.o3-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.o3-side, .o3-card { position: absolute; top: 12px; background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13px; box-shadow: var(--shadow); }
+.o3-side { right: 12px; width: 270px; max-height: calc(100% - 24px); overflow: auto; }
+.o3-side h3 { font-size: 13px; margin-bottom: 6px; }
+.o3-card { left: 12px; width: 300px; }
+.o3-card p { margin: 8px 0 10px; }
+.o3-who { display: flex; gap: 10px; align-items: center; }
+.o3-who .face { width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.o3-x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 18px; color: var(--muted); cursor: pointer; }
+.o3-meet { padding: 8px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 6px; cursor: pointer; }
+.o3-meet:hover { border-color: var(--waiting); }
+.o3-names { font-size: 12px; margin-top: 2px; }
+.o3-legend { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.o3-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.o3-ctrl { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.o3-ctrl .btn { background: color-mix(in srgb, var(--panel) 92%, transparent); }
+.o3-help { position: absolute; right: 12px; bottom: 12px; font-size: 12px; background: color-mix(in srgb, var(--panel) 85%, transparent);
+  padding: 4px 8px; border-radius: 6px; }
+.o3-tip { position: absolute; pointer-events: none; background: rgba(17, 24, 39, .92); color: #fff; padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; z-index: 2; }
+@media (max-width: 820px) { .o3-side, .o3-help { display: none; } .o3-stage { height: 68vh; } .o3-card { width: calc(100% - 24px); } }
+nav { flex-wrap: wrap; min-width: 0; }

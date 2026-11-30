@@ -33,9 +33,10 @@ class FakeLLM:
                      cost=self.cost)
 
 
-def setup(tmp_path, script, cost=0.01):
+def setup(tmp_path, script, cost=0.01, ceo=False):
     db = DB(tmp_path / "t.db")
     seed(db)
+    db.set_setting("ceo_handles", "true" if ceo else "false")   # most tests exercise the owner's own review path
     llm = FakeLLM(script, cost)
     rt = Runtime(db, llm)
     return db, rt, Worker(db, rt), llm
@@ -619,10 +620,11 @@ def test_default_rules_and_departments():
     assert safe_name("My Hub!", "GMAIL.SEND/EMAIL") == "MyHub__GMAIL_SEND_EMAIL"
 
 
-def setup_with_hub(tmp_path, script):
+def setup_with_hub(tmp_path, script, ceo=False):
     from app.connections import Connections
     db = DB(tmp_path / "t.db")
     seed(db)
+    db.set_setting("ceo_handles", "true" if ceo else "false")
     calls = []
     llm = FakeLLM(script)
     rt = Runtime(db, llm, mcp_transport=mcp_transport(calls))
@@ -1050,3 +1052,98 @@ def test_transcribe_makes_subtitles(tmp_path):
                              save=lambda n, d: saved.update({n: d}) or f"Created {n}"))
     assert "Hello there" in out and seen == ["Bearer gk"]
     assert saved["talk subtitles.srt"].decode().startswith("1\n00:00:00,000 --> 00:00:01,200\nHello there")
+
+
+# ---------------------------------------------------------------- the CEO decides first
+def test_ceo_reviews_and_approves_instead_of_owner(tmp_path):
+    def script(agent, messages):
+        txt = last_text(messages)
+        if agent == 1:
+            assert "Their deliverable" in messages[0]["content"]
+            return [tu("decide", decision="approve", message="Good work")]
+        return [tu("submit_for_review", summary="posts", deliverable="3 posts", reason="public")]
+
+    db, rt, worker, llm = setup(tmp_path, script, ceo=True)
+    tid = db.create_task(15, "Posts", "Write posts")
+    asyncio.run(worker.drain())
+    t = db.task(tid)
+    assert t["status"] == "done" and t["handler"] == "ceo"
+    d = db.one("SELECT * FROM tasks WHERE decides=?", (tid,))
+    assert d["agent_id"] == 1 and d["status"] == "done" and d["source"] == "review"
+    assert "decide" in llm.last_tools and "delegate_task" not in llm.last_tools
+
+
+def test_ceo_answers_question_and_sends_back_then_escalates(tmp_path):
+    def script(agent, messages):
+        txt = last_text(messages)
+        if agent == 1:
+            if "Their question" in messages[0]["content"]:
+                return [tu("decide", decision="answer", message="UK only")]
+            return [tu("decide", decision="send_back", message="Add numbers")]
+        if "CEO's answer" in txt:
+            return [tu("submit_for_review", 1, summary="v", deliverable="Using " + txt.split("answer: ")[1], reason="r")]
+        if "REJECTED" in txt:
+            return [tu("submit_for_review", 2, summary="v", deliverable="again", reason="r")]
+        return [tu("ask_for_info", question="Which country?")]
+
+    db, rt, worker, _ = setup(tmp_path, script, ceo=True)
+    tid = db.create_task(10, "Positioning", "Write positioning")
+    asyncio.run(worker.drain())
+    t = db.task(tid)
+    # answered by the CEO, then sent back twice, then the third send-back goes to the owner instead
+    assert t["status"] == "needs_review" and t["handler"] == "owner" and t["review_rounds"] == 2
+    assert "Sent back 2 times" in t["ceo_note"]
+    rt.approve(tid)
+    assert db.task(tid)["status"] == "done"
+
+
+def test_ceo_escalation_reaches_owner_inbox(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    app = main.create_app(tmp_path / "t.db", llm=FakeLLM(lambda a, m: [tu("decide", decision="escalate",
+                          message="Needs your bank details. I recommend Barclays.")] if a == 1 else
+                          [tu("ask_for_info", question="Bank details?")]), can_run=lambda: True, background=False)
+    db, w = app.state.db, app.state.worker
+    c = TestClient(app)
+    tid = db.create_task(52, "Pay run", "x")
+    held = db.create_task(53, "Other", "y")
+    asyncio.run(w.drain())
+    t = db.task(tid)
+    assert t["status"] == "waiting_human" and t["handler"] == "owner" and "Barclays" in t["ceo_note"]
+    inbox = c.get("/api/tasks?status=waiting_human&for_owner=1").json()
+    assert {x["id"] for x in inbox} == {tid, held}
+
+
+def test_ceo_never_approves_money_movement(tmp_path):
+    def script(agent, messages):
+        if agent == 1:
+            return [tu("decide", decision="approve", message="ok")]
+        return [tu("Composio__QUICKBOOKS_CREATE_PAYMENT", amount=500)]
+
+    db, rt, w, llm, calls, cid = setup_with_hub(tmp_path, script, ceo=True)
+    from app.connections import Connections
+    Connections(db).store_tools(cid, FAKE_TOOLS + [{"name": "QUICKBOOKS_CREATE_PAYMENT", "description": "Pay",
+                                                    "inputSchema": {"type": "object"}}], first_time=True)
+    tid = db.create_task(52, "Pay supplier", "x")       # accounting
+    asyncio.run(w.drain())
+    t = db.task(tid)
+    assert t["status"] == "waiting_approval" and t["handler"] == "owner" and calls == []
+    assert db.one("SELECT COUNT(*) n FROM tasks WHERE decides=?", (tid,))["n"] == 0
+
+
+def test_meetings_group_people_who_are_talking(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    monkeypatch.delenv("OWNER_PASSWORD", raising=False)
+    app = main.create_app(tmp_path / "t.db", llm=FakeLLM(lambda a, m: []), can_run=lambda: True, background=False)
+    db = app.state.db
+    p = db.create_task(1, "Q1 plan", "x")
+    db.update_task(p, status="waiting_delegate")
+    k1 = db.create_task(4, "Marketing", "x", source="delegation", parent_id=p)
+    db.update_task(k1, status="waiting_delegate")
+    db.create_task(15, "Posts", "x", source="delegation", parent_id=k1)
+    db.create_task(2, "COO part", "x", source="delegation", parent_id=p)
+    db.create_task(60, "Alone", "x")
+    m = TestClient(app).get("/api/office").json()["meetings"]
+    assert len(m) == 1 and m[0]["agents"] == [1, 2, 4, 15] and m[0]["topic"] == "Q1 plan"

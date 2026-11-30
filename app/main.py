@@ -23,7 +23,7 @@ from .mcp_client import MCPClient, MCPError
 from .prompts import system_prompt
 from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
 from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, resolve_model, role, seed
-from .runtime import Runtime
+from .runtime import HOLDS, Runtime
 from .worker import Scheduler, Worker
 
 load_dotenv(ROOT / ".env")
@@ -71,6 +71,7 @@ class Settings(BaseModel):
     max_turns_per_task: int | None = Field(default=None, ge=5, le=200)
     cost_mode: str | None = None
     web_search: bool | None = None
+    ceo_handles: bool | None = None
     default_model: str | None = None
 
 
@@ -143,20 +144,23 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     # ------------------------------------------------------------------ helpers
     def agent_status(rows: list[dict]) -> dict[int, dict]:
         """Per agent: status + headline task, derived from its open tasks."""
-        order = ["running", "waiting_approval", "waiting_human", "needs_review", "waiting_delegate", "queued"]
+        order = ["running", "waiting_approval", "waiting_human", "needs_review", "with_ceo", "waiting_delegate",
+                 "queued"]
         label = {"running": "working", "waiting_approval": "needs_you", "waiting_human": "needs_you",
-                 "needs_review": "review",
+                 "needs_review": "review", "with_ceo": "with_ceo",
                  "waiting_delegate": "waiting", "queued": "queued"}
         out: dict[int, dict] = {}
         for t in rows:
+            s = t["status"]
+            if s in HOLDS and t.get("handler") == "ceo":
+                s = "with_ceo"
             cur = out.get(t["agent_id"])
-            if cur is None or order.index(t["status"]) < order.index(cur["_s"]):
-                out[t["agent_id"]] = {"_s": t["status"], "status": label[t["status"]],
-                                      "task_id": t["id"], "task_title": t["title"]}
+            if cur is None or order.index(s) < order.index(cur["_s"]):
+                out[t["agent_id"]] = {"_s": s, "status": label[s], "task_id": t["id"], "task_title": t["title"]}
         return out
 
     def open_tasks() -> list[dict]:
-        return db.q("SELECT id, agent_id, title, status FROM tasks WHERE status IN "
+        return db.q("SELECT id, agent_id, title, status, handler, parent_id, decides FROM tasks WHERE status IN "
                     "('running','waiting_approval','waiting_human','needs_review','waiting_delegate','queued') ORDER BY id")
 
     def task_out(t: dict, full: bool = False) -> dict:
@@ -207,6 +211,43 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                         "task_title": s["task_title"], "done": (stats.get(a["id"]) or {}).get("done") or 0,
                         "cost": round(float((stats.get(a["id"]) or {}).get("cost") or 0), 4)})
         return out
+
+    @app.get("/api/office")
+    def office():
+        """Who is talking to whom right now, so the 3D office can walk them into a meeting room."""
+        rows = open_tasks()
+        by_id = {t["id"]: t for t in rows}
+        parent: dict[int, int] = {}
+        topic: dict[int, tuple[int, str]] = {}
+
+        def find(a: int) -> int:
+            while parent.setdefault(a, a) != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        def link(a: int, b: int, tid: int, title: str) -> None:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+            r = find(a)
+            best = min([x for x in (topic.get(ra), topic.get(rb), (tid, title)) if x])
+            topic[r] = best
+
+        for t in rows:
+            p = by_id.get(t["parent_id"]) if t["parent_id"] else None
+            if p and p["status"] == "waiting_delegate" and p["agent_id"] != t["agent_id"]:
+                link(p["agent_id"], t["agent_id"], p["id"], p["title"])
+            o = by_id.get(t["decides"]) if t["decides"] else None
+            if o and o["agent_id"] != t["agent_id"]:
+                link(t["agent_id"], o["agent_id"], o["id"], "CEO review: " + o["title"])
+        groups: dict[int, list[int]] = {}
+        for a in list(parent):
+            groups.setdefault(find(a), []).append(a)
+        meetings = [{"agents": sorted(g), "topic": (topic.get(r) or (0, ""))[1], "task_id": (topic.get(r) or (0, ""))[0]}
+                    for r, g in groups.items() if len(g) >= 2]
+        meetings.sort(key=lambda m: -len(m["agents"]))
+        return {"meetings": meetings}
 
     @app.get("/api/agents/{agent_id}")
     def agent(agent_id: int):
@@ -276,8 +317,10 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         return task_out(db.task(tid), full=True)
 
     @app.get("/api/tasks")
-    def tasks(status: str | None = None, agent_id: int | None = None, limit: int = 300):
+    def tasks(status: str | None = None, agent_id: int | None = None, limit: int = 300, for_owner: bool = False):
         sql, args = "SELECT * FROM tasks WHERE 1=1", []
+        if for_owner:   # the owner's inbox: only what the CEO escalated (or what is not the CEO's to decide)
+            sql += " AND COALESCE(handler, 'owner') <> 'ceo'"
         if status:
             sql += f" AND status IN ({','.join('?' * len(status.split(',')))})"
             args += status.split(",")
@@ -363,7 +406,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 "max_turns_per_task": int(db.setting("max_turns_per_task")), "api_configured": worker.can_run(),
                 "default_model": db.setting("default_model"),
                 "cost_mode": db.setting("cost_mode"), "web_search": db.setting("web_search") == "true",
-                "models": MODELS}
+                "ceo_handles": db.setting("ceo_handles") != "false", "models": MODELS}
 
     @app.put("/api/settings")
     async def put_settings(body: Settings):
@@ -385,6 +428,8 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             db.set_setting("default_model", body.default_model)
         if body.web_search is not None:
             db.set_setting("web_search", "true" if body.web_search else "false")
+        if body.ceo_handles is not None:
+            db.set_setting("ceo_handles", "true" if body.ceo_handles else "false")
         if body.paused is not None:
             db.set_setting("paused", "true" if body.paused else "false")
         for k in ("concurrency", "daily_budget", "max_turns_per_task"):

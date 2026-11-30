@@ -33,9 +33,16 @@ The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres co
 
 - **Assign work:** click **+ New task**, or open an agent on the **Team** page and use "Assign a task". Give clear instructions: context, audience, format, deadline.
 - **Delegation:** managers can hand sub-tasks to anyone below them in the org chart. For example, the CEO asks the CMO, and the CMO asks the Content Marketing Manager. The manager pauses until every delegate has reported back, then combines the results. The **Delegation tree** on a task page shows the whole chain.
-- **Your inbox:** the Overview page lists
-  - **Needs review:** client-facing, financial, filing, legal or public deliverables. You **Approve** them or **Send back with feedback**, and the agent revises.
-  - **Question for you:** an agent can't continue without a fact from you.
+- **The CEO decides first:** when an agent sends work for review, asks a question or wants to use one of your apps (send an email, post), the **CEO** handles it. The CEO approves, sends it back with feedback, or answers. You only see what the CEO **escalates**: things that need your facts or your decision, a legal commitment, a filing, or work sent back twice already. **Payments, refunds, transfers and deletions always come to you**, whatever the CEO thinks. Switch this off in **Settings** to review everything yourself.
+- **Your inbox:** the Overview page lists only what needs you, with the CEO's note and recommendation.
+  - **Needs review:** work the CEO escalated. You **Approve** it or **Send back with feedback**, and the agent revises.
+  - **Question for you:** a fact only you know.
+- **The 3D office (home page):** every agent is a little person in a 3D office. Drag to turn, scroll to zoom, click a person to see what they're doing, follow them, or give them a task.
+  - **Working:** at their desk, typing, with a blue screen.
+  - **Talking together:** everyone in the conversation (2 people or 20) walks into a meeting room. Meetings with the CEO use the Boardroom.
+  - **Needs you:** standing by the desk, waving ✋, with a red screen.
+  - **Free time:** ping-pong, arcade or table football in the game lounge, reading in the library, coffee in the café, or learning at the desk (green screen). This is only animation and costs nothing. Real learning happens in the daily knowledge checks.
+  - "Floor plan view" switches back to the flat view.
 - **Autopilot:** in **Settings**, switch on recurring duties (`company/duties.json`). Examples: the CEO's Monday business briefing, the CRO's weekly pipeline review, the Bookkeeper's daily checklist, and a weekly KPI plan for every other role. Autopilot is **off** by default.
 - **Cost mode (Settings):**
   - **Economy (default):** Haiku 5.5 for everyone, with Sonnet 5.5 for the CEO and your assistant. My rough estimate is under a cent for a typical task.
@@ -185,7 +192,7 @@ git clone --depth 1 https://github.com/<owner>/<repo>.git .vendor/<owner>_<repo>
 - **Login:** when `OWNER_PASSWORD` is set (always set it online), every page and API call requires signing in. Sessions last 14 days, and 5 wrong passwords lock sign-in for 5 minutes.
 
 - Agents **cannot** send email, post publicly, file returns, move money or touch client systems. Everything they produce is a draft inside this app.
-- Client-facing, financial, filing, legal and public output must go through **submit_for_review**, so a human always approves it. This follows the blueprint's rule.
+- Client-facing, financial, filing, legal and public output must go through **submit_for_review**. The CEO reviews it on your behalf (or you do, if you switch that off), and anything legally binding, filed with an authority or involving money goes to you.
 - Agents can only delegate within their own reporting line, with at most 8 delegations per task.
 - Your API key lives only in `.env`, which is git-ignored.
 - Laws and thresholds change. Agents are told to flag anything that needs confirming by a locally licensed professional.
