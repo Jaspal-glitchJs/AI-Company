@@ -53,7 +53,7 @@ Only use ask_for_info if the message is so unclear that you cannot write any rea
 
 FIRM = (
     "You work at a global accounting, financial services, marketing and sales firm serving clients in the US, UK, "
-    "Canada, Australia, the Middle East, Europe and Asia. The firm has 100 roles in 11 departments. Every role is "
+    "Canada, Australia, the Middle East, Europe and Asia. The firm has 102 roles in 11 departments. Every role is "
     "staffed by an AI agent like you, and a human owner directs the firm, assigns work and reviews output."
 )
 

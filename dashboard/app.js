@@ -469,7 +469,7 @@ async function appsPage() {
     ${[["allowed", "Allowed (runs directly)"], ["approval", "Needs my approval"], ["blocked", "Blocked"]].map(([v, l]) => `<option value="${v}" ${t.rule === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const signin = new URLSearchParams(location.hash.split("?")[1] || "").get("signin");
   view.innerHTML = `<h2>Connected apps</h2>
-  ${signin ? `<p class="${signin === "ok" ? "" : "error"}">${signin === "ok" ? "✅ Signed in. Agents in the accounting teams can now read the books; changes wait for approval." : "❌ Sign-in " + esc(signin)}</p>` : ""}
+  ${signin ? `<p class="${signin === "ok" ? "" : "error"}">${signin === "ok" ? "✅ Signed in. Agents can now use it; changes and uploads wait for approval." : "❌ Sign-in " + esc(signin)}</p>` : ""}
   <div class="panel" style="margin-bottom:16px">
     <h3>QuickBooks Online &amp; Xero (direct, free)</h3>
     <ol class="tight">
@@ -486,6 +486,22 @@ async function appsPage() {
       <div></div><div class="row end"><button class="btn primary">Add</button></div>
     </form>
     <p id="accMsg"></p>
+  </div>
+  <div class="panel" style="margin-bottom:16px">
+    <h3>YouTube (direct, free)</h3>
+    <ol class="tight">
+      <li>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, create a project and enable <b>YouTube Data API v3</b>.</li>
+      <li>Under <b>OAuth consent screen</b> pick "External" and add your own Google account as a test user.</li>
+      <li>Under <b>Credentials</b> create an <b>OAuth client ID</b> (type "Web application") with this <b>Authorized redirect URI</b>: <code>${esc(location.origin)}/api/oauth/callback</code></li>
+      <li>Paste the Client ID and Client Secret below, click <b>Add</b>, then <b>Sign in</b> with the Google account that owns your channel.</li>
+    </ol>
+    <p class="muted">Reading your channel runs directly. Uploads wait for approval unless you set UPLOAD_VIDEO to "Allowed". Google keeps API uploads <b>private</b> until your project passes its free audit (request it in Google Cloud once you are happy), and allows about 6 uploads a day. Turn on the daily video in <a href="#/settings">Settings</a>.</p>
+    <form id="addYt" class="grid" style="grid-template-columns:1fr 1fr;gap:8px;max-width:820px">
+      <label>Client ID<input name="client_id" data-keep autocomplete="off" required style="width:100%"></label>
+      <label>Client Secret<input name="client_secret" data-keep type="password" autocomplete="off" required style="width:100%"></label>
+      <div></div><div class="row end"><button class="btn primary">Add</button></div>
+    </form>
+    <p id="ytMsg"></p>
   </div>
   <div class="panel" style="margin-bottom:16px">
     <h3>How to connect your apps (Composio, free plan)</h3>
@@ -534,6 +550,14 @@ async function appsPage() {
       await post("/api/connections/accounting", { kind: f.get("kind"), environment: f.get("environment"), client_id: f.get("client_id"), client_secret: f.get("client_secret") });
       await appsPage(); toast("Added. Now click Sign in on it.");
     } catch (err) { $("#accMsg").textContent = "❌ " + err.message; }
+  };
+  $("#addYt").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await post("/api/connections/accounting", { kind: "youtube", client_id: f.get("client_id"), client_secret: f.get("client_secret") });
+      await appsPage(); toast("Added. Now click Sign in on it.");
+    } catch (err) { $("#ytMsg").textContent = "❌ " + err.message; }
   };
   const put = (u, b) => api(u, { method: "PUT", body: JSON.stringify(b) });
   view.querySelectorAll("[data-rule]").forEach((sel) => sel.onchange = async () => {
@@ -699,10 +723,20 @@ async function settingsPage() {
       <div class="block" style="margin-left:24px">
         <label class="block"><input type="checkbox" name="daily_work" ${s.daily_work ? "checked" : ""}> <b>Every agent starts a daily work session</b> at
           <input type="time" name="daily_start" value="${esc(s.daily_start)}" style="width:110px"></label>
+        <label class="block">Then again every <select name="session_hours">${[24, 12, 8, 6, 4, 3, 2].map((h) => `<option value="${h}" ${s.session_hours === h ? "selected" : ""}>${h === 24 ? "24 hours (once a day)" : h + " hours (" + 24 / h + " times a day)"}</option>`).join("")}</select></label>
         <label class="block">Time zone <input name="timezone" placeholder="blank = this computer's clock" value="${esc(s.timezone)}" style="width:220px"> <span class="muted">e.g. Asia/Kolkata</span></label>
         <label class="block">Company goal (every agent works toward it each day)<br>
           <textarea name="company_goal" rows="2" style="width:100%">${esc(s.company_goal)}</textarea></label>
+        <label class="block"><input type="checkbox" name="youtube_daily" ${s.youtube_daily ? "checked" : ""}> <b>Daily YouTube video:</b> the Video Producer makes an AI animated video and uploads it at
+          <input type="time" name="youtube_time" value="${esc(s.youtube_time)}" style="width:110px"> <span class="muted">(needs YouTube signed in on the <a href="#/apps">Apps</a> page)</span></label>
+        <div class="block" style="margin-left:24px">
+          <label>Type <select name="youtube_format"><option value="vertical" ${s.youtube_format === "vertical" ? "selected" : ""}>Shorts (vertical, under 1 min)</option><option value="landscape" ${s.youtube_format === "landscape" ? "selected" : ""}>Normal video (landscape, 1-2 min)</option></select></label>
+          <label>Post as <select name="youtube_privacy">${["private", "unlisted", "public"].map((p) => `<option value="${p}" ${s.youtube_privacy === p ? "selected" : ""}>${p}</option>`).join("")}</select></label>
+          <label class="block">Channel topic <input name="youtube_topic" maxlength="500" placeholder="blank = the company goal" value="${esc(s.youtube_topic)}" style="width:100%"></label>
+          <p class="muted">Each upload waits for approval (the CEO's, or yours) unless you set YouTube UPLOAD_VIDEO to "Allowed" on the Apps page.</p>
+        </div>
       </div>
+      <label class="block"><input type="checkbox" name="leaders_free" ${s.leaders_free ? "checked" : ""}> <b>$0 mode:</b> in Mix mode the CEO and your assistant also use the free team model (weaker decisions, no Claude cost). Client work still uses Claude.</label>
       <label class="block"><input type="checkbox" name="ceo_handles" ${s.ceo_handles ? "checked" : ""}> <b>The CEO handles reviews, questions and app approvals.</b> You only get what the CEO can't decide. Payments and deletions always come to you.</label>
       <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
       <p class="muted">Model choice (Claude Economy / Balanced / any provider) is on the <a href="#/models">Models</a> page.</p>
@@ -721,7 +755,9 @@ async function settingsPage() {
       daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
       web_search: f.web_search.checked, ceo_handles: f.ceo_handles.checked,
       daily_work: f.daily_work.checked, daily_start: f.daily_start.value, timezone: f.timezone.value,
-      company_goal: f.company_goal.value }) });
+      company_goal: f.company_goal.value, leaders_free: f.leaders_free.checked,
+      session_hours: +f.session_hours.value, youtube_daily: f.youtube_daily.checked, youtube_time: f.youtube_time.value,
+      youtube_format: f.youtube_format.value, youtube_privacy: f.youtube_privacy.value, youtube_topic: f.youtube_topic.value }) });
     toast("Settings saved"); render();
 api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
   };

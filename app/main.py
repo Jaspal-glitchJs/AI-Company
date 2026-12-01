@@ -20,6 +20,7 @@ from .db import DB, ROOT, today
 from .connections import ALL_DEPTS, RULES, mask_headers
 from .llm import ProviderError, Router
 from .mcp_client import MCPClient, MCPError
+from .youtube import YOUTUBE_DEPTS
 from .accounting import ACCOUNTING_DEPTS, KINDS as ACC_KINDS, AccountingError, kind_of, tools_for as acc_tools
 from .prompts import system_prompt
 from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
@@ -89,6 +90,13 @@ class Settings(BaseModel):
     daily_start: str | None = None
     timezone: str | None = None
     company_goal: str | None = Field(default=None, max_length=2000)
+    leaders_free: bool | None = None
+    session_hours: int | None = Field(default=None, ge=1, le=24)
+    youtube_daily: bool | None = None
+    youtube_time: str | None = None
+    youtube_format: str | None = None
+    youtube_privacy: str | None = None
+    youtube_topic: str | None = Field(default=None, max_length=500)
 
 
 class ConnIn(BaseModel):
@@ -133,6 +141,7 @@ def build(db_path=None, llm=None, can_run=None, db_url=None):
         logging.getLogger("company").info("Imported approved knowledge updates from %s", UPDATES_FILE)
     seed(db)
     runtime = Runtime(db, llm or Router(db))
+    runtime.ensure_company_connection()
     worker = Worker(db, runtime, can_run or (lambda: any_provider_ready(db)))
     return db, runtime, worker, Scheduler(db)
 
@@ -441,7 +450,13 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 "ceo_handles": db.setting("ceo_handles") != "false",
                 "team_model": db.setting("team_model") or "", "examples": examples.count(db), "models": MODELS,
                 "daily_work": db.setting("daily_work") != "false", "daily_start": db.setting("daily_start") or "10:00",
-                "timezone": db.setting("timezone") or "", "company_goal": db.setting("company_goal") or ""}
+                "timezone": db.setting("timezone") or "", "company_goal": db.setting("company_goal") or "",
+                "leaders_free": db.setting("leaders_free") == "true",
+                "session_hours": int(db.setting("session_hours") or 24),
+                "youtube_daily": db.setting("youtube_daily") == "true", "youtube_time": db.setting("youtube_time") or "09:00",
+                "youtube_format": db.setting("youtube_format") or "vertical",
+                "youtube_privacy": db.setting("youtube_privacy") or "private",
+                "youtube_topic": db.setting("youtube_topic") or ""}
 
     @app.put("/api/settings")
     async def put_settings(body: Settings):
@@ -487,6 +502,27 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 except Exception:
                     raise HTTPException(400, f"Unknown time zone '{tz}'. Use a name like Asia/Kolkata or Europe/London.")
             db.set_setting("timezone", tz)
+        if body.leaders_free is not None:
+            db.set_setting("leaders_free", "true" if body.leaders_free else "false")
+        if body.session_hours is not None:
+            db.set_setting("session_hours", str(body.session_hours))
+        if body.youtube_daily is not None:
+            db.set_setting("youtube_daily", "true" if body.youtube_daily else "false")
+        if body.youtube_time is not None:
+            import re as _re
+            if not _re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", body.youtube_time.strip()):
+                raise HTTPException(400, "YouTube time must look like 09:00 (24-hour clock)")
+            db.set_setting("youtube_time", body.youtube_time.strip())
+        if body.youtube_format is not None:
+            if body.youtube_format not in ("vertical", "landscape"):
+                raise HTTPException(400, "YouTube format must be vertical or landscape")
+            db.set_setting("youtube_format", body.youtube_format)
+        if body.youtube_privacy is not None:
+            if body.youtube_privacy not in ("private", "unlisted", "public"):
+                raise HTTPException(400, "YouTube privacy must be private, unlisted or public")
+            db.set_setting("youtube_privacy", body.youtube_privacy)
+        if body.youtube_topic is not None:
+            db.set_setting("youtube_topic", body.youtube_topic.strip())
         if body.company_goal is not None:
             db.set_setting("company_goal", body.company_goal.strip())
         if body.paused is not None:
@@ -760,7 +796,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
     @app.post("/api/connections/accounting")
     def add_accounting(body: AccountingIn, request: Request):
         if body.kind not in ACC_KINDS:
-            raise HTTPException(400, "kind must be quickbooks or xero")
+            raise HTTPException(400, "kind must be quickbooks, xero or youtube")
         if not body.client_id.strip() or not body.client_secret.strip():
             raise HTTPException(400, "Paste the Client ID and Client Secret from your developer app")
         env = "production" if body.environment == "production" else "sandbox"
@@ -771,15 +807,15 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         name = (body.name or ACC_KINDS[body.kind]["name"]).strip()
         cid = conns.create(name, url, headers)
         conns.store_tools(cid, acc_tools(body.kind), first_time=True)
-        conns.update(cid, departments=list(ACCOUNTING_DEPTS))
-        db.event(None, None, "system", f"Accounting connection added: {name} (sign-in needed)")
+        conns.update(cid, departments=list(YOUTUBE_DEPTS if body.kind == "youtube" else ACCOUNTING_DEPTS))
+        db.event(None, None, "system", f"App connection added: {name} (sign-in needed)")
         return {"connection": conn_out(conns.get(cid)), "redirect_uri": redirect_uri(request)}
 
     @app.get("/api/connections/{cid}/signin")
     def accounting_signin(cid: int, request: Request):
         c = _conn(cid)
         if not kind_of(c["url"]):
-            raise HTTPException(400, "Only QuickBooks and Xero connections sign in here")
+            raise HTTPException(400, "Only QuickBooks, Xero and YouTube connections sign in here")
         return RedirectResponse(runtime.accounting.auth_link(c, redirect_uri(request)))
 
     @app.get("/api/oauth/callback")
@@ -793,7 +829,7 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             org = await runtime.accounting.finish_connect(cid, code, redirect_uri(request), realmId)
         except AccountingError as e:
             return RedirectResponse("/#/apps?signin=" + quote(f"failed: {e}"))
-        db.event(None, None, "system", f"Accounting connection signed in: {conns.get(cid)['name']} ({org})")
+        db.event(None, None, "system", f"App connection signed in: {conns.get(cid)['name']} ({org})")
         return RedirectResponse("/#/apps?signin=ok")
 
     @app.put("/api/connections/{cid}/tools/{tool}")

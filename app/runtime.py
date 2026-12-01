@@ -15,7 +15,8 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections, owner_only
-from .accounting import Accounting, kind_of
+from .accounting import ACCOUNTING_KINDS, Accounting, kind_of
+from .selfimprove import COMPANY_URL, SCOUT_DEPTS, TOOLS as COMPANY_TOOLS, CompanyTools
 from .examples import examples_text
 from .media import Media
 from .services import Services, TOOL_DEFS as SERVICE_TOOLS
@@ -233,13 +234,23 @@ class Runtime:
         self.files = FileStore(db, files_dir)
         self.services = Services(db, mcp_transport)
         self.media = Media(db, self.files, self.services, mcp_transport)
-        self.accounting = Accounting(self.conns, mcp_transport)
+        self.accounting = Accounting(self.conns, mcp_transport, files=self.files)
         self._images_ok = False
 
     def external_tools(self, agent: dict) -> dict[str, dict]:
         if agent["id"] == ASSISTANT_ID:
             return {}
         return {t["name"]: t for t in self.conns.tools_for_department(agent["department"])}
+
+    def ensure_company_connection(self) -> None:
+        """The Free AI Scouts' settings tools, as a built-in app connection (approvals go to the CEO)."""
+        for c in self.conns.all():
+            if c["url"] == COMPANY_URL:
+                self.conns.store_tools(c["id"], COMPANY_TOOLS, first_time=False)   # pick up new tools
+                return
+        cid = self.conns.create("Company settings", COMPANY_URL, {})
+        self.conns.store_tools(cid, COMPANY_TOOLS, first_time=True)
+        self.conns.update(cid, departments=list(SCOUT_DEPTS))
 
     def touches_client_data(self, task_id: int) -> bool:
         """True when the task (or a manager task above it) is for a client, or uses files the owner uploaded,
@@ -252,15 +263,18 @@ class Runtime:
         if any(f.get("source") == "owner" for f in self.files.for_task(task_id)):
             return True
         agent = self.db.agent(self.db.task(task_id)["agent_id"])
-        return any(c["url"].startswith("builtin://") for c in self.conns.all()
+        return any(kind_of(c["url"]) in ACCOUNTING_KINDS for c in self.conns.all()
                    if c["enabled"] and agent["department"] in c["departments"])
 
-    async def call_external(self, conn_id: int, tool: str, arguments: dict) -> tuple[str, bool]:
+    async def call_external(self, conn_id: int, tool: str, arguments: dict,
+                            task_id: int | None = None) -> tuple[str, bool]:
         conn = self.conns.get(conn_id)
         if not conn:
             return "Error: this app connection was removed.", True
         if kind_of(conn["url"]):
-            return await self.accounting.call(conn, tool, arguments)
+            return await self.accounting.call(conn, tool, arguments, task_id)
+        if conn["url"] == COMPANY_URL:
+            return await CompanyTools(self.db, self.llm).call(tool, arguments)
         try:
             async with MCPClient(conn["url"], conn["headers"], transport=self.mcp_transport) as c:
                 return await c.call_tool(tool, arguments)
@@ -409,7 +423,7 @@ class Runtime:
                     args = tu.get("input") or {}
                     rule = self.conns.rule_for(t["_conn"], t["_tool"], args)
                     if rule == "allowed":
-                        out, is_err = await self.call_external(t["_conn"], t["_tool"], args)
+                        out, is_err = await self.call_external(t["_conn"], t["_tool"], args, task_id)
                         db.event(task_id, agent["id"], "app", f"{t['description'].split(':')[0]}: {t['_tool']}"
                                  f"{' (error)' if is_err else ''}")
                         results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out,
@@ -836,7 +850,7 @@ class Runtime:
             self._close_decisions(a["task_id"])
         args = edited_args if edited_args is not None else json.loads(a["arguments"])
         self.db.x("UPDATE actions SET status='running', arguments=? WHERE id=?", (json.dumps(args), action_id))
-        out, is_err = await self.call_external(a["connection_id"], a["tool"], args)
+        out, is_err = await self.call_external(a["connection_id"], a["tool"], args, a["task_id"])
         now_ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.db.x("UPDATE actions SET status=?, result=?, decided_at=? WHERE id=?",
                   ("failed" if is_err else "done", out[:8000], now_ts, action_id))

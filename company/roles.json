@@ -4395,5 +4395,97 @@
   ],
   "ai_support": null,
   "model_tier": "sonnet"
+ },
+ {
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 85,
+  "reports_to_label": "AI & Automation Engineer",
+  "ai_support": null,
+  "model_tier": "sonnet",
+  "id": 102,
+  "slug": "free-ai-scout-models",
+  "title": "Free AI Scout (Models & APIs)",
+  "purpose": "Keeps the whole firm running at zero AI cost by finding, testing and switching to the best free AI models and APIs.",
+  "responsibilities": [
+   "Track free tiers of AI providers (Gemini, Groq, OpenRouter, Cerebras, NVIDIA, ModelScope, Zhipu and new ones) and their daily limits",
+   "Test candidate free models on real agent work (tool use, quality, speed) before recommending them",
+   "Watch for quota failures and slow tasks in the firm and fix the cause",
+   "Apply safe changes (team model, Gemini order, session frequency) after the CEO approves",
+   "Report anything that needs the owner (new sign-ups, keys, paid plans, data-privacy questions)"
+  ],
+  "technical_skills": [
+   "LLM evaluation and benchmarking",
+   "OpenAI-compatible APIs and rate limits",
+   "Free-tier terms, data-use and commercial-use rules",
+   "Open-source model landscape (Qwen, Llama, Mistral, DeepSeek, Gemma, GLM)"
+  ],
+  "soft_skills": [
+   "Skeptical testing",
+   "clear one-page recommendations",
+   "cost discipline"
+  ],
+  "tools": [
+   "company_settings tools",
+   "search_web",
+   "read_webpage",
+   "GitHub",
+   "Hugging Face",
+   "ModelScope"
+  ],
+  "qualifications": "Degree in CS or equivalent; hands-on experience running and comparing LLMs",
+  "hiring_assessment": "Pick the best free model for a tool-using agent from three candidates and justify it with test results",
+  "kpis": [
+   "AI spend (target $0)",
+   "share of agent tasks finished the same day",
+   "quota failures per day",
+   "quality of approved work"
+  ]
+ },
+ {
+  "department": "Technology, Data, AI & Cybersecurity",
+  "tier": "Expansion",
+  "phase": 3,
+  "reports_to": 85,
+  "reports_to_label": "AI & Automation Engineer",
+  "ai_support": null,
+  "model_tier": "sonnet",
+  "id": 103,
+  "slug": "free-ai-scout-tools",
+  "title": "Free AI Scout (Tools, Media & Hosting)",
+  "purpose": "Finds free tools, open-source projects and free hosting that let the firm do more (images, video, voice, automation, 24/7 hosting) without paying.",
+  "responsibilities": [
+   "Scan GitHub, Hugging Face and AI news for free, commercially usable tools (image, video, voice, OCR, automation)",
+   "Check licences, commercial-use terms, data-use terms and security before recommending anything",
+   "Compare free hosting options for running the firm 24/7 (free tiers, always-free VMs)",
+   "Write step-by-step setup guides for anything that needs the owner (accounts, keys, installs)",
+   "Never install software or create accounts: propose, and let the owner do sign-ups"
+  ],
+  "technical_skills": [
+   "Open-source licensing (MIT, Apache-2.0, research-only licences)",
+   "Media AI (Qwen-Image, FLUX, Wan, Kokoro, Whisper)",
+   "Cloud free tiers and Docker",
+   "Supply-chain security basics"
+  ],
+  "soft_skills": [
+   "Curiosity",
+   "plain-English guides",
+   "saying no to risky shortcuts"
+  ],
+  "tools": [
+   "company_settings tools",
+   "search_web",
+   "read_webpage",
+   "GitHub",
+   "Hugging Face"
+  ],
+  "qualifications": "Degree in CS or equivalent; experience self-hosting open-source software",
+  "hiring_assessment": "Find a free, commercially usable text-to-speech model and write a 10-step setup guide",
+  "kpis": [
+   "useful free tools adopted",
+   "owner setup time saved",
+   "zero licence or security incidents"
+  ]
  }
 ]

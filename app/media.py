@@ -28,6 +28,9 @@ KOKORO_MODEL = KOKORO_DIR / "kokoro-v1.0.int8.onnx"
 KOKORO_VOICES = KOKORO_DIR / "voices-v1.0.bin"
 KOKORO_VOICE_LIST = {"af_heart": "US woman, warm (default)", "af_bella": "US woman, bright", "am_michael": "US man, calm",
                      "am_fenrir": "US man, deep", "bf_emma": "UK woman", "bm_george": "UK man", "bm_fable": "UK man, young"}
+MOTIONS = ["auto", "zoom_in", "zoom_out", "pan", "still"]
+TRANSITIONS = ["fade", "smoothleft", "circleopen", "dissolve", "slideup", "radial"]
+FADE = 0.6     # seconds of overlap between two scenes
 FORMATS = {"vertical": (1080, 1920), "square": (1080, 1080), "landscape": (1920, 1080)}
 MEDIA_DEPTS = ["Marketing", "Executive Leadership", "Sales & Business Development"]
 TRANSCRIBE_DEPTS = MEDIA_DEPTS + ["Revenue Operations & Client Success", "People, Talent & Learning",
@@ -45,15 +48,20 @@ def _tool(name, description, props):
 
 
 TOOL_DEFS = {
-    "make_video": _tool("make_video", "Make an MP4 video from image files (e.g. from generate_image), with a gentle zoom on "
-                        "each image, optional voiceover/music audio file and optional subtitles (.srt) or caption text. "
-                        "Use file ids from list_files; pass 0 / empty when not used.",
+    "make_video": _tool("make_video", "Make an animated MP4 video from image files (e.g. from generate_image): each image "
+                        "moves (zoom in/out or pan, like a camera) with smooth transitions between scenes, plus optional "
+                        "voiceover/music audio file and optional subtitles (.srt) or caption text. Use file ids from "
+                        "list_files; pass 0 / empty when not used. Use 'vertical' for YouTube Shorts/Reels/TikTok and "
+                        "'landscape' for normal YouTube videos.",
                         {"image_file_ids": {"type": "array", "items": I},
                          "audio_file_id": {**I, "description": "0 for none"},
                          "subtitles_file_id": {**I, "description": ".srt file id, or 0"},
                          "caption": {**S, "description": "Short text burned on screen if no subtitles file, or empty"},
                          "format": {"type": "string", "enum": list(FORMATS)},
                          "seconds_per_image": {"type": "number", "description": "e.g. 4"},
+                         "motion": {"type": "string", "enum": MOTIONS,
+                                    "description": "auto = mix of zooms and pans (best); still = no movement"},
+                         "transitions": {"type": "boolean", "description": "Smooth transitions between images"},
                          "file_name": S}),
     "edit_video": _tool("edit_video", "Edit a video or audio file: 'trim' (start/end seconds), 'resize' (to vertical/square/"
                         "landscape with padding), 'subtitles' (burn an .srt file in), 'add_audio' (replace the sound with an "
@@ -232,25 +240,32 @@ class Media:
         per = max(1.5, min(20.0, float(inp.get("seconds_per_image") or 4)))
         audio_id = int(inp.get("audio_file_id") or 0)
         audio_path = self._copy(self._file(allowed, audio_id), tmp) if audio_id else None
-        if audio_path:   # stretch the slides so the whole voiceover fits
-            per = max(per, _duration(ff, audio_path) / len(ids) + 0.3)
+        fade = FADE if inp.get("transitions", True) and len(ids) > 1 else 0.0
+        if audio_path:   # stretch the slides so the whole voiceover fits (transitions overlap the scenes)
+            per = max(per, (_duration(ff, audio_path) + 0.3 + fade * (len(ids) - 1)) / len(ids))
+        motion = inp.get("motion") if inp.get("motion") in MOTIONS else "auto"
+        frames = int(per * 30)
+        per = frames / 30          # exact clip length, so the transitions line up
         clips = []
         for n, fid in enumerate(ids):
             src = self._copy(self._file(allowed, fid), tmp)
             if src.suffix not in (".png", ".jpg", ".jpeg", ".webp"):
                 raise ValueError(f"File #{fid} is not an image.")
             out = tmp / f"clip{n}.mp4"
-            frames = int(per * 30)
             vf = (f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,crop={w * 2}:{h * 2},"
-                  f"zoompan=z='min(zoom+0.0008,1.12)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h}:fps=30,"
-                  "format=yuv420p")
-            _run([ff, "-y", "-loglevel", "error", "-loop", "1", "-i", str(src), "-vf", vf, "-t", f"{per}",
+                  f"zoompan={motion_expr(motion, n, frames)}:d={frames}:s={w}x{h}:fps=30,format=yuv420p")
+            _run([ff, "-y", "-loglevel", "error", "-i", str(src), "-vf", vf, "-frames:v", str(frames),
                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", str(out)])
             clips.append(out)
         lst = tmp / "list.txt"
         lst.write_text("".join(f"file '{c.as_posix()}'\n" for c in clips))
         joined = tmp / "joined.mp4"
-        _run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+        if fade:
+            _run([ff, "-y", "-loglevel", "error", *sum((["-i", str(c)] for c in clips), []),
+                  "-filter_complex", xfade_chain(len(clips), per, fade), "-map", "[v]",
+                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", str(joined)])
+        else:
+            _run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
         final, args = tmp / "final.mp4", [ff, "-y", "-loglevel", "error", "-i", str(joined)]
         subs_id = int(inp.get("subtitles_file_id") or 0)
         if audio_path:
@@ -361,6 +376,36 @@ class Media:
         text = "\n\n".join(parts)
         return (text[:20000] + ("\n[...truncated]" if len(text) > 20000 else "")) + \
             "\n\n[OCR text: check numbers carefully against the original before relying on them.]"
+
+
+def motion_expr(motion: str, n: int, frames: int) -> str:
+    """zoompan settings for scene n: a slow camera move across the image (frame counter `on`)."""
+    if motion == "auto":
+        motion = ["zoom_in", "pan", "zoom_out", "pan_back"][n % 4]
+    elif motion == "pan" and n % 2:
+        motion = "pan_back"
+    t = f"on/{max(1, frames - 1)}"
+    mid_x, mid_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    if motion == "zoom_in":
+        return f"z='1+0.15*{t}':x='{mid_x}':y='{mid_y}'"
+    if motion == "zoom_out":
+        return f"z='1.15-0.15*{t}':x='{mid_x}':y='{mid_y}'"
+    if motion == "pan":
+        return f"z='1.15':x='(iw-iw/zoom)*{t}':y='{mid_y}'"
+    if motion == "pan_back":
+        return f"z='1.15':x='(iw-iw/zoom)*(1-{t})':y='{mid_y}'"
+    return "z='1':x='0':y='0'"
+
+
+def xfade_chain(count: int, per: float, fade: float) -> str:
+    """filter_complex joining `count` clips of `per` seconds with overlapping transitions, output label [v]."""
+    parts, prev = [], "[0:v]"
+    for k in range(1, count):
+        out = "[v]" if k == count - 1 else f"[x{k}]"
+        parts.append(f"{prev}[{k}:v]xfade=transition={TRANSITIONS[(k - 1) % len(TRANSITIONS)]}:"
+                     f"duration={fade}:offset={k * (per - fade):.3f}{out}")
+        prev = out
+    return ";".join(parts)
 
 
 def _duration(ff: str, path: Path) -> float:

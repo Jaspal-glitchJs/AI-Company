@@ -18,6 +18,8 @@ from urllib.parse import urlencode
 
 import httpx
 
+from . import youtube as yt
+
 KINDS = {
     "quickbooks": {
         "name": "QuickBooks Online",
@@ -39,7 +41,17 @@ KINDS = {
         "api": {"production": "https://api.xero.com/api.xro/2.0"},
         "signup": "https://developer.xero.com/app/manage",
     },
+    "youtube": {
+        "name": "YouTube",
+        "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly",
+        "extra_auth": {"access_type": "offline", "prompt": "consent", "include_granted_scopes": "true"},
+        "api": {"production": "https://www.googleapis.com/youtube/v3"},
+        "signup": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+    },
 }
+ACCOUNTING_KINDS = ("quickbooks", "xero")
 ACCOUNTING_DEPTS = ["Accounting & Bookkeeping Services", "Tax Services", "Financial Services & Advisory",
                     "Corporate Operations & Internal Finance", "Executive Leadership"]
 RESULT_CHARS = 8000
@@ -103,7 +115,7 @@ XERO_TOOLS = [
 
 
 def tools_for(kind: str) -> list[dict]:
-    return QB_TOOLS if kind == "quickbooks" else XERO_TOOLS
+    return {"quickbooks": QB_TOOLS, "youtube": yt.YT_TOOLS}.get(kind, XERO_TOOLS)
 
 
 def kind_of(url: str) -> str | None:
@@ -127,9 +139,10 @@ class AccountingError(Exception):
 class Accounting:
     """OAuth and API calls for the built-in accounting connections. `save_headers(cid, headers)` persists tokens."""
 
-    def __init__(self, conns, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(self, conns, transport: httpx.AsyncBaseTransport | None = None, files=None):
         self.conns = conns
         self.transport = transport
+        self.files = files
         self._states: dict[str, tuple[int, float]] = {}
 
     def _client(self) -> httpx.AsyncClient:
@@ -144,7 +157,7 @@ class Accounting:
         self._states[state] = (conn["id"], time.time() + 900)
         return k["auth_url"] + "?" + urlencode({"response_type": "code", "client_id": h.get("client_id", ""),
                                                 "redirect_uri": redirect_uri, "scope": h.get("scopes") or k["scopes"],
-                                                "state": state})
+                                                "state": state, **k.get("extra_auth", {})})
 
     def conn_for_state(self, state: str) -> int | None:
         v = self._states.pop(state or "", None)
@@ -161,6 +174,15 @@ class Accounting:
             if not realm_id:
                 raise AccountingError("QuickBooks did not say which company was chosen.")
             h["realm_id"] = realm_id
+        elif kind == "youtube":
+            async with self._client() as c:
+                r = await c.get(f"{yt.API}/channels", params={"part": "snippet", "mine": "true"},
+                                headers={"Authorization": f"Bearer {h['access_token']}"})
+            items = r.json().get("items") if r.status_code < 400 else None
+            if not items:
+                raise AccountingError(f"Signed in to Google, but no YouTube channel was found ({r.status_code}). "
+                                      "Create a channel on youtube.com first, or pick the Google account that owns it.")
+            h["tenant_name"] = items[0]["snippet"]["title"]
         else:
             async with self._client() as c:
                 r = await c.get("https://api.xero.com/connections",
@@ -193,13 +215,17 @@ class Accounting:
         return h["access_token"], h
 
     # ---- calls --------------------------------------------------------------
-    async def call(self, conn: dict, tool: str, args: dict) -> tuple[str, bool]:
+    async def call(self, conn: dict, tool: str, args: dict, task_id: int | None = None) -> tuple[str, bool]:
         try:
             kind = kind_of(conn["url"])
             token, h = await self._access(conn)
-            r = await (self._quickbooks(conn, h, token, tool, args) if kind == "quickbooks"
-                       else self._xero(h, token, tool, args))
-        except AccountingError as e:
+            if kind == "youtube":
+                async with self._client() as c:
+                    r = await yt.call(c, token, tool, args, file_data=self._task_file(task_id))
+            else:
+                r = await (self._quickbooks(conn, h, token, tool, args) if kind == "quickbooks"
+                           else self._xero(h, token, tool, args))
+        except (AccountingError, yt.YouTubeError) as e:
             return f"Error: {e}", True
         except (httpx.TransportError, httpx.TimeoutException) as e:
             return f"Error: could not reach {conn['name']} ({type(e).__name__})", True
@@ -213,6 +239,17 @@ class Accounting:
         if len(text) > RESULT_CHARS:
             text = text[:RESULT_CHARS] + "\n…(cut; ask for fewer records or a shorter date range)"
         return text, False
+
+    def _task_file(self, task_id: int | None):
+        if self.files is None or task_id is None:
+            return None
+
+        def get(fid) -> tuple[str, bytes]:
+            f = next((f for f in self.files.for_task(task_id) if f["id"] == int(fid or 0)), None)
+            if not f:
+                raise yt.YouTubeError(f"No file #{fid} on this task. Use list_files.")
+            return f["name"], self.files.data(f)
+        return get
 
     @staticmethod
     def _name(value, what: str) -> str:

@@ -193,9 +193,16 @@ DEFAULT_SETTINGS = {
     "ceo_handles": "true",    # reviews, questions and app approvals go to the CEO first; only escalations reach the owner
     "daily_work": "true",     # with Autopilot on: every agent starts a daily work session at daily_start
     "daily_start": "10:00",   # HH:MM in `timezone`
+    "youtube_daily": "false",     # with Autopilot on: the Video Producer makes and uploads one video a day
+    "youtube_time": "09:00",      # HH:MM in `timezone`
+    "youtube_format": "vertical", # vertical = YouTube Shorts, landscape = normal video
+    "youtube_privacy": "private", # private / unlisted / public (Google forces private until its API audit)
+    "youtube_topic": "",          # what the channel is about; blank = the company goal
     "timezone": "",           # IANA name, e.g. Asia/Kolkata; blank = this computer's clock
     "company_goal": "",       # what every agent works toward in its daily session
-    "client_data_claude": "true",   # tasks with client data always run on Claude, never a free/overseas model
+    "client_data_claude": "true",
+    "leaders_free": "false",  # mix mode: true = the CEO and assistant also use the free team model ($0)
+    "session_hours": "24",    # hours between work sessions for every agent (24 = once a day; 6 = four a day)   # tasks with client data always run on Claude, never a free/overseas model
 }
 
 ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human", "waiting_approval")

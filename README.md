@@ -50,6 +50,12 @@ The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres co
     - Keep "Agents working at the same time" at about 2 on the free plan, to stay under the per-minute limit.
   - **Ollama on this PC:** no key and private, but slow and weaker on a laptop without a graphics card.
   - **Groq's free tier does not work for agents:** it allows only 8,000 tokens a minute, which is about one agent step.
+- **$0 mode (Settings):** in Mix mode, the CEO and your assistant also use the free team model, so nothing costs money. Client work still uses Claude.
+- **Round the clock (Settings):** every agent starts a work session at the daily start time and then again every 2–24 hours. A session isn't started while the previous one is still open, and free-plan limits make tasks wait rather than fail.
+- **Free AI Scouts (#102, #103):** two agents in the technology team, working daily.
+  - What they do: find and test free AI models, tools and hosting.
+  - What they can change: the team model, the Gemini order and how often agents work. Each change needs the **CEO's** approval, not yours. They can only choose free providers whose key is already saved, so a change can never add cost.
+  - What they can't do: new sign-ups, keys, installs or payments. For those they write you a step-by-step guide.
 - **Learning from approved work:** every task the CEO or you approved becomes an example. When an agent starts similar work, it gets the closest one or two examples, so it learns your firm's style with any model. Use "Don't learn from this" on a task page to remove a bad one. The Models page can download all of them as `.jsonl` training data to fine-tune an open model later.
 - **Cost mode (Settings):**
   - **Economy (default):** Haiku 5.5 for everyone, with Sonnet 5.5 for the CEO and your assistant. My rough estimate is under a cent for a typical task.
@@ -91,7 +97,7 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 | Cloudflare Workers AI | image generation (FLUX) | ~100+ images/day | marketing, sales, execs |
 
 **On this PC (free):**
-- **FFmpeg:** make videos from images + voiceover + captions (Reels/TikTok/YouTube/LinkedIn formats); trim, resize, add subtitles, music or voice.
+- **FFmpeg:** make animated videos from images + voiceover + captions: every scene moves (zoom in/out, pans) with smooth transitions (Shorts/Reels/TikTok/YouTube/LinkedIn formats); trim, resize, add subtitles, music or voice.
 - **Kokoro:** natural English voiceovers (7 US and UK voices, Apache-2.0, runs on an ordinary processor). Put `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` (from github.com/thewh1teagle/kokoro-onnx releases) in `tools/kokoro/` and `pip install kokoro-onnx`. **Piper** is the fallback.
 - **Captions:** speech-to-text through your free Groq key (Whisper). Local whisper.cpp is blocked by this PC's security policy.
 - **Tesseract:** OCR for scanned statements and receipt photos.
@@ -133,6 +139,17 @@ Accounting, tax, advisory, internal finance and executive teams get the connecti
 Desktop tax software (Drake, UltraTax, Lacerte, CCH) has no public API, so agents work with Excel/CSV exports through the Clients page instead.
 
 **Client data stays on Claude:** in Mix mode, a task that is for a client, uses files you uploaded, or can reach QuickBooks/Xero always runs on Claude. It never goes to a free or overseas model tier that may train on data.
+
+## YouTube auto-posting (Apps page, free)
+
+The Video Producer can make an AI animated video every day (AI images, Kokoro voiceover, subtitles, camera motion and transitions) and upload it to your channel through the official YouTube Data API.
+1. In console.cloud.google.com create a project and enable **YouTube Data API v3**.
+2. Set up the **OAuth consent screen** ("External") and add your Google account as a test user.
+3. Create an **OAuth client ID** ("Web application") with the redirect URI shown on the Apps page (e.g. `http://localhost:8080/api/oauth/callback`).
+4. On the Apps page paste the Client ID and Secret under **YouTube**, click **Add**, then **Sign in** with the account that owns the channel.
+5. In **Settings**, tick **Daily YouTube video** (Autopilot must be on), choose the time, Shorts or normal video, privacy and channel topic.
+
+Safety: reading your channel runs directly; every upload waits for approval (the CEO's, or yours) unless you set `UPLOAD_VIDEO` to **Allowed** for full autopilot. Uploads are marked as AI-made ("altered or synthetic content"), as YouTube requires. Google keeps API uploads **private** until your Cloud project passes its free audit, and allows about 6 uploads a day. Channels of repetitive mass-produced AI videos can lose monetisation, so keep topics useful and varied.
 
 ## Connect your apps (Apps page)
 

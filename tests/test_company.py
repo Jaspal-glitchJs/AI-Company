@@ -50,13 +50,13 @@ def last_text(messages):
 def test_roster_has_101_agents_and_valid_tree(tmp_path):
     db = DB(tmp_path / "t.db")
     seed(db)
-    assert len(db.agents()) == 101
+    assert len(db.agents()) == 103
     roots = [r for r in roles().values() if r["reports_to"] is None]
     assert [r["id"] for r in roots] == [1, 101]      # CEO, and the owner's assistant
     for r in roles().values():  # no cycles; every chain ends at the CEO
         chain = chain_of_command(r["id"])
         assert r["id"] in (1, 101) or chain[-1] == 1
-    assert len(subordinates(1)) == 99
+    assert len(subordinates(1)) == 101
     tiers = [r["model_tier"] for r in roles().values()]
     assert tiers.count("opus") == 9 and tiers.count("haiku") == 13
 
@@ -219,13 +219,13 @@ def test_daily_work_sessions_at_local_time(tmp_path):
     daily = lambda ids: [t for t in ids if db.task(t)["title"] == "Daily work session"]
     assert daily(s.tick(datetime(2026, 12, 1, 4, 20, tzinfo=timezone.utc))) == []    # 09:50 in India
     made = daily(s.tick(datetime(2026, 12, 1, 4, 35, tzinfo=timezone.utc)))         # 10:05 in India
-    assert len(made) == 100                                                          # everyone except the assistant
+    assert len(made) == 102                                                          # everyone except the assistant
     assert 101 not in {db.task(t)["agent_id"] for t in made}
     assert "Win CPA firms as clients" in db.task(made[0])["instructions"]
     assert daily(s.tick(datetime(2026, 12, 1, 9, tzinfo=timezone.utc))) == []        # once a day
     for t in made:
         db.x("UPDATE tasks SET status='done' WHERE id=?", (t,))
-    assert len(daily(s.tick(datetime(2026, 12, 2, 4, 31, tzinfo=timezone.utc)))) == 100   # next morning
+    assert len(daily(s.tick(datetime(2026, 12, 2, 4, 31, tzinfo=timezone.utc)))) == 102   # next morning
     db.set_setting("daily_work", "false")
     assert daily(s.tick(datetime(2026, 12, 3, 5, tzinfo=timezone.utc))) == []
 
@@ -251,13 +251,13 @@ def test_api_endpoints(tmp_path, monkeypatch):
     fake = FakeLLM(lambda a, m: [tu("complete_task", summary="s", deliverable="d")])
     app = create_app(tmp_path / "api.db", llm=fake, can_run=lambda: True, background=False)
     with TestClient(app) as c:
-        assert len(c.get("/api/agents").json()) == 101
+        assert len(c.get("/api/agents").json()) == 103
         t = c.post("/api/tasks", json={"agent_id": 52, "title": "Hi", "instructions": "Do"}).json()
         assert c.get("/api/agents").json()[51]["status"] == "queued"
         asyncio.run(app.state.worker.drain())
         assert c.get(f"/api/tasks/{t['id']}").json()["status"] == "done"
         s = c.get("/api/summary").json()
-        assert s["task_counts"]["done"] == 1 and s["agent_counts"]["idle"] == 101
+        assert s["task_counts"]["done"] == 1 and s["agent_counts"]["idle"] == 103
         assert c.put("/api/settings", json={"autopilot": True}).json()["autopilot"] is True
         assert c.get("/").status_code == 200
         assert "Bookkeeper" in c.get("/api/agents/52/prompt").json()["prompt"]
@@ -365,7 +365,7 @@ def test_four_daily_knowledge_duties():
     import json
     from app.worker import DUTIES_FILE
     daily = [d for d in json.loads(DUTIES_FILE.read_text(encoding="utf-8")) if d["cadence"] == "daily"]
-    assert sorted(d["agent_id"] for d in daily) == [7, 11, 52, 60, 78]
+    assert sorted(d["agent_id"] for d in daily) == [7, 11, 52, 60, 78, 102, 103]
 
 
 def test_login_protects_everything_when_password_set(tmp_path, monkeypatch):
@@ -385,7 +385,7 @@ def test_login_protects_everything_when_password_set(tmp_path, monkeypatch):
         assert c.post("/login", data={"username": "jaspal", "password": "wrong"}).status_code == 401
         r = c.post("/login", data={"username": "jaspal", "password": "s3cret-pass"}, follow_redirects=False)
         assert r.status_code == 303 and auth.COOKIE in r.cookies
-        assert len(c.get("/api/agents").json()) == 101
+        assert len(c.get("/api/agents").json()) == 103
         c.get("/logout")
         c.cookies.clear()
         assert c.get("/api/agents").status_code == 401
@@ -445,14 +445,14 @@ def test_postgres_end_to_end():
     fake = FakeLLM(lambda a, m: [tu("complete_task", summary="s", deliverable="d")])
     app = create_app(llm=fake, can_run=lambda: True, background=False, db_url=url)
     db = app.state.db
-    assert db.pg and len(db.agents()) == 101
+    assert db.pg and len(db.agents()) == 103
     with TestClient(app) as c:
         t = c.post("/api/tasks", json={"agent_id": 52, "title": "pg smoke", "instructions": "x"}).json()
         asyncio.run(app.state.worker.drain())
         assert c.get(f"/api/tasks/{t['id']}").json()["status"] == "done"
         assert c.get("/api/summary").json()["spent_today"] > 0
         assert c.put("/api/settings", json={"daily_budget": 10}).json()["daily_budget"] == 10
-        assert len(c.get("/api/agents").json()) == 101
+        assert len(c.get("/api/agents").json()) == 103
     db.add_knowledge_update("pg test topic", "body", "tester")
     assert "pg test topic" in db.latest_updates_text()
     # clean up only what this test created
@@ -1403,3 +1403,41 @@ def test_modelscope_image_first_then_cloudflare_backup(tmp_path):
                              save_file=lambda n, d: saved.update({n: d}) or "saved"))
     assert out == "saved" and saved == {"post.png": b"PNGDATA"}
     assert [t["name"] for t in s.tools_for_department("Marketing")].count("generate_image") == 1
+
+
+def test_zero_cost_mode_puts_leaders_on_free_model(tmp_path):
+    from app.roster import resolve_model
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("cost_mode", "mix")
+    db.set_setting("team_model", "gemini:gemini-3.1-flash-lite")
+    assert resolve_model(db.agent(1), db)[0] == "anthropic"
+    db.set_setting("leaders_free", "true")
+    assert resolve_model(db.agent(1), db)[:2] == ("gemini", "gemini-3.1-flash-lite")
+    assert resolve_model(db.agent(101), db)[0] == "gemini"
+
+
+def test_scouts_change_settings_only_after_ceo_approval(tmp_path):
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("ceo_handles", "true")
+    db.save_api_key("groq", "k")
+    rt = Runtime(db, FakeLLM(lambda a, m: []))
+    rt.ensure_company_connection()
+    rt.ensure_company_connection()                                   # only once
+    assert sum(c["name"] == "Company settings" for c in rt.conns.all()) == 1
+    tools = {t["_tool"]: t["name"] for t in rt.external_tools(db.agent(102)).values()}
+    assert {"GET_FREE_SETUP", "SET_TEAM_MODEL"} <= set(tools)
+    assert not rt.external_tools(db.agent(52))                       # not for other departments
+    script = iter([[tu(tools["SET_TEAM_MODEL"], model="groq:qwen/qwen3.8-27b", reason="faster")]])
+    rt.llm = FakeLLM(lambda a, m: next(script, [tu("decide", decision="approve", note="ok")]))
+    tid = db.create_task(102, "Daily free AI check", "x")
+    asyncio.run(rt.run(tid))
+    assert db.task(tid)["status"] == "waiting_approval" and db.task(tid)["handler"] == "ceo"
+    assert db.setting("team_model") != "groq:qwen/qwen3.8-27b"       # nothing changed yet
+    dec = db.one("SELECT id FROM tasks WHERE decides=?", (tid,))["id"]
+    asyncio.run(rt.run(dec))
+    assert db.setting("team_model") == "groq:qwen/qwen3.8-27b"
+    a = asyncio.run(rt.call_external(next(c["id"] for c in rt.conns.all() if c["name"] == "Company settings"),
+                                     "SET_TEAM_MODEL", {"model": "openai:gpt-x", "reason": "x"}))
+    assert a[1] and "not a free provider" in a[0]                    # paid providers can't be chosen

@@ -32,7 +32,7 @@ if [ ! -f .env ]; then
   SITE="${IP//./-}.sslip.io"
   read -rp "Your web address will be https://$SITE  (press Enter to accept, or type your own domain): " CUSTOM </dev/tty
   SITE="${CUSTOM:-$SITE}"
-  read -rp "Anthropic API key (sk-ant-...): " KEY </dev/tty
+  read -rp "Anthropic API key (sk-ant-..., or press Enter to skip for the free \$0 setup): " KEY </dev/tty
   read -rp "Owner username [owner]: " USERNAME </dev/tty
   while true; do
     read -rsp "Owner password (min 10 characters): " PW </dev/tty; echo

@@ -105,7 +105,7 @@ def resolve_model(agent: dict, db) -> tuple[str, str, str]:
     mode = db.setting("cost_mode")
     if mode == "mix":
         ref = parse_model_ref(db.setting("team_model"))
-        if agent["id"] in ECONOMY_KEEP_SONNET or not ref:
+        if not ref or (agent["id"] in ECONOMY_KEEP_SONNET and db.setting("leaders_free") != "true"):
             return "anthropic", MODELS["sonnet"], EFFORT["sonnet"]
         return ref[0], ref[1], _claude_effort(ref[1]) if ref[0] == "anthropic" else "medium"
     if mode == "single":

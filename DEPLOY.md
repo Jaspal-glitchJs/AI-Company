@@ -85,7 +85,7 @@ This is a real 24/7 server with its own disk, so it needs no pinger or Supabase.
 1. Sign in to the Oracle Cloud console. Open the menu ☰ → **Compute** → **Instances** → **Create instance**.
 2. **Name:** `ai-company`.
 3. **Image:** click *Edit* → **Change image** → **Ubuntu** → **Canonical Ubuntu 24.04**.
-4. **Shape:** click *Change shape* → **Ampere** → **VM.Standard.A1.Flex**, with **1 OCPU** and **6 GB memory**. Both show the "Always Free eligible" label.
+4. **Shape:** click *Change shape* → **Ampere** → **VM.Standard.A1.Flex**, with **4 OCPU** and **24 GB memory**. That's the whole Always Free allowance, enough for video, voices and, later, a free unlimited local AI model. Both show the "Always Free eligible" label. If 4/24 is refused, try 2 OCPU / 12 GB.
    - If it says "out of capacity", try again later or pick **VM.Standard.E2.1.Micro** (AMD, also free). That one is fine too.
 5. **SSH keys:** choose **Generate a key pair for me** → click **Save private key**. Keep this file safe; it's your key to the server.
 6. Click **Create**. When the status turns green (RUNNING), copy the **Public IP address**.

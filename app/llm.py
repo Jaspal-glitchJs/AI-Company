@@ -381,7 +381,11 @@ class Router:
         used up (or it stays busy), move on to the next free model instead of stopping the task."""
         import time
         client = self.client_for("gemini")
-        chain = [model] + [m for m in GEMINI_FREE_CHAIN if m != model]
+        try:
+            order = _json.loads(self.db.setting("gemini_order") or "null") or GEMINI_FREE_CHAIN
+        except (ValueError, AttributeError):
+            order = GEMINI_FREE_CHAIN
+        chain = [model] + [m for m in order if m != model]
         now = time.time()
         soonest, last = None, None
         for m in chain:

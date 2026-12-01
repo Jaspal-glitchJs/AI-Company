@@ -830,5 +830,21 @@
   "cadence": "daily",
   "hour_utc": 4,
   "instructions": "Check what changed recently in AML/KYC, sanctions lists and professional-body standards for the firm's markets (US, UK, Canada, Australia, UAE/GCC, EU, India, Singapore/Hong Kong). Use web_search on official and reputable sources, focusing on the last few days and on announcements with upcoming effective dates. Compare with the firm knowledge in your instructions and the 'Latest approved updates' section. If you find material changes the firm's agents should know, call propose_knowledge_update once with all of them combined, each with its source URL and effective date. If nothing material changed, call complete_task with a two-line 'no material changes' note listing what you checked. Never report a change you could not confirm in a source."
+ },
+ {
+  "key": "102-daily-free-ai-check",
+  "agent_id": 102,
+  "title": "Daily free AI check",
+  "cadence": "daily",
+  "hour_utc": 3,
+  "instructions": "Keep the firm running at $0 AI cost and finishing its work. 1) Call GET_FREE_SETUP. 2) If tasks are waiting on daily limits or failing, find a better free option among the providers with saved keys: use TEST_FREE_MODEL on 2-3 candidates (they must handle tool calls). 3) If one is clearly better, request the change with SET_TEAM_MODEL, SET_GEMINI_ORDER or SET_SESSION_HOURS and give the evidence; the CEO approves. 4) Research new free AI tiers with read_webpage/search_web when available. Anything needing a new account, key, install or payment: write a short step-by-step proposal for the owner. Never send client data to free tiers. Finish with complete_task."
+ },
+ {
+  "key": "103-daily-free-tools-scan",
+  "agent_id": 103,
+  "title": "Daily free tools scan",
+  "cadence": "daily",
+  "hour_utc": 4,
+  "instructions": "Find one free, commercially usable tool, open-source project or free hosting option that would help the firm (images, video, voice, OCR, automation, 24/7 hosting). Check its licence, commercial-use and data-use terms and security. Write a one-page recommendation: what it does, cost ($0 limits), risks, and exact setup steps for the owner. Do not repeat tools from your notes; save what you checked with save_note. Finish with complete_task."
  }
 ]

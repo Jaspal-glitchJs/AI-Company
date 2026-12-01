@@ -103,3 +103,5 @@
 | 99 | [Office & Facilities Administrator](099-office-administrator.md) | Corporate Operations & Internal Finance | Growth | claude-haiku-5-5 |
 | 100 | [Executive Assistant / Chief of Staff](100-chief-of-staff.md) | Corporate Operations & Internal Finance | Growth | claude-sonnet-5-5 |
 | 101 | [Owner's Assistant / Brief Writer](101-owners-assistant.md) | Owner's Office | Core | claude-sonnet-5-5 |
+| 102 | [Free AI Scout (Models & APIs)](102-free-ai-scout-models.md) | Technology, Data, AI & Cybersecurity | Expansion | claude-sonnet-5-5 |
+| 103 | [Free AI Scout (Tools, Media & Hosting)](103-free-ai-scout-tools.md) | Technology, Data, AI & Cybersecurity | Expansion | claude-sonnet-5-5 |
