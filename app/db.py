@@ -191,6 +191,11 @@ DEFAULT_SETTINGS = {
     "default_model": "",      # "provider:model" used for every agent when cost_mode == "single"
     "team_model": "ollama:qwen3:4b-instruct",   # used by everyone except the CEO and assistant in "mix" mode
     "ceo_handles": "true",    # reviews, questions and app approvals go to the CEO first; only escalations reach the owner
+    "daily_work": "true",     # with Autopilot on: every agent starts a daily work session at daily_start
+    "daily_start": "10:00",   # HH:MM in `timezone`
+    "timezone": "",           # IANA name, e.g. Asia/Kolkata; blank = this computer's clock
+    "company_goal": "",       # what every agent works toward in its daily session
+    "client_data_claude": "true",   # tasks with client data always run on Claude, never a free/overseas model
 }
 
 ACTIVE = ("queued", "running", "waiting_delegate", "waiting_human", "waiting_approval")

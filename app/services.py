@@ -4,12 +4,14 @@
 - read_webpage      Jina Reader (works without a key; a free key raises limits)
 - uk_company_lookup UK Companies House (free key)
 - us_company_filings SEC EDGAR (free, no key; SEC asks for a contact email in the User-Agent)
-- generate_image    Cloudflare Workers AI, FLUX schnell (free daily allowance)
+- generate_image    ModelScope (Alibaba) Qwen-Image, strong at text inside images (free daily API allowance),
+                    falling back to Cloudflare Workers AI, FLUX schnell (free daily allowance)
 
 Each tool only appears for agents whose department may use it, and only once its key/setting is saved.
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import re
@@ -34,7 +36,14 @@ SERVICES = [
     {"id": "cloudflare", "name": "Cloudflare Workers AI images", "tool": "generate_image", "needs": ["key", "account"],
      "key_url": "https://dash.cloudflare.com/profile/api-tokens", "free": "About 100+ small images a day free",
      "about": "Free AI image generation (FLUX) for marketing visuals and social posts."},
+    {"id": "modelscope", "name": "ModelScope Qwen-Image", "tool": "generate_image", "needs": ["key"],
+     "key_url": "https://modelscope.cn/my/myaccesstoken",
+     "free": "Free daily API allowance (account must be verified with Alibaba Cloud)",
+     "about": "Better free images (Qwen-Image, open source): sharp text in graphics, good for LinkedIn posts. "
+              "Used first when set; Cloudflare is the backup. Only marketing prompts go here, never client data."},
 ]
+MODELSCOPE = "https://api-inference.modelscope.cn/v1"
+MODELSCOPE_MODEL = "Qwen/Qwen-Image"
 BY_ID = {s["id"]: s for s in SERVICES}
 BY_TOOL = {s["tool"]: s for s in SERVICES}
 
@@ -118,7 +127,8 @@ class Services:
         return all(c.get(n) for n in s["needs"])
 
     def tools_for_department(self, department: str) -> list[dict]:
-        return [TOOL_DEFS[s["tool"]] for s in SERVICES if self.ready(s["id"]) and department in DEPTS[s["tool"]]]
+        names = dict.fromkeys(s["tool"] for s in SERVICES if self.ready(s["id"]) and department in DEPTS[s["tool"]])
+        return [TOOL_DEFS[n] for n in names]
 
     # ---- calls ---------------------------------------------------------------
     def _client(self, timeout=60, headers=None):
@@ -244,7 +254,45 @@ class Services:
                 return _clip("\n".join(out))
         return "action must be find, filings or facts"
 
+    poll_seconds = 4
+
     async def _image(self, inp, save_file):
+        if self.ready("modelscope"):
+            try:
+                data = await self._modelscope_image(inp.get("prompt", "")[:2000])
+                name = (inp.get("file_name") or "image").strip()
+                if save_file is None:
+                    return "Image created (not saved: no task)."
+                return save_file(name if name.lower().endswith((".png", ".jpg")) else name + ".png", data)
+            except (httpx.HTTPError, RuntimeError, KeyError, ValueError) as e:
+                if not self.ready("cloudflare"):
+                    return f"Error from ModelScope: {str(e)[:300]}"
+        return await self._cloudflare_image(inp, save_file)
+
+    async def _modelscope_image(self, prompt: str) -> bytes:
+        key = self.config("modelscope")["key"]
+        auth = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        async with self._client(timeout=60) as c:
+            r = await c.post(f"{MODELSCOPE}/images/generations", json={"model": MODELSCOPE_MODEL, "prompt": prompt},
+                             headers={**auth, "X-ModelScope-Async-Mode": "true"})
+            r.raise_for_status()
+            task = r.json()["task_id"]
+            for _ in range(60):               # up to about 4 minutes
+                await asyncio.sleep(self.poll_seconds)
+                r = await c.get(f"{MODELSCOPE}/tasks/{task}",
+                                headers={**auth, "X-ModelScope-Task-Type": "image_generation"})
+                r.raise_for_status()
+                d = r.json()
+                status = str(d.get("task_status", "")).upper()
+                if status.startswith("SUCCEED"):
+                    img = await c.get(d["output_images"][0])
+                    img.raise_for_status()
+                    return img.content
+                if status in ("FAILED", "CANCELED", "CANCELLED"):
+                    raise RuntimeError(f"image failed: {json.dumps(d)[:200]}")
+        raise RuntimeError("the image took too long")
+
+    async def _cloudflare_image(self, inp, save_file):
         cfg = self.config("cloudflare")
         url = (f"https://api.cloudflare.com/client/v4/accounts/{cfg['account']}/ai/run/"
                "@cf/black-forest-labs/flux-1-schnell")
@@ -266,6 +314,11 @@ class Services:
         if not self.ready(sid):
             return False, "Missing: " + ", ".join(n for n in BY_ID[sid]["needs"] if not self.config(sid).get(n))
         try:
+            if sid == "modelscope":
+                async with self._client(headers={"Authorization": f"Bearer {self.config(sid)['key']}"}) as c:
+                    r = await c.get(f"{MODELSCOPE}/models")
+                r.raise_for_status()
+                return True, "Works. Qwen-Image will be used for images (Cloudflare as backup)."
             if sid == "cloudflare":
                 cfg = self.config(sid)
                 async with self._client(headers={"Authorization": f"Bearer {cfg['key']}"}) as c:

@@ -44,7 +44,12 @@ The app uses a local SQLite file by default. Set `DATABASE_URL` to a Postgres co
   - **Free time:** ping-pong, arcade or table football in the game lounge, reading in the library, coffee in the café, or learning at the desk (green screen). This is only animation and costs nothing. Real learning happens in the daily knowledge checks.
   - "Floor plan view" switches back to the flat view.
 - **Autopilot:** in **Settings**, switch on recurring duties (`company/duties.json`). Examples: the CEO's Monday business briefing, the CRO's weekly pipeline review, the Bookkeeper's daily checklist, and a weekly KPI plan for every other role. Autopilot is **off** by default.
-- **Mix mode (Models page):** the CEO and your assistant stay on Claude, and everyone else uses a free "team model". That can be Ollama on this PC (no key, private, but slow and weaker on a laptop without a graphics card) or a free cloud tier like Groq. The CEO checks the team's work.
+- **Mix mode (Models page):** the CEO and your assistant stay on Claude, and everyone else uses a free "team model". The CEO checks the team's work. Options:
+  - **Gemini free tier (works well):** fast and capable. Google may use free-tier data to improve its products, so keep client statements on Claude.
+    - Each free Gemini model has its own small daily allowance (Gemini 2.5 Flash: only 20 requests a day). When one runs out, agents move on to the next free model automatically. When all are used up, tasks wait and carry on by themselves after Google resets the allowance, instead of failing.
+    - Keep "Agents working at the same time" at about 2 on the free plan, to stay under the per-minute limit.
+  - **Ollama on this PC:** no key and private, but slow and weaker on a laptop without a graphics card.
+  - **Groq's free tier does not work for agents:** it allows only 8,000 tokens a minute, which is about one agent step.
 - **Learning from approved work:** every task the CEO or you approved becomes an example. When an agent starts similar work, it gets the closest one or two examples, so it learns your firm's style with any model. Use "Don't learn from this" on a task page to remove a bad one. The Models page can download all of them as `.jsonl` training data to fine-tune an open model later.
 - **Cost mode (Settings):**
   - **Economy (default):** Haiku 5.5 for everyone, with Sonnet 5.5 for the CEO and your assistant. My rough estimate is under a cent for a typical task.
@@ -82,11 +87,12 @@ Read any agent in `agents/NNN-slug.md`; the index is in `agents/README.md`. To r
 | Jina Reader | read any web page as text | no key needed | all departments |
 | UK Companies House | official UK company data, officers, filings | free key | sales, finance, compliance, marketing, execs |
 | US SEC EDGAR | US public-company filings and financial facts | free, needs a contact email | same as above |
+| ModelScope (Alibaba) | better images with Qwen-Image (sharp text in graphics); used first, Cloudflare is the backup | free daily API allowance (Alibaba Cloud verified account) | marketing, sales, execs |
 | Cloudflare Workers AI | image generation (FLUX) | ~100+ images/day | marketing, sales, execs |
 
 **On this PC (free):**
 - **FFmpeg:** make videos from images + voiceover + captions (Reels/TikTok/YouTube/LinkedIn formats); trim, resize, add subtitles, music or voice.
-- **Piper:** natural English voiceovers.
+- **Kokoro:** natural English voiceovers (7 US and UK voices, Apache-2.0, runs on an ordinary processor). Put `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` (from github.com/thewh1teagle/kokoro-onnx releases) in `tools/kokoro/` and `pip install kokoro-onnx`. **Piper** is the fallback.
 - **Captions:** speech-to-text through your free Groq key (Whisper). Local whisper.cpp is blocked by this PC's security policy.
 - **Tesseract:** OCR for scanned statements and receipt photos.
 
@@ -109,6 +115,24 @@ Sign up, paste the key on the **Tools** page and click **Save**. The app tests t
 - **Access:** delegated work automatically gets the manager's files and the client's files. Agents can't see other clients' files.
 - **Storage:** files are kept in the `files/` folder on this PC (or `DATA_DIR/files` on a server). It's ignored by git, and is never uploaded to GitHub.
 - **Review:** a qualified person reviews client deliverables before they're sent.
+
+## QuickBooks Online & Xero (Apps page, free)
+
+Agents work in QuickBooks Online and Xero directly through their official APIs. No hub or extra software is needed.
+1. Create a free developer account: developer.intuit.com (it includes a free QuickBooks test company with sample data) or developer.xero.com (choose "Web app").
+2. Create an app and add the redirect URI shown on the Apps page (`http://localhost:8080/api/oauth/callback`).
+3. Paste the Client ID and Client Secret on the Apps page, click **Add**, then **Sign in** and choose the company.
+
+What agents can do:
+- **Read** (runs straight away): records through queries, reports (P&L, balance sheet, trial balance, aged debtors and creditors), and company info.
+- **Create or change records** (invoices, bills, journals, contacts): waits for approval.
+- **Payments, deletions and voids:** always come to you.
+
+Accounting, tax, advisory, internal finance and executive teams get the connection by default.
+
+Desktop tax software (Drake, UltraTax, Lacerte, CCH) has no public API, so agents work with Excel/CSV exports through the Clients page instead.
+
+**Client data stays on Claude:** in Mix mode, a task that is for a client, uses files you uploaded, or can reach QuickBooks/Xero always runs on Claude. It never goes to a free or overseas model tier that may train on data.
 
 ## Connect your apps (Apps page)
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 
 import os
 from dataclasses import dataclass, field
@@ -194,7 +195,28 @@ class ProviderError(Exception):
         self.status = status
 
 
+class QuotaExhausted(ProviderError):
+    """A free plan's daily allowance is used up; `retry_after` is seconds until it resets (best guess)."""
+    def __init__(self, message: str, retry_after: float = 3600):
+        super().__init__(message, 429)
+        self.retry_after = retry_after
+
+
+_DAILY = re.compile(r"per ?day|PerDay|requests_per_day", re.I)
+_RETRY_IN = re.compile(r"retry in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", re.I)
+
+
+def daily_quota_error(r: httpx.Response) -> QuotaExhausted | None:
+    if r.status_code != 429 or not _DAILY.search(r.text):
+        return None
+    m = _RETRY_IN.search(r.text)
+    wait = (int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + float(m.group(3) or 0)) if m else 3600
+    return QuotaExhausted(f"free daily limit reached ({r.text[:200]})", max(wait, 60))
+
+
 class OpenAICompatLLM:
+    max_tokens = 8000
+
     def __init__(self, base_url: str, api_key: str = "", transport: httpx.AsyncBaseTransport | None = None):
         self.base_url = base_url.rstrip("/")
         self.headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
@@ -215,17 +237,32 @@ class OpenAICompatLLM:
 
     async def respond(self, *, model: str, effort: str, system: str, tools: list[dict], messages: list[dict],
                       web_search: bool = False) -> Reply:
-        payload = {"model": model, "messages": to_openai_messages(system, messages), "max_tokens": 8000}
+        payload = {"model": model, "messages": to_openai_messages(system, messages), "max_tokens": self.max_tokens}
+        if "generativelanguage.googleapis.com" in self.base_url:
+            # Gemini 3 rejects tool calls without a thought signature, e.g. ones made earlier by another model.
+            # Google documents this placeholder for histories it didn't produce.
+            for m in payload["messages"]:
+                for c in m.get("tool_calls") or []:
+                    c.setdefault("extra_content", {"google": {"thought_signature": "skip_thought_signature_validator"}})
         if tools:
             payload["tools"] = to_openai_tools(tools)
             payload["tool_choice"] = "auto"
         async with self._client() as c:
             r = await c.post(f"{self.base_url}/chat/completions", json=payload)
+            for _ in range(3):      # free tiers: wait out a per-minute limit or a busy spell instead of failing
+                if r.status_code not in (429, 503) or daily_quota_error(r):     # 503 = provider busy
+                    break
+                try:
+                    wait = float(r.headers.get("retry-after") or 20)
+                except ValueError:
+                    wait = 20
+                await asyncio.sleep(min(max(wait, 1), 60))
+                r = await c.post(f"{self.base_url}/chat/completions", json=payload)
             if r.status_code == 400 and "max_tokens" in r.text:      # some APIs want max_completion_tokens
                 payload["max_completion_tokens"] = payload.pop("max_tokens")
                 r = await c.post(f"{self.base_url}/chat/completions", json=payload)
         if r.status_code >= 400:
-            raise self._error(r)
+            raise daily_quota_error(r) or self._error(r)
         data = r.json()
         choice = (data.get("choices") or [{}])[0]
         content = from_openai_message(choice.get("message") or {})
@@ -301,12 +338,19 @@ class OllamaLLM(OpenAICompatLLM):
                      output_tokens=data.get("eval_count", 0) or 0, cost=0.0)
 
 
+SMALL_TPM = {"groq", "cerebras"}
+# Free Gemini models, each with its own daily allowance (checked Dec 2026). Tried in this order after the chosen one.
+GEMINI_FREE_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.6-flash",
+                     "gemini-3.5-flash", "gemini-2.5-flash"]
+
+
 class Router:
     """Sends each request to the right provider, using keys saved in the app (or .env)."""
     def __init__(self, db, transport: httpx.AsyncBaseTransport | None = None):
         self.db = db
         self.transport = transport
         self._claude: dict[str, ClaudeLLM] = {}
+        self._exhausted: dict[str, float] = {}     # gemini model -> time its free daily allowance resets
 
     def client_for(self, pid: str):
         from .providers import provider, needs_key
@@ -322,10 +366,42 @@ class Router:
         if not url:
             raise ProviderError(f"No base URL set for {p['name']}. Add it on the Models page.")
         cls = OllamaLLM if pid == "ollama" else OpenAICompatLLM
-        return cls(url, key, self.transport)
+        client = cls(url, key, self.transport)
+        if pid in SMALL_TPM:
+            client.max_tokens = 2500      # Groq/Cerebras free tiers count max_tokens against an ~8k tokens/minute limit
+        return client
 
     async def respond(self, *, provider: str = "anthropic", **kw) -> Reply:
-        return await self.client_for(provider).respond(**kw)
+        if provider != "gemini":
+            return await self.client_for(provider).respond(**kw)
+        return await self._gemini_with_fallback(**kw)
+
+    async def _gemini_with_fallback(self, *, model: str, **kw) -> Reply:
+        """Google's free plan gives each model its own small daily allowance. When one model's allowance is
+        used up (or it stays busy), move on to the next free model instead of stopping the task."""
+        import time
+        client = self.client_for("gemini")
+        chain = [model] + [m for m in GEMINI_FREE_CHAIN if m != model]
+        now = time.time()
+        soonest, last = None, None
+        for m in chain:
+            until = self._exhausted.get(m, 0)
+            if until > now:
+                soonest = until if soonest is None else min(soonest, until)
+                continue
+            try:
+                return await client.respond(model=m, **kw)
+            except QuotaExhausted as e:
+                self._exhausted[m] = now + e.retry_after
+                soonest = self._exhausted[m] if soonest is None else min(soonest, self._exhausted[m])
+                last = e
+            except ProviderError as e:
+                if e.status not in (503, 404):     # busy or retired: try the next model; anything else is real
+                    raise
+                last = e
+        if soonest is not None:
+            raise QuotaExhausted("every free Gemini model has used today's allowance", max(soonest - now, 60))
+        raise last or ProviderError("no Gemini model available")
 
     async def list_models(self, pid: str) -> list[str]:
         client = self.client_for(pid)

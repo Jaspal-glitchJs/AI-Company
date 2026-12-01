@@ -2,7 +2,7 @@
 
 - make_video      FFmpeg: images (+ voiceover, + captions) -> MP4 for Reels/TikTok/YouTube/LinkedIn
 - edit_video      FFmpeg: trim, resize for a platform, add subtitles, add/replace music or voice, extract audio
-- text_to_speech  Piper (local, free) -> MP3 voiceover
+- text_to_speech  Kokoro (local, free, natural voices; Apache-2.0) or Piper as a fallback -> MP3 voiceover
 - transcribe      Groq's free Whisper API -> transcript + .srt subtitles (local whisper.cpp is blocked on this PC)
 - read_scan       Tesseract OCR -> text from scanned PDFs / photos of receipts and statements
 """
@@ -23,6 +23,11 @@ from .db import ROOT
 
 TOOLS_DIR = ROOT / "tools"
 VOICE = TOOLS_DIR / "voices" / "en_US-lessac-medium.onnx"
+KOKORO_DIR = TOOLS_DIR / "kokoro"
+KOKORO_MODEL = KOKORO_DIR / "kokoro-v1.0.int8.onnx"
+KOKORO_VOICES = KOKORO_DIR / "voices-v1.0.bin"
+KOKORO_VOICE_LIST = {"af_heart": "US woman, warm (default)", "af_bella": "US woman, bright", "am_michael": "US man, calm",
+                     "am_fenrir": "US man, deep", "bf_emma": "UK woman", "bm_george": "UK man", "bm_fable": "UK man, young"}
 FORMATS = {"vertical": (1080, 1920), "square": (1080, 1080), "landscape": (1920, 1080)}
 MEDIA_DEPTS = ["Marketing", "Executive Leadership", "Sales & Business Development"]
 TRANSCRIBE_DEPTS = MEDIA_DEPTS + ["Revenue Operations & Client Success", "People, Talent & Learning",
@@ -59,8 +64,9 @@ TOOL_DEFS = {
                          "format": {"type": "string", "enum": list(FORMATS)},
                          "other_file_id": {**I, "description": "audio or .srt file for add_audio/mix_audio/subtitles, else 0"},
                          "file_name": S}),
-    "text_to_speech": _tool("text_to_speech", "Turn a script into a natural English voiceover MP3 (free, made on this PC).",
-                            {"text": S, "file_name": S}),
+    "text_to_speech": _tool("text_to_speech", "Turn a script into a natural English voiceover MP3 (free, made on this PC). "
+                            "Voices: " + "; ".join(f"{k} = {v}" for k, v in KOKORO_VOICE_LIST.items()) + ".",
+                            {"text": S, "voice": {"type": "string", "enum": list(KOKORO_VOICE_LIST)}, "file_name": S}),
     "transcribe": _tool("transcribe", "Transcribe speech in a video/audio file. Returns the text and saves an .srt "
                         "subtitles file you can burn in with edit_video.", {"file_id": I}),
     "read_scan": _tool("read_scan", "Read text from a scanned PDF or a photo (receipt, invoice, bank statement) with OCR. "
@@ -85,6 +91,36 @@ def find_tesseract() -> str | None:
         if os.path.exists(c):
             return c
     return None
+
+
+_kokoro = None
+
+
+def kokoro_ready() -> bool:
+    if not (KOKORO_MODEL.exists() and KOKORO_VOICES.exists()):
+        return False
+    try:
+        import kokoro_onnx  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def kokoro_wav(text: str, voice: str, path: Path) -> None:
+    import wave
+    import numpy as np
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        _kokoro = Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
+    lang = "en-gb" if voice.startswith("b") else "en-us"
+    samples, rate = _kokoro.create(text, voice=voice if voice in KOKORO_VOICE_LIST else "af_heart", speed=1.0, lang=lang)
+    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm)
 
 
 def piper_ready() -> bool:
@@ -124,7 +160,7 @@ class Media:
     def available(self) -> dict[str, bool]:
         ff = bool(find_ffmpeg())
         groq_key, _ = self.db.api_key("groq")
-        return {"make_video": ff, "edit_video": ff, "text_to_speech": piper_ready() and ff,
+        return {"make_video": ff, "edit_video": ff, "text_to_speech": (kokoro_ready() or piper_ready()) and ff,
                 "transcribe": ff and bool(groq_key), "read_scan": bool(find_tesseract())}
 
     def tools_for_department(self, department: str) -> list[dict]:
@@ -156,13 +192,22 @@ class Media:
             name = (inp.get("file_name") or tool).strip() or tool
             if tool == "text_to_speech":
                 import wave
-                from piper import PiperVoice
                 text = (inp.get("text") or "").strip()[:6000]
                 if not text:
                     return "Give the script text."
                 wav = tmp / "voice.wav"
-                with wave.open(str(wav), "wb") as w:
-                    PiperVoice.load(str(VOICE)).synthesize_wav(text, w)
+                made = False
+                if kokoro_ready():
+                    try:
+                        kokoro_wav(text, inp.get("voice") or "af_heart", wav)
+                        made = True
+                    except Exception:
+                        if not piper_ready():
+                            raise
+                if not made:
+                    from piper import PiperVoice
+                    with wave.open(str(wav), "wb") as w:
+                        PiperVoice.load(str(VOICE)).synthesize_wav(text, w)
                 mp3 = tmp / "voice.mp3"
                 _run([ff, "-y", "-loglevel", "error", "-i", str(wav), "-b:a", "128k", str(mp3)])
                 return save(_ext(name, ".mp3"), mp3.read_bytes())

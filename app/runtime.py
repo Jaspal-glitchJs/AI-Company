@@ -15,14 +15,15 @@ from .db import DB, TERMINAL
 import httpx
 
 from .connections import Connections, owner_only
+from .accounting import Accounting, kind_of
 from .examples import examples_text
 from .media import Media
 from .services import Services, TOOL_DEFS as SERVICE_TOOLS
 from .files import FileStore, build_file, read_for_agent, safe_filename, summarize, table_rows
-from .llm import ProviderError, Reply
+from .llm import ProviderError, QuotaExhausted, Reply
 from .mcp_client import MCPClient, MCPError
 from .prompts import ASSISTANT_ID, system_prompt
-from .roster import resolve_model, role, roles, subordinates
+from .roster import model_for, resolve_model, role, roles, subordinates
 
 log = logging.getLogger("company.runtime")
 
@@ -32,6 +33,7 @@ MAX_ATTEMPTS = 5            # temporary API errors before a task fails
 RETRY_DELAYS = (30, 120, 300, 600)   # seconds to wait before each retry (provider overloaded, rate limits...)
 DELIVERABLE_LIMIT = 6000    # chars of a delegate's deliverable passed back to the manager
 CEO_ID = 1
+LITE_PROVIDERS = {"ollama", "groq", "cerebras"}   # small models or free tiers with low tokens-per-minute limits
 HOLDS = ("needs_review", "waiting_human", "waiting_approval")   # tasks paused for a decision
 MAX_REVIEW_ROUNDS = 2       # CEO send-backs on one task before it goes to the owner instead
 
@@ -231,6 +233,7 @@ class Runtime:
         self.files = FileStore(db, files_dir)
         self.services = Services(db, mcp_transport)
         self.media = Media(db, self.files, self.services, mcp_transport)
+        self.accounting = Accounting(self.conns, mcp_transport)
         self._images_ok = False
 
     def external_tools(self, agent: dict) -> dict[str, dict]:
@@ -238,10 +241,26 @@ class Runtime:
             return {}
         return {t["name"]: t for t in self.conns.tools_for_department(agent["department"])}
 
+    def touches_client_data(self, task_id: int) -> bool:
+        """True when the task (or a manager task above it) is for a client, or uses files the owner uploaded,
+        or the agent can reach an accounting app."""
+        cur = self.db.task(task_id)
+        while cur:
+            if cur.get("client_id"):
+                return True
+            cur = self.db.task(cur["parent_id"]) if cur.get("parent_id") else None
+        if any(f.get("source") == "owner" for f in self.files.for_task(task_id)):
+            return True
+        agent = self.db.agent(self.db.task(task_id)["agent_id"])
+        return any(c["url"].startswith("builtin://") for c in self.conns.all()
+                   if c["enabled"] and agent["department"] in c["departments"])
+
     async def call_external(self, conn_id: int, tool: str, arguments: dict) -> tuple[str, bool]:
         conn = self.conns.get(conn_id)
         if not conn:
             return "Error: this app connection was removed.", True
+        if kind_of(conn["url"]):
+            return await self.accounting.call(conn, tool, arguments)
         try:
             async with MCPClient(conn["url"], conn["headers"], transport=self.mcp_transport) as c:
                 return await c.call_tool(tool, arguments)
@@ -258,13 +277,19 @@ class Runtime:
             return
         agent = db.agent(task["agent_id"])
         prov, model, effort = resolve_model(agent, db)
-        web_search = db.setting("web_search") == "true" and prov == "anthropic"   # web search is Claude-only
+        if prov != "anthropic" and db.setting("client_data_claude") != "false" and self.touches_client_data(task_id):
+            # Client books and statements never go to free or overseas model tiers that may train on data.
+            model, effort = model_for({**agent, "model_override": None}, "economy")
+            prov = "anthropic"
+            if not task.get("messages") or task["messages"] == "[]":
+                db.event(task_id, agent["id"], "system", "Client data: this task runs on Claude, not the free team model")
+        web_search =db.setting("web_search") == "true" and prov == "anthropic"   # web search is Claude-only
         messages = json.loads(task["messages"])
         if not messages:
             messages = [{"role": "user", "content": _task_message(db, task)}]
         db.update_task(task_id, status="running")
         db.event(task_id, agent["id"], "started", f"{agent['title']} started work ({prov}: {model})")
-        system = system_prompt(agent["id"], db.latest_updates_text(), lite=prov == "ollama") + "\n\n" + FILES_RULES
+        system = system_prompt(agent["id"], db.latest_updates_text(), lite=prov in LITE_PROVIDERS) + "\n\n" + FILES_RULES
         self._images_ok = prov == "anthropic"
         ext = self.external_tools(agent)
         apps = self.conns.apps_summary(agent["department"]) if ext else []
@@ -304,6 +329,9 @@ class Runtime:
                 return
             except anthropic.APIStatusError as e:
                 self._fail(task_id, f"API error {e.status_code}: {e.message}")
+                return
+            except QuotaExhausted as e:
+                self._wait_for_quota(task_id, messages, prov, e.retry_after)
                 return
             except ProviderError as e:
                 if e.status == 429 or e.status >= 500:
@@ -571,6 +599,16 @@ class Runtime:
         self.db.event(task_id, t["agent_id"], "failed", error)
         self._decision_safety_net(t)
         self._notify_parent(task_id)
+
+    def _wait_for_quota(self, task_id: int, messages: list, prov: str, seconds: float) -> None:
+        """A free plan's daily allowance is used up: hold the task (without using up a retry) until it resets."""
+        t = self.db.task(task_id)
+        resume = datetime.now(timezone.utc) + timedelta(seconds=seconds + 60)
+        self.db.update_task(task_id, status="queued", messages=json.dumps(messages),
+                            not_before=resume.isoformat(timespec="seconds"))
+        local = resume.astimezone().strftime("%d %b %H:%M")
+        self.db.event(task_id, t["agent_id"], "retry",
+                      f"Free daily limit used up on {prov}. The task carries on by itself at about {local}.")
 
     def _retry_later(self, task_id: int, messages: list, error: str) -> None:
         t = self.db.task(task_id)

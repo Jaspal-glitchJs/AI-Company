@@ -467,7 +467,26 @@ async function appsPage() {
   const { connections, departments } = await api("/api/connections");
   const ruleSel = (c, t) => `<select data-rule="${c.id}" data-tool="${esc(t.name)}">
     ${[["allowed", "Allowed (runs directly)"], ["approval", "Needs my approval"], ["blocked", "Blocked"]].map(([v, l]) => `<option value="${v}" ${t.rule === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  const signin = new URLSearchParams(location.hash.split("?")[1] || "").get("signin");
   view.innerHTML = `<h2>Connected apps</h2>
+  ${signin ? `<p class="${signin === "ok" ? "" : "error"}">${signin === "ok" ? "✅ Signed in. Agents in the accounting teams can now read the books; changes wait for approval." : "❌ Sign-in " + esc(signin)}</p>` : ""}
+  <div class="panel" style="margin-bottom:16px">
+    <h3>QuickBooks Online &amp; Xero (direct, free)</h3>
+    <ol class="tight">
+      <li>Create a free developer account: <a href="https://developer.intuit.com" target="_blank" rel="noopener">developer.intuit.com</a> (QuickBooks; it includes a free test company with sample data) or <a href="https://developer.xero.com/app/manage" target="_blank" rel="noopener">developer.xero.com</a> (Xero, choose "Web app").</li>
+      <li>Create an app there and add this <b>Redirect URI</b>: <code>${esc(location.origin)}/api/oauth/callback</code></li>
+      <li>Copy the app's <b>Client ID</b> and <b>Client Secret</b> below and click <b>Add</b>, then <b>Sign in</b> and choose the company.</li>
+    </ol>
+    <p class="muted">Safety: reading the books and reports runs directly. Creating or changing records waits for approval. Payments, deletions and voids always come to you. Tasks for these teams always run on Claude, never a free model.</p>
+    <form id="addAcc" class="grid" style="grid-template-columns:1fr 1fr;gap:8px;max-width:820px">
+      <label>App<select name="kind"><option value="quickbooks">QuickBooks Online</option><option value="xero">Xero</option></select></label>
+      <label>Environment (QuickBooks)<select name="environment"><option value="sandbox">Test company (sandbox)</option><option value="production">Real companies (production)</option></select></label>
+      <label>Client ID<input name="client_id" data-keep autocomplete="off" required style="width:100%"></label>
+      <label>Client Secret<input name="client_secret" data-keep type="password" autocomplete="off" required style="width:100%"></label>
+      <div></div><div class="row end"><button class="btn primary">Add</button></div>
+    </form>
+    <p id="accMsg"></p>
+  </div>
   <div class="panel" style="margin-bottom:16px">
     <h3>How to connect your apps (Composio, free plan)</h3>
     <ol class="tight">
@@ -488,10 +507,10 @@ async function appsPage() {
   </div>
   ${connections.length ? connections.map((c) => `<div class="panel" style="margin-bottom:16px">
     <div class="row" style="justify-content:space-between"><h3>${esc(c.name)} ${c.enabled ? "" : '<span class="pill">disabled</span>'}</h3>
-      <div class="row"><button class="btn small" data-refresh="${c.id}">Refresh tools</button>
+      <div class="row">${c.kind ? `<a class="btn small primary" href="/api/connections/${c.id}/signin">${c.signed_in ? "Sign in again" : "Sign in"}</a>` : `<button class="btn small" data-refresh="${c.id}">Refresh tools</button>`}
         <button class="btn small" data-toggle="${c.id}" data-on="${c.enabled ? 1 : 0}">${c.enabled ? "Disable" : "Enable"}</button>
         <button class="btn small danger" data-remove="${c.id}">Remove</button></div></div>
-    <p class="muted">${esc(c.url)} · key ${esc(Object.values(c.headers)[0] || "none")} · ${c.tools.length} tools: ${c.counts.allowed} allowed, ${c.counts.approval} need approval, ${c.counts.blocked} blocked</p>
+    <p class="muted">${c.kind ? (c.signed_in ? `✅ Signed in${c.org ? " to " + esc(c.org) : ""}` : "⚠️ Not signed in yet") : esc(c.url) + " · key " + esc(Object.values(c.headers)[0] || "none")} · ${c.tools.length} tools: ${c.counts.allowed} allowed, ${c.counts.approval} need approval, ${c.counts.blocked} blocked</p>
     <details><summary><b>Which departments can use it</b> (${c.departments.length})</summary>
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:8px">
       ${departments.map((d) => `<label><input type="checkbox" data-dept="${c.id}" value="${esc(d)}" ${c.departments.includes(d) ? "checked" : ""}> ${esc(d)}</label>`).join("")}</div>
@@ -507,6 +526,14 @@ async function appsPage() {
       const r = await post("/api/connections", { name: f.get("name"), url: f.get("url"), header_name: f.get("header_name"), api_key: f.get("api_key") });
       await appsPage(); $("#connMsg").textContent = (r.ok ? "✅ " : "❌ ") + r.message;
     } catch (err) { $("#connMsg").textContent = "❌ " + err.message; }
+  };
+  $("#addAcc").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await post("/api/connections/accounting", { kind: f.get("kind"), environment: f.get("environment"), client_id: f.get("client_id"), client_secret: f.get("client_secret") });
+      await appsPage(); toast("Added. Now click Sign in on it.");
+    } catch (err) { $("#accMsg").textContent = "❌ " + err.message; }
   };
   const put = (u, b) => api(u, { method: "PUT", body: JSON.stringify(b) });
   view.querySelectorAll("[data-rule]").forEach((sel) => sel.onchange = async () => {
@@ -625,7 +652,7 @@ async function toolsPage() {
   <div class="panel" style="margin-bottom:16px"><h3>🎬 On this PC (video, voice, captions, scanned documents)</h3>
     <ul class="tight">
       <li>${ok(md.ffmpeg, "FFmpeg: video making & editing (marketing, sales, executives)", "FFmpeg not found")}</li>
-      <li>${ok(md.voice, "Piper voice: free English voiceovers", "Voice not installed")}</li>
+      <li>${ok(md.voice, md.kokoro ? "Kokoro voices: natural US and UK voiceovers" : "Piper voice: free English voiceovers (Kokoro not installed yet)", "Voice not installed")}</li>
       <li>${ok(md.captions, "Captions: speech-to-text via your free Groq key", "Captions need a Groq key (Models page)")}</li>
       <li>${ok(md.tesseract, "Tesseract: reads scanned PDFs and receipt photos (finance teams)", "Tesseract not installed yet")}</li>
     </ul></div>
@@ -669,6 +696,13 @@ async function settingsPage() {
     </div>
     <form id="sf">
       <label class="block"><input type="checkbox" name="autopilot" ${s.autopilot ? "checked" : ""}> Autopilot: agents run their recurring duties (weekly plans, briefings, reviews)</label>
+      <div class="block" style="margin-left:24px">
+        <label class="block"><input type="checkbox" name="daily_work" ${s.daily_work ? "checked" : ""}> <b>Every agent starts a daily work session</b> at
+          <input type="time" name="daily_start" value="${esc(s.daily_start)}" style="width:110px"></label>
+        <label class="block">Time zone <input name="timezone" placeholder="blank = this computer's clock" value="${esc(s.timezone)}" style="width:220px"> <span class="muted">e.g. Asia/Kolkata</span></label>
+        <label class="block">Company goal (every agent works toward it each day)<br>
+          <textarea name="company_goal" rows="2" style="width:100%">${esc(s.company_goal)}</textarea></label>
+      </div>
       <label class="block"><input type="checkbox" name="ceo_handles" ${s.ceo_handles ? "checked" : ""}> <b>The CEO handles reviews, questions and app approvals.</b> You only get what the CEO can't decide. Payments and deletions always come to you.</label>
       <label class="block"><input type="checkbox" name="paused" ${s.paused ? "checked" : ""}> Pause all agents</label>
       <p class="muted">Model choice (Claude Economy / Balanced / any provider) is on the <a href="#/models">Models</a> page.</p>
@@ -685,7 +719,9 @@ async function settingsPage() {
     await api("/api/settings", { method: "PUT", body: JSON.stringify({
       autopilot: f.autopilot.checked, paused: f.paused.checked, concurrency: +f.concurrency.value,
       daily_budget: +f.daily_budget.value, max_turns_per_task: +f.max_turns_per_task.value,
-      web_search: f.web_search.checked, ceo_handles: f.ceo_handles.checked }) });
+      web_search: f.web_search.checked, ceo_handles: f.ceo_handles.checked,
+      daily_work: f.daily_work.checked, daily_start: f.daily_start.value, timezone: f.timezone.value,
+      company_goal: f.company_goal.value }) });
     toast("Settings saved"); render();
 api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove("hidden"); }).catch(() => {});
   };
@@ -693,7 +729,7 @@ api("/api/me").then((m) => { if (m.login_enabled) $("#logout").classList.remove(
 
 // ------------------------------------------------------------------ router
 async function render() {
-  const [, page, id] = location.hash.split("/");
+  const [, page, id] = location.hash.split("?")[0].split("/");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active",
     a.dataset.nav === ({ "": "office", office: "office", overview: "overview", clients: "clients", client: "clients", team: "team", agent: "team", tasks: "tasks", task: "tasks", settings: "settings", models: "models", apps: "apps", tools: "tools" }[page || ""])));
   try {

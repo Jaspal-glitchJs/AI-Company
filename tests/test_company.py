@@ -9,7 +9,7 @@ from app.db import DB
 from app.llm import Reply
 from app.roster import chain_of_command, roles, seed, subordinates
 from app.runtime import Runtime
-from app.worker import Scheduler, Worker, last_due
+from app.worker import Scheduler, Worker, last_daily, last_due
 
 
 def tu(name, i=0, **inp):
@@ -205,6 +205,36 @@ def test_scheduler_only_with_autopilot(tmp_path):
     assert "Weekly business briefing" in titles     # CEO, Monday 07:00
     assert "Daily bookkeeping checklist" in titles  # daily 06:00
     assert s.tick(monday_noon) == []                # not duplicated
+
+
+def test_daily_work_sessions_at_local_time(tmp_path):
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("timezone", "Asia/Kolkata")
+    db.set_setting("daily_start", "10:00")              # 04:30 UTC
+    db.set_setting("company_goal", "Win CPA firms as clients")
+    db.set_setting("autopilot", "true")
+    db.set_setting("autopilot_since", datetime(2026, 12, 1, 0, tzinfo=timezone.utc).isoformat())
+    s = Scheduler(db)
+    daily = lambda ids: [t for t in ids if db.task(t)["title"] == "Daily work session"]
+    assert daily(s.tick(datetime(2026, 12, 1, 4, 20, tzinfo=timezone.utc))) == []    # 09:50 in India
+    made = daily(s.tick(datetime(2026, 12, 1, 4, 35, tzinfo=timezone.utc)))         # 10:05 in India
+    assert len(made) == 100                                                          # everyone except the assistant
+    assert 101 not in {db.task(t)["agent_id"] for t in made}
+    assert "Win CPA firms as clients" in db.task(made[0])["instructions"]
+    assert daily(s.tick(datetime(2026, 12, 1, 9, tzinfo=timezone.utc))) == []        # once a day
+    for t in made:
+        db.x("UPDATE tasks SET status='done' WHERE id=?", (t,))
+    assert len(daily(s.tick(datetime(2026, 12, 2, 4, 31, tzinfo=timezone.utc)))) == 100   # next morning
+    db.set_setting("daily_work", "false")
+    assert daily(s.tick(datetime(2026, 12, 3, 5, tzinfo=timezone.utc))) == []
+
+
+def test_last_daily():
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Asia/Kolkata")
+    assert last_daily("10:00", tz, datetime(2026, 12, 1, 10, 38, tzinfo=timezone.utc)).isoformat() == "2026-12-01T04:30:00+00:00"
+    assert last_daily("10:00", tz, datetime(2026, 12, 1, 3, tzinfo=timezone.utc)).day == 30
 
 
 def test_last_due():
@@ -1214,3 +1244,162 @@ def test_training_api(tmp_path, monkeypatch):
     assert c.get("/api/training/export").text == ""
     r = c.put("/api/settings", json={"cost_mode": "mix", "team_model": "ollama:qwen3:4b-instruct"}).json()
     assert r["cost_mode"] == "mix" and r["team_model"] == "ollama:qwen3:4b-instruct"
+
+
+def _gemini_transport(exhausted: set, seen: list):
+    import httpx as _h
+    def handler(req):
+        body = _json.loads(req.content)
+        seen.append(body["model"])
+        if body["model"] in exhausted:
+            return _h.Response(429, text='[{"error": {"code": 429, "message": "Quota exceeded for metric: '
+                               'generate_content_free_tier_requests ... requests per day ... Please retry in 2h5m3.5s."}}]')
+        return _h.Response(200, json={"choices": [{"message": {"role": "assistant", "content": None, "tool_calls": [
+            {"id": "c1", "type": "function", "function": {"name": "complete_task", "arguments": _json.dumps(
+                {"summary": "ok", "deliverable": "# Done on " + body["model"]})}}]}, "finish_reason": "tool_calls"}]})
+    return _h.MockTransport(handler)
+
+
+def test_gemini_free_falls_back_to_next_model(tmp_path):
+    from app.llm import GEMINI_FREE_CHAIN, Router
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.save_api_key("gemini", "k")
+    db.x("UPDATE agents SET model_override='gemini:gemini-2.5-flash' WHERE id=52")
+    seen = []
+    rt = Runtime(db, Router(db, transport=_gemini_transport({"gemini-2.5-flash", GEMINI_FREE_CHAIN[0]}, seen)))
+    tid = db.create_task(52, "Hi", "do it")
+    asyncio.run(Worker(db, rt).drain())
+    t = db.task(tid)
+    assert t["status"] == "done" and t["deliverable"] == f"# Done on {GEMINI_FREE_CHAIN[1]}"
+    assert seen[:3] == ["gemini-2.5-flash", GEMINI_FREE_CHAIN[0], GEMINI_FREE_CHAIN[1]]   # no waiting on a daily limit
+
+
+def test_gemini_all_used_up_waits_instead_of_failing(tmp_path):
+    from app.llm import GEMINI_FREE_CHAIN, Router
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.save_api_key("gemini", "k")
+    db.x("UPDATE agents SET model_override='gemini:gemini-2.5-flash' WHERE id=52")
+    rt = Runtime(db, Router(db, transport=_gemini_transport(set(GEMINI_FREE_CHAIN) | {"gemini-2.5-flash"}, [])))
+    tid = db.create_task(52, "Hi", "do it")
+    asyncio.run(rt.run(tid))
+    t = db.task(tid)
+    assert t["status"] == "queued" and t["attempts"] == 0 and t["not_before"]
+    wait = datetime.fromisoformat(t["not_before"]) - datetime.now(timezone.utc)
+    assert 7000 < wait.total_seconds() < 7600                     # about 2h05m, from Google's message
+    assert "carries on by itself" in db.q("SELECT message FROM events WHERE task_id=? ORDER BY id DESC", (tid,))[0]["message"]
+
+
+def _acc_transport(seen: list):
+    import httpx as _h
+    def handler(req):
+        seen.append((req.method, str(req.url)))
+        u = str(req.url)
+        if "tokens/bearer" in u or "identity.xero.com/connect/token" in u:
+            return _h.Response(200, json={"access_token": "AT", "refresh_token": "RT", "expires_in": 3600})
+        if u.startswith("https://api.xero.com/connections"):
+            return _h.Response(200, json=[{"tenantId": "T1", "tenantName": "Demo Org"}])
+        if "/query" in u:
+            return _h.Response(200, json={"QueryResponse": {"Invoice": [{"Id": "1", "TotalAmt": 100}]}})
+        if req.method == "POST" and u.split("?")[0].endswith("/invoice"):
+            return _h.Response(200, json={"Invoice": {"Id": "9"}})
+        return _h.Response(200, json={"ok": True})
+    return _h.MockTransport(handler)
+
+
+def _qbo_setup(tmp_path, seen):
+    import asyncio as _a
+    from app.accounting import ACCOUNTING_DEPTS, tools_for as acc_tools
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("ceo_handles", "false")
+    rt = Runtime(db, FakeLLM(lambda a, m: []), mcp_transport=_acc_transport(seen))
+    cid = rt.conns.create("QuickBooks Online", "builtin://quickbooks?env=sandbox", {"client_id": "id", "client_secret": "s"})
+    rt.conns.store_tools(cid, acc_tools("quickbooks"), first_time=True)
+    rt.conns.update(cid, departments=list(ACCOUNTING_DEPTS))
+    link = rt.accounting.auth_link(rt.conns.get(cid), "http://localhost:8080/api/oauth/callback")
+    state = link.split("state=")[1]
+    assert rt.accounting.conn_for_state(state) == cid
+    _a.run(rt.accounting.finish_connect(cid, "CODE", "http://localhost:8080/api/oauth/callback", "REALM1"))
+    return db, rt, cid
+
+
+def test_quickbooks_read_runs_and_write_needs_approval(tmp_path):
+    seen = []
+    db, rt, cid = _qbo_setup(tmp_path, seen)
+    assert rt.conns.get(cid)["headers"]["realm_id"] == "REALM1"
+    rules = rt.conns.get(cid)["tool_rules"]
+    assert rules["QUERY_RECORDS"] == "allowed" and rules["CREATE_RECORD"] == "approval"
+    tools = {t["_tool"]: t["name"] for t in rt.external_tools(db.agent(47)).values()}
+    script = iter([
+        [tu(tools["QUERY_RECORDS"], query="SELECT * FROM Invoice")],
+        [tu(tools["CREATE_RECORD"], entity="Invoice", data={"Line": []})],
+        [tu("complete_task", summary="done", deliverable="# Invoice drafted")],
+    ])
+    rt.llm = FakeLLM(lambda a, m: next(script))
+    tid = db.create_task(47, "Invoices", "check and create")
+    asyncio.run(rt.run(tid))
+    t = db.task(tid)
+    assert t["status"] == "waiting_approval"
+    assert any("/v3/company/REALM1/query" in u for _, u in seen)
+    a = db.one("SELECT * FROM actions WHERE task_id=?", (tid,))
+    asyncio.run(rt.approve_action(a["id"]))
+    assert any(m == "POST" and "/v3/company/REALM1/invoice" in u for m, u in seen)
+    asyncio.run(rt.run(tid))
+    assert db.task(tid)["status"] == "done"
+
+
+def test_accounting_money_and_voids_are_owner_only(tmp_path):
+    from app.connections import owner_only
+    assert owner_only("CREATE_RECORD", {"entity": "BillPayment", "data": {}})
+    assert owner_only("DELETE_RECORD", {"entity": "Invoice", "id": "1", "sync_token": "0"})
+    assert owner_only("UPDATE_RECORD", {"endpoint": "Invoices", "id": "x", "data": {"Status": "VOIDED"}})
+    assert not owner_only("CREATE_RECORD", {"entity": "Invoice", "data": {"Line": []}})
+
+
+def test_client_data_never_goes_to_free_models(tmp_path):
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    db.set_setting("cost_mode", "mix")
+    db.set_setting("team_model", "gemini:gemini-3.1-flash-lite")
+    seen = []
+    class Spy(FakeLLM):
+        async def respond(self, **kw):
+            seen.append(kw.get("provider", "anthropic"))
+            return await super().respond(**kw)
+    rt = Runtime(db, Spy(lambda a, m: [tu("complete_task", summary="s", deliverable="d")]))
+    cid = db.insert("INSERT INTO clients(name, created_at) VALUES ('ACME', '2026-12-01')")
+    t1 = db.create_task(52, "Marketing idea", "x")
+    t2 = db.create_task(52, "Books", "x")
+    db.x("UPDATE tasks SET client_id=? WHERE id=?", (cid, t2))
+    asyncio.run(rt.run(t1))
+    asyncio.run(rt.run(t2))
+    assert seen == ["gemini", "anthropic"]
+
+
+def test_modelscope_image_first_then_cloudflare_backup(tmp_path):
+    import httpx as _h
+    from app.services import Services
+    db = DB(tmp_path / "t.db")
+    seed(db)
+    calls = []
+    def handler(req):
+        u = str(req.url)
+        calls.append(u)
+        if u.endswith("/images/generations"):
+            assert req.headers["X-ModelScope-Async-Mode"] == "true"
+            return _h.Response(200, json={"task_id": "t1"})
+        if "/tasks/t1" in u:
+            return _h.Response(200, json={"task_status": "SUCCEED", "output_images": ["https://img.example/x.png"]})
+        if u == "https://img.example/x.png":
+            return _h.Response(200, content=b"PNGDATA")
+        return _h.Response(500, text="no")
+    s = Services(db, transport=_h.MockTransport(handler))
+    s.poll_seconds = 0
+    s.save("modelscope", key="k")
+    saved = {}
+    out = asyncio.run(s.call("generate_image", {"prompt": "Year-end tips", "file_name": "post"},
+                             save_file=lambda n, d: saved.update({n: d}) or "saved"))
+    assert out == "saved" and saved == {"post.png": b"PNGDATA"}
+    assert [t["name"] for t in s.tools_for_department("Marketing")].count("generate_image") == 1

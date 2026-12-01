@@ -65,7 +65,7 @@ def inner_slugs(arguments: dict) -> list[str]:
     for it in items if isinstance(items, list) else []:
         if isinstance(it, dict):
             slugs.append(str(it.get("tool_slug") or it.get("slug") or it.get("action") or it.get("name") or ""))
-    for key in ("tool_slug", "action", "action_name"):
+    for key in ("tool_slug", "action", "action_name", "entity", "endpoint"):
         if arguments.get(key):
             slugs.append(str(arguments[key]))
     return slugs
@@ -76,7 +76,8 @@ OWNER_ONLY = re.compile(r"PAY|TRANSFER|REFUND|DELETE|REMOVE|TRASH|PAYROLL|CHARGE
 
 def owner_only(tool: str, arguments: dict) -> bool:
     """Money movement and deletions are never decided by an agent, not even the CEO."""
-    return any(OWNER_ONLY.search(s.upper()) for s in [tool, *inner_slugs(arguments or {})])
+    from .accounting import destructive_args
+    return destructive_args(arguments or {}) or         any(OWNER_ONLY.search(s.upper()) for s in [tool, *inner_slugs(arguments or {})])
 
 
 def inner_slug_rule(arguments: dict) -> str:

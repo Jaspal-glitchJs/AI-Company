@@ -117,6 +117,43 @@ def last_due(cadence: str, hour: int, at: datetime) -> datetime:
     raise ValueError(f"bad cadence {cadence}")
 
 
+DAILY_TITLE = "Daily work session"
+ASSISTANT_ID = 101
+
+
+def local_zone(name: str):
+    if name:
+        try:
+            from zoneinfo import ZoneInfo
+            return ZoneInfo(name)
+        except Exception:
+            pass
+    return datetime.now().astimezone().tzinfo      # this computer's clock
+
+
+def last_daily(start: str, tz, at: datetime) -> datetime:
+    """Most recent HH:MM in timezone `tz` at or before `at`, returned in UTC."""
+    h, _, m = (start or "10:00").partition(":")
+    local = at.astimezone(tz)
+    base = local.replace(hour=int(h), minute=int(m or 0), second=0, microsecond=0)
+    if base > local:
+        base -= timedelta(days=1)
+    return base.astimezone(timezone.utc)
+
+
+def daily_instructions(goal: str, day: str) -> str:
+    goal = goal.strip() or "Grow the firm: win and serve more clients profitably."
+    return (f"Your daily work session for {day}.\n\nCompany goal: {goal}\n\n"
+            "1. Check your notes (read_notes) for what you did and planned before.\n"
+            "2. Do one concrete, useful piece of work from your own role that moves the company goal forward: "
+            "a draft, a target list, a checklist, an analysis, a template or a process. Build on earlier work instead "
+            "of repeating it.\n"
+            "3. Save what you produced, what you learned and your plan for tomorrow with save_note.\n\n"
+            "Keep it to about one page. Do not delegate: everyone on your team has their own daily session. "
+            "Nothing is sent or posted to anyone outside the firm. Finish with complete_task, or submit_for_review "
+            "if it is client-facing or public.")
+
+
 class Scheduler:
     def __init__(self, db: DB):
         self.db = db
@@ -130,9 +167,17 @@ class Scheduler:
         since = self.db.setting("autopilot_since")
         since_dt = datetime.fromisoformat(since) if since else at
         runs = {r["duty_key"]: datetime.fromisoformat(r["last_run"]) for r in self.db.q("SELECT * FROM duty_runs")}
+        duties = [{**d, "due": last_due(d["cadence"], d["hour_utc"], at)} for d in load_duties()]
+        if self.db.setting("daily_work") != "false":
+            tz = local_zone(self.db.setting("timezone") or "")
+            due = last_daily(self.db.setting("daily_start") or "10:00", tz, at)
+            text = daily_instructions(self.db.setting("company_goal") or "", due.astimezone(tz).strftime("%A %d %B %Y"))
+            for a in self.db.q("SELECT id FROM agents WHERE id<>? ORDER BY id", (ASSISTANT_ID,)):
+                duties.append({"key": f"daily-work-{a['id']}", "agent_id": a["id"], "title": DAILY_TITLE,
+                               "instructions": text, "due": due})
         created = []
-        for d in load_duties():
-            due = last_due(d["cadence"], d["hour_utc"], at)
+        for d in duties:
+            due = d["due"]
             if due < since_dt or (d["key"] in runs and runs[d["key"]] >= due):
                 continue
             agent = self.db.agent(d["agent_id"])

@@ -8,7 +8,7 @@ import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
@@ -20,6 +20,7 @@ from .db import DB, ROOT, today
 from .connections import ALL_DEPTS, RULES, mask_headers
 from .llm import ProviderError, Router
 from .mcp_client import MCPClient, MCPError
+from .accounting import ACCOUNTING_DEPTS, KINDS as ACC_KINDS, AccountingError, kind_of, tools_for as acc_tools
 from .prompts import system_prompt
 from .providers import BY_ID, PROVIDERS, needs_key, parse_model_ref
 from .roster import COST_MODES, MODELS, chain_of_command, direct_reports, resolve_model, role, seed
@@ -64,6 +65,15 @@ class Text(BaseModel):
     title: str | None = None
 
 
+class AccountingIn(BaseModel):
+    kind: str
+    client_id: str = ""
+    client_secret: str = ""
+    environment: str = "sandbox"
+    name: str | None = None
+    scopes: str | None = None
+
+
 class Settings(BaseModel):
     autopilot: bool | None = None
     paused: bool | None = None
@@ -75,6 +85,10 @@ class Settings(BaseModel):
     ceo_handles: bool | None = None
     team_model: str | None = None
     default_model: str | None = None
+    daily_work: bool | None = None
+    daily_start: str | None = None
+    timezone: str | None = None
+    company_goal: str | None = Field(default=None, max_length=2000)
 
 
 class ConnIn(BaseModel):
@@ -425,7 +439,9 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
                 "default_model": db.setting("default_model"),
                 "cost_mode": db.setting("cost_mode"), "web_search": db.setting("web_search") == "true",
                 "ceo_handles": db.setting("ceo_handles") != "false",
-                "team_model": db.setting("team_model") or "", "examples": examples.count(db), "models": MODELS}
+                "team_model": db.setting("team_model") or "", "examples": examples.count(db), "models": MODELS,
+                "daily_work": db.setting("daily_work") != "false", "daily_start": db.setting("daily_start") or "10:00",
+                "timezone": db.setting("timezone") or "", "company_goal": db.setting("company_goal") or ""}
 
     @app.put("/api/settings")
     async def put_settings(body: Settings):
@@ -455,6 +471,24 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
             db.set_setting("team_model", body.team_model)
         if body.ceo_handles is not None:
             db.set_setting("ceo_handles", "true" if body.ceo_handles else "false")
+        if body.daily_work is not None:
+            db.set_setting("daily_work", "true" if body.daily_work else "false")
+        if body.daily_start is not None:
+            import re as _re
+            if not _re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", body.daily_start.strip()):
+                raise HTTPException(400, "Daily start must look like 10:00 (24-hour clock)")
+            db.set_setting("daily_start", body.daily_start.strip())
+        if body.timezone is not None:
+            tz = body.timezone.strip()
+            if tz:
+                try:
+                    from zoneinfo import ZoneInfo
+                    ZoneInfo(tz)
+                except Exception:
+                    raise HTTPException(400, f"Unknown time zone '{tz}'. Use a name like Asia/Kolkata or Europe/London.")
+            db.set_setting("timezone", tz)
+        if body.company_goal is not None:
+            db.set_setting("company_goal", body.company_goal.strip())
         if body.paused is not None:
             db.set_setting("paused", "true" if body.paused else "false")
         for k in ("concurrency", "daily_budget", "max_turns_per_task"):
@@ -538,9 +572,9 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
 
     @app.get("/api/media")
     def media_status():
-        from .media import find_ffmpeg, find_tesseract, piper_ready
+        from .media import find_ffmpeg, find_tesseract, kokoro_ready, piper_ready
         a = runtime.media.available()
-        return {"ffmpeg": bool(find_ffmpeg()), "voice": piper_ready(), "tesseract": bool(find_tesseract()),
+        return {"ffmpeg": bool(find_ffmpeg()), "voice": piper_ready() or kokoro_ready(), "kokoro": kokoro_ready(), "tesseract": bool(find_tesseract()),
                 "captions": a["transcribe"], "tools": a}
 
     @app.put("/api/services/{sid}")
@@ -640,14 +674,21 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
 
     def conn_out(c: dict) -> dict:
         rules = c["tool_rules"]
-        return {"id": c["id"], "name": c["name"], "url": c["url"], "enabled": c["enabled"],
-                "headers": mask_headers(c["headers"]), "departments": c["departments"], "updated_at": c["updated_at"],
+        kind = kind_of(c["url"])
+        shown = {k: v for k, v in c["headers"].items() if k in ("client_id", "client_secret")} if kind else c["headers"]
+        return {"id": c["id"], "name": c["name"], "url": c["url"], "enabled": c["enabled"], "kind": kind,
+                "signed_in": bool(c["headers"].get("refresh_token")) if kind else None,
+                "org": (c["headers"].get("tenant_name") or c["headers"].get("realm_id")) if kind else None,
+                "headers": mask_headers(shown), "departments": c["departments"], "updated_at": c["updated_at"],
                 "tools": [{"name": t["name"], "description": t["description"][:300],
                            "rule": rules.get(t["name"], "approval")} for t in c["tools_cache"]],
                 "counts": {r: sum(1 for t in c["tools_cache"] if rules.get(t["name"], "approval") == r) for r in RULES}}
 
     async def refresh_tools(cid: int, first_time: bool) -> tuple[bool, str]:
         c = conns.get(cid)
+        if kind_of(c["url"]):
+            conns.store_tools(cid, acc_tools(kind_of(c["url"])), first_time=False)
+            return True, "Built-in connection."
         try:
             async with MCPClient(c["url"], c["headers"], transport=runtime.mcp_transport, timeout=60) as m:
                 tools = await m.list_tools()
@@ -711,6 +752,49 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         _conn(cid)
         ok, msg = await refresh_tools(cid, first_time=False)
         return {"ok": ok, "message": msg, "connection": conn_out(conns.get(cid))}
+
+    # ---- built-in accounting connections (QuickBooks Online, Xero) ------------
+    def redirect_uri(request: Request) -> str:
+        return str(request.base_url).rstrip("/") + "/api/oauth/callback"
+
+    @app.post("/api/connections/accounting")
+    def add_accounting(body: AccountingIn, request: Request):
+        if body.kind not in ACC_KINDS:
+            raise HTTPException(400, "kind must be quickbooks or xero")
+        if not body.client_id.strip() or not body.client_secret.strip():
+            raise HTTPException(400, "Paste the Client ID and Client Secret from your developer app")
+        env = "production" if body.environment == "production" else "sandbox"
+        url = f"builtin://{body.kind}" + (f"?env={env}" if body.kind == "quickbooks" else "")
+        headers = {"client_id": body.client_id.strip(), "client_secret": body.client_secret.strip()}
+        if body.scopes and body.scopes.strip():
+            headers["scopes"] = body.scopes.strip()
+        name = (body.name or ACC_KINDS[body.kind]["name"]).strip()
+        cid = conns.create(name, url, headers)
+        conns.store_tools(cid, acc_tools(body.kind), first_time=True)
+        conns.update(cid, departments=list(ACCOUNTING_DEPTS))
+        db.event(None, None, "system", f"Accounting connection added: {name} (sign-in needed)")
+        return {"connection": conn_out(conns.get(cid)), "redirect_uri": redirect_uri(request)}
+
+    @app.get("/api/connections/{cid}/signin")
+    def accounting_signin(cid: int, request: Request):
+        c = _conn(cid)
+        if not kind_of(c["url"]):
+            raise HTTPException(400, "Only QuickBooks and Xero connections sign in here")
+        return RedirectResponse(runtime.accounting.auth_link(c, redirect_uri(request)))
+
+    @app.get("/api/oauth/callback")
+    async def oauth_callback(request: Request, code: str = "", state: str = "", realmId: str = "",
+                             error: str = ""):
+        cid = runtime.accounting.conn_for_state(state)
+        if error or not code or cid is None:
+            msg = error or "the sign-in link expired; try again"
+            return RedirectResponse("/#/apps?signin=" + quote(f"failed: {msg}"))
+        try:
+            org = await runtime.accounting.finish_connect(cid, code, redirect_uri(request), realmId)
+        except AccountingError as e:
+            return RedirectResponse("/#/apps?signin=" + quote(f"failed: {e}"))
+        db.event(None, None, "system", f"Accounting connection signed in: {conns.get(cid)['name']} ({org})")
+        return RedirectResponse("/#/apps?signin=ok")
 
     @app.put("/api/connections/{cid}/tools/{tool}")
     def set_tool_rule(cid: int, tool: str, body: RuleIn):
