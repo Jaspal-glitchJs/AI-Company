@@ -139,6 +139,10 @@ CREATE TABLE IF NOT EXISTS knowledge_updates (
     body TEXT NOT NULL,
     author TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS file_blobs (
+    file_id INTEGER PRIMARY KEY,
+    data BLOB NOT NULL
+);
 """
 MIGRATIONS = (("forward_title", "TEXT"), ("forwarded_task_id", "INTEGER"), ("kind", "TEXT"),
               ("searches", "INTEGER NOT NULL DEFAULT 0"), ("client_id", "INTEGER"),
@@ -154,7 +158,7 @@ UPDATES_HEADER = ("# Latest approved updates\n"
 def pg_schema(sql: str) -> str:
     """Translate the SQLite schema to Postgres."""
     sql = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
-    return sql.replace(" REAL ", " DOUBLE PRECISION ")
+    return sql.replace(" REAL ", " DOUBLE PRECISION ").replace(" BLOB ", " BYTEA ")
 
 
 def pg_sql(sql: str) -> str:

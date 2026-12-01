@@ -696,6 +696,10 @@ def create_app(db_path=None, llm=None, can_run=None, background=True, db_url=Non
         f = store.get(fid)
         if not f:
             raise HTTPException(404, "No such file")
+        if store.in_database(f):
+            from fastapi.responses import Response
+            return Response(store.data(f), media_type=f["mime"] or "application/octet-stream",
+                            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(f['name'])}"})
         return FileResponse(store.path(f), filename=f["name"], media_type=f["mime"] or "application/octet-stream")
 
     @app.delete("/api/files/{fid}")

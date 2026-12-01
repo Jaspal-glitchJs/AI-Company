@@ -1441,3 +1441,15 @@ def test_scouts_change_settings_only_after_ceo_approval(tmp_path):
     a = asyncio.run(rt.call_external(next(c["id"] for c in rt.conns.all() if c["name"] == "Company settings"),
                                      "SET_TEAM_MODEL", {"model": "openai:gpt-x", "reason": "x"}))
     assert a[1] and "not a free provider" in a[0]                    # paid providers can't be chosen
+
+
+def test_files_can_live_in_the_database(tmp_path, monkeypatch):
+    from app.files import FileStore
+    monkeypatch.setenv("FILES_IN_DB", "1")
+    db = DB(tmp_path / "t.db")
+    store = FileStore(db, tmp_path / "files")
+    f = store.save("report.csv", b"a,b\n1,2\n", source="owner")
+    assert f["stored_name"].startswith("db:") and not (tmp_path / "files").exists()
+    assert store.data(f) == b"a,b\n1,2\n"
+    store.delete(f["id"])
+    assert not db.q("SELECT * FROM file_blobs")

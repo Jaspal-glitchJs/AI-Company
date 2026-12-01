@@ -36,10 +36,18 @@ def safe_filename(name: str) -> str:
 
 
 # ---------------------------------------------------------------------- storage
+DB_FILE_LIMIT = 30 * 1024 * 1024    # files up to this size go in the database when it is Postgres
+
+
 class FileStore:
+    """Files on disk, or (online, with Postgres) inside the database, because free servers such as Render lose
+    their disk on every restart. Set FILES_IN_DB=1 to force database storage."""
+
     def __init__(self, db: DB, folder: Path | None = None):
+        import os
         self.db = db
         self.dir = Path(folder or FILES_DIR)
+        self.in_db = db.pg or os.environ.get("FILES_IN_DB") == "1"
 
     def save(self, name: str, data: bytes, *, source: str, client_id: int | None = None,
              task_id: int | None = None, agent_id: int | None = None) -> dict:
@@ -54,8 +62,12 @@ class FileStore:
             "INSERT INTO files(client_id, task_id, agent_id, name, mime, size, stored_name, source, created_at)"
             " VALUES (?, ?, ?, ?, ?, ?, '', ?, ?)", (client_id, task_id, agent_id, name, mime, len(data), source, now()))
         stored = f"{fid}_{name}"
-        self.dir.mkdir(parents=True, exist_ok=True)
-        (self.dir / stored).write_bytes(data)
+        if self.in_db and len(data) <= DB_FILE_LIMIT:
+            self.db.x("INSERT INTO file_blobs(file_id, data) VALUES (?, ?)", (fid, data))
+            stored = "db:" + stored
+        else:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            (self.dir / stored).write_bytes(data)
         self.db.x("UPDATE files SET stored_name=? WHERE id=?", (stored, fid))
         return self.get(fid)
 
@@ -68,16 +80,27 @@ class FileStore:
             raise ValueError("Bad file path")
         return p
 
+    def in_database(self, f: dict) -> bool:
+        return str(f.get("stored_name", "")).startswith("db:")
+
     def data(self, f: dict) -> bytes:
+        if self.in_database(f):
+            row = self.db.one("SELECT data FROM file_blobs WHERE file_id=?", (f["id"],))
+            if not row:
+                raise ValueError("This file's contents are missing")
+            return bytes(row["data"])
         return self.path(f).read_bytes()
 
     def delete(self, fid: int) -> None:
         f = self.get(fid)
         if f:
-            try:
-                self.path(f).unlink(missing_ok=True)
-            except ValueError:
-                pass
+            if self.in_database(f):
+                self.db.x("DELETE FROM file_blobs WHERE file_id=?", (fid,))
+            else:
+                try:
+                    self.path(f).unlink(missing_ok=True)
+                except ValueError:
+                    pass
             self.db.x("DELETE FROM files WHERE id=?", (fid,))
 
     def for_task(self, task_id: int) -> list[dict]:

@@ -7,7 +7,7 @@ When you're done, you'll have a private website, e.g. `https://ai-company.onrend
 - **Supabase** stores all the data, in a free Postgres database.
 - **cron-job.org** opens the site every 10 minutes, so Render's free plan never falls asleep and the agents keep running.
 
-**Before you start:** about 20 minutes, your GitHub account, and your Anthropic API key. No credit card is needed.
+**Before you start:** about 20 minutes and your GitHub account. No credit card is needed. An Anthropic API key is optional; leave it empty for the free $0 setup.
 
 ---
 
@@ -31,7 +31,7 @@ Use the **Session pooler** string, not "Direct connection". Render needs it.
 
    | Field | What to enter |
    |---|---|
-   | `ANTHROPIC_API_KEY` | your key (`sk-ant-...`) |
+   | `ANTHROPIC_API_KEY` | optional: your key (`sk-ant-...`), or leave empty for $0 mode |
    | `OWNER_PASSWORD` | the password you'll use to sign in (at least 10 characters) |
    | `DATABASE_URL` | the full line from Step 1.5 |
 
@@ -46,6 +46,15 @@ Use the **Session pooler** string, not "Direct connection". Render needs it.
    - **URL:** your Render URL plus `/healthz`, e.g. `https://ai-company.onrender.com/healthz`
    - **Schedule:** every **10 minutes**
 3. Save. Its history should start showing successful runs ("200 OK").
+
+## Step 3b: Copy your company from your PC (optional, recommended)
+This brings your agents' work, settings, saved free keys (Gemini and others), clients and files online.
+1. In the project folder on your PC, open the file `.env` (create it if missing) and add a line `DATABASE_URL=` followed by the line from Step 1.5. Save it.
+2. Run:
+   ```bash
+   .venv\Scripts\python scripts\copy_to_online.py
+   ```
+3. In Render, click **Manual Deploy → Restart service**.
 
 ## Step 4: Open your dashboard
 Open your Render URL. Sign in with username **owner** and the `OWNER_PASSWORD` you chose. You're online. 🎉
